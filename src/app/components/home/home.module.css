@@ -661,3 +661,21 @@
 .services .serviceCard:hover [data-anim="arc"]{animation:serviceArcDraw 1.1s cubic-bezier(.22,1,.36,1)}
 .services .serviceCard:hover [data-anim="bar"]{transform-origin:left center;animation:serviceBarGrow .9s cubic-bezier(.22,1,.36,1) both}
 @media(prefers-reduced-motion:reduce){.services .serviceCard:hover [data-anim]{animation:none}}
+
+/* Nasıl çalışır: dört kompakt adım kartı; önizleme üstte küçük ve solan, metin altta. */
+.workspaceProof .flowGrid{width:min(1180px,100%);grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.workspaceProof .flowCard{padding:6px;border-radius:22px;box-shadow:0 0 0 1px rgba(19,43,70,.06),0 18px 40px -34px rgba(19,43,70,.3)}
+.workspaceProof .flowInner{padding:0;overflow:hidden;border-radius:17px;box-shadow:none}
+.workspaceProof .flowVisual{order:-1;height:148px;min-height:0;flex:none;margin:0;padding:.85rem .85rem 0;justify-content:flex-start;gap:.45rem;overflow:hidden;border-radius:0;background:linear-gradient(180deg,#eef4f8,#f6f9fb);box-shadow:none;mask-image:linear-gradient(180deg,#000 78%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent)}
+.workspaceProof .flowVisual>*{zoom:.78;flex:none}
+.workspaceProof .flowHead{padding:1rem 1.1rem 0;gap:.6rem;align-items:flex-start}
+.workspaceProof .flowHead>span{width:26px;height:26px;border-radius:8px;background:#eaf4f8;color:#1775a9;font-size:.7rem;box-shadow:none;transition:none}
+.workspaceProof .flowHead h3{font-size:1rem;line-height:26px;letter-spacing:-.01em}
+.workspaceProof .flowInner>p{margin:.45rem 0 0;padding:0 1.1rem 1.1rem;font-size:.85rem;line-height:1.55}
+.workspaceProof .flowCard:hover .flowHead>span{transform:none;background:#1775a9;color:#fff}
+.workspaceProof .flowCard:hover .flowInner{box-shadow:none}
+.workspaceProof .flowCard{transition:box-shadow .25s ease,transform .25s ease}
+.workspaceProof .flowCard:hover{transform:translateY(-3px);box-shadow:0 0 0 1px rgba(72,156,234,.25),0 22px 44px -28px rgba(19,43,70,.32)}
+@media(max-width:1000px){.workspaceProof .flowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.workspaceProof .flowGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.workspaceProof .flowCard{transition:none}.workspaceProof .flowCard:hover{transform:none}}
