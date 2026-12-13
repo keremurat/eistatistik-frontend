@@ -8,13 +8,15 @@ export default async function AssistantOrderDetailPage({ params }: { params: Pro
   return (
     <div className="app-shell customer-shell">
       <AssistantHeader />
-      <Suspense>
-        <SharedOrderDetail
-          audience="asistan"
-          orderCode={code}
-          orderTitle="Yüksek lisans tezi veri analizi"
-        />
-      </Suspense>
+      <main id="assistant-main" className="admin-dash">
+        <Suspense>
+          <SharedOrderDetail
+            audience="asistan"
+            orderCode={code}
+            orderTitle="Yüksek lisans tezi veri analizi"
+          />
+        </Suspense>
+      </main>
     </div>
   );
 }

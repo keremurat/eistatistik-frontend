@@ -190,7 +190,7 @@ function RequestDropdown({ label, placeholder, value, options, onChange }: {
   );
 }
 
-export default function NewRequestPage() {
+export function NewRequestContent({ servicesHref = "/hizmetler", ordersHref = "/siparislerim" }: { servicesHref?: string; ordersHref?: string }) {
   const [selected, setSelected] = useState("statistical-analysis");
   const [title, setTitle] = useState("");
   const [mobilePlatform, setMobilePlatform] = useState("");
@@ -249,19 +249,12 @@ export default function NewRequestPage() {
   }
 
   return (
-    <div className="app-shell customer-shell">
-      <header className="topbar">
-        <BrandLogo />
-        <WorkspaceNav kind="customer" />
-        <div className="top-actions"><a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a><NotificationMenu role="musteri" /><ProfileMenu /></div>
-      </header>
-
-      <main className="request-page request-one-page" id="main-content">
+    <>
         {submitted ? (
-          <section className="request-success"><span><Icon name="check" size={28} /></span><p className="eyebrow">TALEBİNİZ ALINDI</p><h1>Uzman değerlendirmesi başladı</h1><p>Talebiniz incelendikten sonra kapsam, ücret ve teslim tarihi hesabınıza bildirilecek.</p><div><strong>Geçici talep numarası</strong><code>TA260724018</code></div><Link href="/siparislerim">Siparişlerime git <Icon name="arrow" size={16} /></Link></section>
+          <section className="request-success"><span><Icon name="check" size={28} /></span><p className="eyebrow">Talebiniz alındı</p><h1>Uzman değerlendirmesi başladı</h1><p>Talebiniz incelendikten sonra kapsam, ücret ve teslim tarihi hesabınıza bildirilecek.</p><div><strong>Geçici talep numarası</strong><code>TA260724018</code></div><Link href={ordersHref}>Siparişlerime git <Icon name="arrow" size={16} /></Link></section>
         ) : (
           <>
-            <div className="request-back-row"><Link className="back-link" href="/hizmetler"><Icon name="back" size={15} />Hizmetlere dön</Link></div>
+            <div className="request-back-row"><Link className="back-link" href={servicesHref}><Icon name="back" size={15} />Hizmetlere dön</Link></div>
             <header className="request-one-hero">
               <div><h1>Yeni analiz talebi</h1></div>
               <div className="request-note"><Icon name="clock" size={20} /><div><strong>Ortalama 3 dakika</strong><span>Tüm bilgiler tek seferde alınır</span></div></div>
@@ -331,6 +324,21 @@ export default function NewRequestPage() {
             </form>
           </>
         )}
+    </>
+  );
+}
+
+export default function NewRequestPage() {
+  return (
+    <div className="app-shell customer-shell">
+      <header className="topbar">
+        <BrandLogo />
+        <WorkspaceNav kind="customer" />
+        <div className="top-actions"><a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a><NotificationMenu role="musteri" /><ProfileMenu /></div>
+      </header>
+
+      <main className="request-page request-one-page" id="main-content">
+        <NewRequestContent />
       </main>
     </div>
   );

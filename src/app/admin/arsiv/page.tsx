@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminShell } from "../AdminShell";
+import { kisiAdi } from "../../lib/nameFormat";
 
 // ── Tipler ────────────────────────────────────────────────────────
 type IconName    = "arrow" | "archive" | "file" | "search" | "user";
@@ -58,7 +59,7 @@ const PREFIX_LABELS: Record<string, string> = {
   SA: "Standart Analiz", PA: "Power Analizi", DS: "Danışmanlık", PR: "Proforma Teklif",
 };
 
-const customers = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "ENİS ULUSOY", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR"];
+const customers = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "TOLGA UYSAL", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR"];
 const analysts  = ["Yasin Yılmaz", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar"];
 const fees      = ["1.200 ₺", "850 ₺", "2.400 ₺", "650 ₺", "3.100 ₺", "1.750 ₺", "500 ₺", "4.200 ₺"];
 const prefixes  = ["SA", "PA", "DS", "PR"];
@@ -390,13 +391,9 @@ export default function AdminArsivPage() {
       <div className="orders-page admin-orders-page">
         <header className="orders-hero">
           <div>
-            <p className="eyebrow">SİPARİŞ YÖNETİMİ</p>
-            <h1>Arşiv</h1>
+            <div className="orders-title"><h1>Sipariş Arşivi</h1><span className="orders-count">{counts.all} kayıt</span></div>
             <p>Teslim edilen ve iptal edilen siparişlerin kayıtlarını görüntüleyin.</p>
           </div>
-          <span className="arsiv-hero-icon" aria-hidden="true">
-            <Icon name="archive" size={32} />
-          </span>
         </header>
 
         <nav className="order-tabs" aria-label="Arşiv filtreleri">
@@ -408,6 +405,7 @@ export default function AdminArsivPage() {
           ))}
         </nav>
 
+        <section className="orders-board">
         <section className="orders-toolbar" aria-label="Arşiv arama">
           <label className="orders-search">
             <Icon name="search" size={18} />
@@ -461,6 +459,7 @@ export default function AdminArsivPage() {
             )}
           </div>
         )}
+        </section>
       </div>
 
       {activityFor && (
@@ -540,7 +539,7 @@ function ArchiveTable({
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
                 </svg>
               </span>
-              <span><strong>{order.customer}</strong></span>
+              <span><strong>{kisiAdi(order.customer)}</strong></span>
             </div>
 
             <div className="ao-cell"><strong>{order.analyst}</strong></div>

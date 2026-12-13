@@ -797,6 +797,7 @@ bir hizmet seçince `service` sorgu değeriyle tek sayfa forma geçer; belirli h
 aynı sorgu değeriyle forma doğrudan bağlanabilir.
 
 - Stepper, ileri/geri adımları ve ayrı onay ekranı bulunmaz.
+- Yönetici ve editör aynı katalog → tek sayfa form akışını kendi kabuklarında kullanır (§7.6.2.2).
 - Form hero'su tek büyük `Yeni analiz talebi` başlığını kullanır; aynı metni tekrarlayan küçük
   eyebrow etiketi veya başlık altında açıklama metni gösterilmez.
 - Ana düzen geniş masaüstünde mevcut `request-form-layout` kalıbını üç işlevsel bölgeye yayar:
@@ -1057,28 +1058,94 @@ Liste, aşağıdaki ortak ekran-duyarlı sayfalama sözleşmesini kullanır.
   çekilir. Birden fazla sayfa varsa ortak `ListPagination` Önceki, numaralı sayfalar ve Sonraki
   kontrollerini gösterir; tek sayfalık listede gereksiz kontrol çizilmez.
 
+### 7.6.2.1 Yönetim masası dili (İstabot uyarlaması) — `fav-*`
+
+`/admin/dashboard` ve `Yönetim` menüsündeki bütün rotalar `AdminShell` içinde `dash-app` kabuğuyla
+(solda koyu `dash-side` sidebar, sağda yuvarlatılmış içerik yüzeyi) açılır. Bu rotaların içerik dili,
+İstabot admin/proje listesinin sakin kart dilinin eistatistik tokenlarına çevrilmiş halidir ve
+`app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır. Yeni bir yönetim ekranı bu sözlükle kurulur:
+
+- **Sayfa:** `.fav-page` → `.fav-head` (solda `h1` + `h1 span` mavi sayaç rozeti + altında tek cümlelik
+  gri `p` açıklama; sağda `.orders-create` birincil ve `.user-cancel` ikincil aksiyon). Eyebrow kullanılmaz.
+  Detay/düzenleme ekranlarında başlığın üstünde `.fav-back` bağlantısı bulunur.
+- **Liste:** `.fav-card` → `.fav-search` (64px arama satırı) → isteğe bağlı `.role-heads` hap sekmeler /
+  `.elist-filters` → `ul.fav-list` satırları (`.fav-mark` veya `.stype-code` ikon kutusu, `.fav-copy`
+  başlık + `small` özet, `.fav-count` / `.stype-status` / `.user-chip` çipleri, sonda chevron). Boş durum `.fav-empty`.
+- **Form:** `.stype-layout` (ana kolon + 300px yapışkan özet) → `.stype-stack` içinde `.fav-card.stype-section`
+  (başlıkta `.fav-mark` + `h2`), alanlar `.stype-field` (`span` etiket, 44px/12px radius input, `small` ipucu),
+  ızgaralar `.stype-grid.two|three`, açma/kapama `.role-option` + `.role-switch`, ekleme `.stype-add`.
+  Özet paneli `.fav-card.acct-summary` → `.acct-rows` + `.fav-save` (+ ikincil `.user-cancel`).
+- **Kart yüzeyi:** kenarlık yerine `0 0 0 4px #f1f2f4` halkası + `0 4px 12px -2px rgba(19,43,70,.05)` gölgesi;
+  renk yalnızca ikon kutusunda ve çiplerde kullanılır. Çipler cümle düzeninde, `.75rem / 650`, 6px radius.
+- Büyük harfle girilmiş kişi adları ekranda `taskFormat.kisiAdi()` ile Türkçe başlık düzenine çevrilir;
+  atanan kişiler `basHarf()` rozetiyle gösterilir. Veri değiştirilmez.
+
+### 7.6.2.2 Rol ekranlarında İstabot dili (müşteri, analizör, asistan, editör, yönetici üst bar)
+
+Yönetim masasının §7.6.2.1 sözlüğü üst bar kabuğundaki iş ekranlarına da uygulanır. Rol anasayfaları
+(`daily-brief` + `assistant-workspace` / `admin-home` / `dashboard-home`) bu kapsamın dışındadır ve
+ayrı bir kararla ele alınacaktır. Kurallar `app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır:
+
+- **Sayfa başlığı:** liste/katalog ekranları müşteri `Siparişlerim` kalıbını kullanır:
+  `header.orders-hero > div > .orders-title (h1 + .orders-count) + p` açıklama, sağda `.orders-create`.
+  Başlığın üstünde eyebrow, yanında sekme sayaçlarını tekrarlayan özet kutuları bulunmaz.
+- **Liste yüzeyi:** sekmeler `.order-tabs`, araç çubuğu ve tablo tek `.orders-board` beyaz kartında durur;
+  liste içinde ikinci bir "eyebrow + h2" başlığı tekrarlanmaz. `ur-table` / `st-list-panel` ortak listeleri,
+  analizör iş/görüşme listeleri ve eğitim kayıt listeleri aynı tablo başlığı (`#f4f5f6`, `.75rem / 650`,
+  büyük harf yok) ve 76px satır ritmini kullanır.
+- **Detay ekranları:** müşteri ve personel sipariş detayı ile eğitim kayıt detayı `.order-detail` sınıfını
+  paylaşır: beyaz hero kartı, beyaz 260px sol menü (`Sipariş menüsü` cümle düzeninde), panel başlıklarında
+  yalnızca `h2`, sekme çubukları hap butonlar, form alanları 44px / 12px radius. Analizör ve asistan
+  detayları `<main className="admin-dash">` içinde render edilir.
+- **Üst etiketler:** JSX'te büyük harfle yazılmış `.eyebrow` metinleri CSS ile Türkçe cümle düzenine
+  (`lowercase` + `::first-letter`) çevrilir ve `.75rem / 650` gri etiket olur. Sipariş kodu gibi büyük harf
+  kalması gereken etiketler `.eyebrow.keep-case`, koyu kartlardaki etiketler `.eyebrow.light` kullanır.
+- **Takvim:** analizör takvimi ve personel ortak `CalendarContent` aynı başlık kalıbını, beyaz halka
+  gölgeli takvim yüzeyini ve hap biçimli görünüm seçicisini kullanır; ay etiketi büyük harfe çevrilmez.
+- **Kişi adları:** büyük harfle saklanan müşteri/atanan adları ekranda `lib/nameFormat.kisiAdi()` ile
+  gösterilir; veri değiştirilmez.
+- **Yeni analiz talebi (personel):** `/admin|editor/yeni-analiz-talebi` eski 5 adımlı sihirbazı kullanmaz.
+  Müşterinin `ServiceSelectionContent` (katalog) ve `NewRequestContent` (tek sayfa form) bileşenleri
+  personel kabuğunda yeniden kullanılır; `?service=` yoksa katalog, varsa form gösterilir (§8.9).
+- **Eski müşteri raporu:** `/admin/kullanici` yeni ekran değildir; `?arama=` adına göre
+  `/admin/kullanici-yonetimi/[id]` detayına, eşleşme yoksa kullanıcı listesine yönlendirir.
+
 ### 7.6.3 Görev listesi kanban panosu — `/admin/gorev-isleri/gorev-listesi-kart`
 
 Kaynak: [src/app/admin/gorev-isleri/gorev-listesi-kart/page.tsx](src/app/admin/gorev-isleri/gorev-listesi-kart/page.tsx)
 (`TaskKanbanContent`). Görev işleri bu ekranda yatay kaydırmalı bir kanban panosu olarak
-gösterilir. Bu kalıp İstabot'tan gelmez; eistatistik'e özeldir ve mevcut token/sınıfları kullanır.
+gösterilir. Pano davranışı eistatistik'e özeldir; görsel dili §7.6.2.1 yönetim masası sözlüğünü kullanır.
 
 ```
-.kanban-page
-├─ header.orders-hero  (eyebrow "YÖNETİM" + h1 "Görev Listesi" + .task-page-actions: Yeni Görev / Yeni Pano)
-├─ div.orders-toolbar.kanban-toolbar  (arama + etiket filtresi + atanan filtresi + .result-count)
+.fav-page.kanban-page
+├─ header.fav-head  (h1 "Görev Panosu" + sayaç · açıklama · .task-head-actions: .user-cancel Yeni pano / .orders-create Yeni görev)
+├─ section.fav-card.task-toolbar  (.fav-search + .task-toolbar-filters: Etiket, Atanan SimpleSelect + .fav-count)
 └─ div.kanban-board  (overflow-x:auto)
-    └─ div.kanban-col[.drag-over] ×N   (min-width 296px, pano başına)
-        ├─ .kanban-col-head  (.kanban-col-title + .kanban-col-count)
-        └─ article.gorev-card[.dragging] ×N   (draggable)
+    └─ div.kanban-col[.drag-over] ×N   (min-width 300px, pano başına; drag-over'da --blue-soft zemin)
+        ├─ .kanban-col-head  (.kanban-col-dot.{pano key} + .kanban-col-title + .kanban-col-count)
+        └─ article.gorev-card[.dragging] ×N   (draggable, fav-card halka gölgesi)
 ```
 
-**Görev kartı (`.gorev-card`):** üstte `.gorev-etiket-*` renk rozeti + `.gorev-card-tarih`,
+Pano adları cümle düzenindedir (`Yapılacaklar`, `Yapılıyor`, `Yapıldı`); kolon noktası yönetici
+anasayfasındaki görev kolonlarıyla aynı amber/mavi/yeşil eşleşmeyi kullanır.
+
+**Görev listesi — `/admin/gorev-isleri/gorev-listesi`:** aynı `.fav-head` başlığı; `.fav-card.task-toolbar`
+içinde arama, seçim sayacı ve `.task-bulk-btn` toplu `Taşı` / `Arşivle` aksiyonları (seçim yokken pasif).
+Her pano katlanabilir bir `.fav-card.gorev-liste-section`'dır; satırlar `.gorev-liste-row` (onay kutusu,
+başlık + özet, atanan rozeti, tarih, etiket çipi, satır menüsü). Arama bütün panolara uygulanır; boş pano
+`.gorev-liste-empty` satırı gösterir.
+
+**Görev arşivi — `/admin/gorev-isleri/arsiv`:** tablo kullanılmaz. `.fav-card` → `.fav-search` →
+orijinal panoya göre `.role-heads` sekmeleri → `.fav-list` içinde `.task-archive-row` satırları (atanan
+rozeti, başlık + özet, atanan ve kaynak pano, etiket çipi, görev/arşiv tarihleri, `Geri al` + silme).
+Silme satır içinde onay ister; geri alma ve silme sonucu toast ile bildirilir. Dar ekranda tarih ve
+atanan kolonları gizlenir, işlemler satırın altına iner.
+
+**Görev kartı (`.gorev-card`):** üstte `.gorev-etiket-*` çipi + `.gorev-card-tarih`,
 ardından `.gorev-card-title`, opsiyonel `.gorev-card-meta` (sipariş kodu / müşteri · telefon),
-`.gorev-card-desc` (3 satır clamp) ve `.gorev-card-foot` (atanan + 3-nokta `CardMenu`:
-Düzenle / Arşivle / Sil). Etiket renkleri sabittir: Acil `#fff3f2/#c85a51`, Arama Talebi
-`--blue-soft/--blue`, Önemli `#fdf4ec/#b66d2e`, Düşük Öncelikli `--canvas/--muted`,
-Hatırlatma `#f0faf6/#287a55`.
+`.gorev-card-desc` (3 satır clamp) ve `.gorev-card-foot` (baş harf rozetli atanan + 3-nokta `CardMenu`:
+Düzenle / Arşivle / Sil). Etiket çipleri `.user-chip` paletini izler: Acil `#fff6f5/#ad4f4f`, Arama Talebi
+`#eaf4f8/#1775a9`, Önemli `#fff8ef/#b66d2e`, Düşük Öncelikli `#f4f5f6/#526b7e`, Hatırlatma `#eef8f2/#287a55`.
 
 **Sürükle-bırak (canlı sıralama — "yer açan" kartlar):** Kartlar `draggable`'dır. Native HTML5
 drag event'leri kullanılır; harici drag-drop kütüphanesi eklenmez. Davranış İstabot projeler
@@ -1097,12 +1164,11 @@ komşu kart kimliğine (`anchorId`) dayandığından filtre/arama aktifken de tu
 DnD klavyeyle erişilebilir olmadığından, klavye kullanıcıları için pano değiştirme yolu görevi
 Düzenle → `Pano Adı` açılır seçimiyle taşımaktır (bu yol korunur).
 
-**Arama ve filtre:** Ortak `.orders-toolbar` içinde `.orders-search` (başlık, açıklama, atanan,
-sipariş kodu, müşteri adı/telefonu üzerinde Türkçe locale ile arar), ardından iki
-`.orders-analyst-filter` kabı içinde `SimpleSelect` (Etiket ve Atanan; ilk seçenek "Tüm …").
-`.result-count` eşleşen görev sayısını gösterir. Filtre/arama tüm panolara birlikte uygulanır;
-kolon sayaçları (`.kanban-col-count`) filtrelenmiş kümeyi yansıtır. `.kanban-toolbar` yalnızca
-`orders-toolbar`'ın üst boşluğunu sıfırlar ve dar ekranda filtrelerin alta sarmasına izin verir.
+**Arama ve filtre:** `.fav-card.task-toolbar` içinde `.fav-search` (başlık, açıklama, atanan,
+sipariş kodu, müşteri adı/telefonu üzerinde Türkçe locale ile arar), ardından `.task-toolbar-filters`
+içinde iki `SimpleSelect` (Etiket ve Atanan; ilk seçenek "Tüm …") ve eşleşen görev sayısını gösteren
+`.fav-count`. Filtre/arama tüm panolara birlikte uygulanır; kolon sayaçları (`.kanban-col-count`)
+filtrelenmiş kümeyi yansıtır. Dar ekranda filtreler arama satırının altına sarar.
 
 **Pano ekleme / görev ekleme-düzenleme:** `.admin-modal` kalıbını kullanır; açılır seçimler
 `SimpleSelect` (portal + §Portal viewport kuralı), tarih/saat `DatePicker` + `TimePicker`.
@@ -1153,6 +1219,15 @@ doğrulama yapmaz. Form aynı-origin Rails session API'sine bağlanır.
 - İstekten önce CSRF tokenı alınır. Login cevabındaki yenilenmiş CSRF tokenı ilerideki state-changing
   isteklerde kullanılmak üzere API katmanının sorumluluğundadır; gizli kimlik bilgisi değildir.
 
+### 7.9.1 Frontend demo modu — `NEXT_PUBLIC_DEMO_MODE=true`
+
+Backend olmadan arayüzü gezmek için kullanılır; üretimde kapalı kalır (`.env.example` varsayılanı `false`).
+Açıkken `lib/api/auth.ts` ve `lib/api/roles.ts` fetch yapmaz, `lib/demo.ts` üzerinden tarayıcıda çalışır:
+giriş beş rol hesabıyla (`{rol}@demo.eistatistik.com`, ortak şifre `demo1234`), oturum `localStorage`
+anahtarında, yetkiler rol yönetimindeki varsayılan rol tanımlarından gelir. Giriş ekranında "veya"
+ayracının altında Google butonunun yerine `.auth-demo-accounts` tek tıkla rol seçimi gösterilir.
+Giriş/çıkış `eistatistik-access` olayıyla kökteki `AccessProvider`'ı yeniler. Demo modu güvenlik sağlamaz.
+
 ### 7.10 Gerçek registration ve doğrulama bekleme durumu — `/giris`
 
 Kayıt sekmesi aynı-origin Rails registration API'sini kullanır; demo localStorage
@@ -1202,11 +1277,14 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
 5. Erişilebilirlik mevcut seviyede korunur: `aria-*`, `role`, skip-link, focus/Escape/dış-tıklama
    davranışları eklenen her etkileşimde sürdürülür.
 
-### 8.2 İzole landing yeniden tasarım demosu — `/demo`
+### 8.2 Anasayfa (landing) — `/`
 
-- `/demo`, üretim anasayfasını değiştirmeden yeni pazarlama yönünü karşılaştırmak için kullanılan
-  izole bir tasarım demosudur. Uygulama/rol kabuklarına ait sınıfları değiştirmez ve kendi CSS Module
-  kapsamı içinde kalır.
+- Anasayfa `src/app/components/home/HomeLanding.tsx` bileşenidir ve kendi CSS Module'ü
+  (`home.module.css`) içinde kalır; uygulama/rol kabuklarına ait sınıfları değiştirmez. Eski `/demo`
+  rotası kalıcı olarak `/` adresine yönlenir. Diğer tanıtım sayfalarının `LandingHeader` / `LandingFooter`
+  bağlantıları anasayfa bölümlerine `#hizmetler`, `#ozellikler`, `#surec`, `#sss` ve footer'daki
+  `#iletisim` ile gider. Eski landing'e ait logo şeridi (§8), hero önizlemesi (§8.2 eski), güven
+  kanıtları, yorumlar ve iletişim bölümü (§8.4–§8.8) artık anasayfada kullanılmaz.
 - Demo, aynı marka ailesindeki İstabot landing sayfasının açık ve ürün-odaklı kompozisyonunu
   eistatistik'e uyarlar: opak beyaz üst bar, çok açık `--canvas` hero yüzeyi, `--navy` ana metin,
   `--blue` vurgu ve beyaz ürün çerçeveleri kullanılır. Yeni bir ikinci vurgu rengi veya mor “AI
@@ -1252,12 +1330,15 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
 
 ### 8.1 Anasayfa ayarları — `/admin/anasayfa-ayarlari`
 
-Landing içeriği yönetimi, diğer yönetim formları gibi `AdminShell` ve `.st-page` içinde kurulur.
-Uzun form tek bir sınırsız yüzey değildir: her içerik ailesi mevcut `.detail-panel`,
-`.service-form-section-heading`, `.settings-panel-body`, `.form-field` ve `.form-grid` kalıplarıyla
-ayrılır. Masaüstünde sağdaki `.home-settings-summary` kayıt/önizleme paneli `sticky` kalır; mobilde
-formun üstüne taşınır ve sabitlenmez. Tekrarlanabilir satırlar `.home-settings-repeat` içinde çizilir;
-silme işlemi yalnızca ikonlu küçük destructive butonla yapılır.
+Landing içeriği yönetimi §7.6.2.1 yönetim masası form sözlüğüyle kurulur: `.fav-page` → `.fav-head`
+→ `form.stype-layout`. Uzun form tek bir sınırsız yüzey değildir: her içerik ailesi ayrı bir
+`.fav-card.stype-section`'dır (başlıkta `.fav-mark` ikon, `h2` ve isteğe bağlı sayaç ipucu); alanlar
+`.stype-field` ve `.stype-grid.two|three` ile dizilir. Sağdaki `.fav-card.acct-summary` kayıt/önizleme
+paneli masaüstünde yapışkan kalır, 980px altında normal akışa girer. Tekrarlanabilir öğeler (süreç adımı,
+eğitim, SSS, yorum) `ol.hs-items` içinde `.hs-item` alt kartlarıdır: başlık satırında `.stype-code` sıra
+rozeti, canlı öğe adı ve `.hs-remove` ikonlu destructive buton bulunur. Yorum videoları `.hs-video-row`
+satırlarıdır; ekleme aksiyonları `.stype-add`. Bölüm görünürlüğü native checkbox değil `.role-option` +
+`.role-switch` anahtarlarıdır.
 
 Hizmet kartları bu ekranda ikinci kez düzenlenmez; ilgili panel yalnızca `/admin/siparis-turleri`
 ekranına yönlendirir. Açılır alanların tamamı sistemin `SystemDropdown` bileşenini kullanır. Ayarlar

@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import { AdminShell } from "../AdminShell";
+import { kisiAdi } from "../../lib/nameFormat";
 
 // ── Tipler ────────────────────────────────────────────────────────────────────
 type ViewMode = "ay" | "hafta" | "gun";
@@ -172,7 +173,7 @@ function Icon({ name, size = 15 }: { name: IName; size?: number }) {
 function UserFilterSelect({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const selectedLabel = value ?? "Tümü";
+  const selectedLabel = value ? kisiAdi(value) : "Tümü";
 
   useEffect(() => {
     function closeOutside(event: MouseEvent) {
@@ -196,7 +197,7 @@ function UserFilterSelect({ value, onChange }: { value: string | null; onChange:
     </button>
     {open && <div className="cs-panel cal-user-filter-panel" role="listbox">
       <button type="button" role="option" aria-selected={!value} className={`cs-option${!value ? " active" : ""}`} onClick={() => { onChange(null); setOpen(false); }}>Tümü</button>
-      {USERS.map(user => <button type="button" role="option" aria-selected={value === user} className={`cs-option${value === user ? " active" : ""}`} key={user} onClick={() => { onChange(user); setOpen(false); }}>{user}</button>)}
+      {USERS.map(user => <button type="button" role="option" aria-selected={value === user} className={`cs-option${value === user ? " active" : ""}`} key={user} onClick={() => { onChange(user); setOpen(false); }}>{kisiAdi(user)}</button>)}
     </div>}
   </div>;
 }
@@ -340,7 +341,7 @@ export function CalendarContent({ basePath = "/admin/siparisler", showOwner = fa
   );
 
   function headerLabel() {
-    if (view === "ay") return `${MONTHS[m].toUpperCase()} ${y}`;
+    if (view === "ay") return `${MONTHS[m]} ${y}`;
     if (view === "hafta") {
       const [first, last] = [weekDays(current)[0], weekDays(current)[6]];
       return first.getMonth() === last.getMonth()
@@ -416,7 +417,7 @@ export function CalendarContent({ basePath = "/admin/siparisler", showOwner = fa
               key={u}
               className={`cal-user-item${selectedUser === u ? " active" : ""}`}
               onClick={() => setSelectedUser(selectedUser === u ? null : u)}
-            >{u}</button>
+            >{kisiAdi(u)}</button>
           ))}
         </aside>}
 
@@ -425,5 +426,5 @@ export function CalendarContent({ basePath = "/admin/siparisler", showOwner = fa
 }
 
 export default function TakvimPage() {
-  return <AdminShell><div className="st-page"><header className="orders-hero"><h1>Takvim</h1></header><CalendarContent /></div></AdminShell>;
+  return <AdminShell><div className="st-page"><header className="orders-hero"><div><div className="orders-title"><h1>Takvim</h1></div><p>Sipariş teslimleri, ek analizler ve müşteri görüşmeleri tek takvimde.</p></div></header><CalendarContent /></div></AdminShell>;
 }

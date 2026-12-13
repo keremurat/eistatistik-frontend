@@ -10,6 +10,7 @@ import { DatePicker } from "../../../components/DatePicker";
 import { TimePicker } from "../../../components/TimePicker";
 import { readOrderTasks } from "../../orderActionData";
 import { useToast } from "../../../components/ToastProvider";
+import { basHarf, kisiAdi } from "../taskFormat";
 
 // ── Tipler ────────────────────────────────────────────────────────────────────
 type EtiketKey = "Acil" | "Arama Talebi" | "Önemli" | "Düşük Öncelikli" | "Hatırlatma";
@@ -32,23 +33,23 @@ interface Pano { key: string; baslik: string; sira: number; }
 
 // ── Mock veri ─────────────────────────────────────────────────────────────────
 const INIT_PANOLAR: Pano[] = [
-  { key: "yapilacaklar", baslik: "YAPILACAKLAR", sira: 1 },
-  { key: "yapiliyor",    baslik: "YAPILIYOR",    sira: 2 },
-  { key: "yapildi",      baslik: "YAPILDI",      sira: 3 },
+  { key: "yapilacaklar", baslik: "Yapılacaklar", sira: 1 },
+  { key: "yapiliyor",    baslik: "Yapılıyor",    sira: 2 },
+  { key: "yapildi",      baslik: "Yapıldı",      sira: 3 },
 ];
 
 let _nextId = 100;
 const INIT_GOREVLER: Gorev[] = [
   { id: 1,  baslik: "EĞİTİM",                   pano: "yapilacaklar", etiket: "Hatırlatma", tarih: "03.07.2026 15:26", aciklama: "Hocam müsait olduğunuzda (en kısa sürede) MODÜL 17 ve 18 eğitimleri offline olarak sisteme yükleyebilir misiniz?", atanan: "NACİ MURAT", yapilanlar: [] },
-  { id: 2,  baslik: "BİLGİLENDİRME",            pano: "yapilacaklar", etiket: "Acil",       tarih: "13.07.2026 13:30", siparisKodu: "SA251007010", musteriAdi: "FEYZA MOLLAİBRAHİMOĞLU", musteriTel: "553 576 54 70", aciklama: "Ek analiz ödemeyini yapınca yazışması kapandı, geldiğinde bakabilir misiniz? ***TESLİMAT TARİHİ 4 AĞUSTOS SALI", atanan: "MEHMET MEŞE", yapilanlar: [] },
-  { id: 3,  baslik: "Teslimat",                  pano: "yapilacaklar", etiket: "Acil",       tarih: "21.07.2026 16:57", siparisKodu: "SA260708001", musteriAdi: "AHMET TAHA KAYAOĞLU",   musteriTel: "539 929 17 38", aciklama: "Teslimat tarihi 31 Temmuz cuma ***pazartesi online görüşme ile birlikte teslim edilecek.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
-  { id: 4,  baslik: "Rapor Güncelleme",          pano: "yapilacaklar", etiket: "Önemli",         tarih: "28.07.2026 11:10", siparisKodu: "SA260715003", musteriAdi: "SELİN ÖZTÜRK", musteriTel: "532 445 87 20", aciklama: "Müşteri raporda tablo düzenlemesi istiyor, geri bildirim beklenecek.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 5,  baslik: "HATIRLATMA",                pano: "yapiliyor",    etiket: "Arama Talebi",   tarih: "08.06.2026 16:45", musteriAdi: "MERVE ALPAY",             musteriTel: "505 787 87 99", aciklama: "DÜZCE ÜNİ. Tıbbi Biyokimya Eylül başında webinar için aranacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 6,  baslik: "Ek Analiz Ücreti Verilecek", pano: "yapiliyor",   etiket: "Önemli",         tarih: "31.07.2026 09:28", siparisKodu: "SA260301001", musteriAdi: "ENİS ULUSOY",            musteriTel: "531 308 61 21", aciklama: "", atanan: "NACİ MURAT", yapilanlar: [] },
-  { id: 7,  baslik: "BEYZA NUR CAN",             pano: "yapildi",      etiket: "Hatırlatma", tarih: "01.08.2026 18:00", siparisKodu: "TR260731004", musteriAdi: "BEYZA NUR CAN",          musteriTel: "546 673 20 76", aciklama: "Ücret belirlendiği halde müşteri ödeme yapmadı. Siparişinin ücretlendirildiği hatırlatılacak!", atanan: "eistatistik ANALİZÖR", yapilanlar: [] },
-  { id: 8,  baslik: "Eğitim",                    pano: "yapildi",      etiket: "Acil",       tarih: "01.08.2026 12:38", siparisKodu: "TR260716007", musteriAdi: "GİZEM ZEVDE AYDIN",      musteriTel: "553 986 57 97", aciklama: "Tekrar aradım, tel kullanılmamakta, ödeme yapmadı. Sistemden yazmıştım dönüş yok, iptal ediyorum.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 9,  baslik: "Eğitim",                    pano: "yapildi",      etiket: "Acil",       tarih: "01.08.2026 12:43", siparisKodu: "TR260723004", musteriAdi: "MUSTAFA ÇOBANER",        musteriTel: "541 363 07 07", aciklama: "Henüz düşünme aşamasındayım dedi. Salı günü tekrar arayacağım, netleşmiş olacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 10, baslik: "Bilgilendirme",              pano: "yapildi",      etiket: "Düşük Öncelikli", tarih: "28.07.2026 10:15", siparisKodu: "SA260722001", musteriAdi: "CAN DEMİR", musteriTel: "544 231 09 88", aciklama: "Analiz tamamlandı, müşteriye bildirim gönderildi.", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 2,  baslik: "BİLGİLENDİRME",            pano: "yapilacaklar", etiket: "Acil",       tarih: "13.07.2026 13:30", siparisKodu: "SA251007010", musteriAdi: "PELİN UYSAL", musteriTel: "555 957 52 88", aciklama: "Ek analiz ödemeyini yapınca yazışması kapandı, geldiğinde bakabilir misiniz? ***TESLİMAT TARİHİ 4 AĞUSTOS SALI", atanan: "MEHMET MEŞE", yapilanlar: [] },
+  { id: 3,  baslik: "Teslimat",                  pano: "yapilacaklar", etiket: "Acil",       tarih: "21.07.2026 16:57", siparisKodu: "SA260708001", musteriAdi: "KAAN NALBANT",   musteriTel: "555 830 01 23", aciklama: "Teslimat tarihi 31 Temmuz cuma ***pazartesi online görüşme ile birlikte teslim edilecek.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
+  { id: 4,  baslik: "Rapor Güncelleme",          pano: "yapilacaklar", etiket: "Önemli",         tarih: "28.07.2026 11:10", siparisKodu: "SA260715003", musteriAdi: "EREN SAYGIN", musteriTel: "555 006 99 17", aciklama: "Müşteri raporda tablo düzenlemesi istiyor, geri bildirim beklenecek.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
+  { id: 5,  baslik: "HATIRLATMA",                pano: "yapiliyor",    etiket: "Arama Talebi",   tarih: "08.06.2026 16:45", musteriAdi: "OZAN RONA",             musteriTel: "555 850 29 88", aciklama: "DÜZCE ÜNİ. Tıbbi Biyokimya Eylül başında webinar için aranacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
+  { id: 6,  baslik: "Ek Analiz Ücreti Verilecek", pano: "yapiliyor",   etiket: "Önemli",         tarih: "31.07.2026 09:28", siparisKodu: "SA260301001", musteriAdi: "TOLGA UYSAL",            musteriTel: "555 981 40 77", aciklama: "", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 7,  baslik: "BORA RONA",             pano: "yapildi",      etiket: "Hatırlatma", tarih: "01.08.2026 18:00", siparisKodu: "TR260731004", musteriAdi: "BORA RONA",          musteriTel: "555 392 05 83", aciklama: "Ücret belirlendiği halde müşteri ödeme yapmadı. Siparişinin ücretlendirildiği hatırlatılacak!", atanan: "eistatistik ANALİZÖR", yapilanlar: [] },
+  { id: 8,  baslik: "Eğitim",                    pano: "yapildi",      etiket: "Acil",       tarih: "01.08.2026 12:38", siparisKodu: "TR260716007", musteriAdi: "OĞUZ KARACA",      musteriTel: "555 770 31 76", aciklama: "Tekrar aradım, tel kullanılmamakta, ödeme yapmadı. Sistemden yazmıştım dönüş yok, iptal ediyorum.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
+  { id: 9,  baslik: "Eğitim",                    pano: "yapildi",      etiket: "Acil",       tarih: "01.08.2026 12:43", siparisKodu: "TR260723004", musteriAdi: "MERT HIZIR",        musteriTel: "555 354 81 05", aciklama: "Henüz düşünme aşamasındayım dedi. Salı günü tekrar arayacağım, netleşmiş olacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
+  { id: 10, baslik: "Bilgilendirme",              pano: "yapildi",      etiket: "Düşük Öncelikli", tarih: "28.07.2026 10:15", siparisKodu: "SA260722001", musteriAdi: "NEHİR ÖZKAN", musteriTel: "555 764 99 54", aciklama: "Analiz tamamlandı, müşteriye bildirim gönderildi.", atanan: "NACİ MURAT", yapilanlar: [] },
 ];
 
 // ── Atanabilir kullanıcılar (Admin + Analistler) ─────────────────────────────
@@ -264,12 +265,12 @@ function GorevCard({ gorev, dragging, onRef, onDragStart, onDragEnd, onDragOverC
       {gorev.musteriAdi && (
         <div className="gorev-card-meta">
           <span className="gorev-card-meta-icon"><Icon name="folder" size={13} /></span>
-          <span>{gorev.musteriAdi}{gorev.musteriTel ? ` — ${gorev.musteriTel}` : ""}</span>
+          <span>{kisiAdi(gorev.musteriAdi)}{gorev.musteriTel ? ` · ${gorev.musteriTel}` : ""}</span>
         </div>
       )}
       {gorev.aciklama && <p className="gorev-card-desc">{gorev.aciklama}</p>}
       <div className="gorev-card-foot">
-        <span className="gorev-card-atanan">{gorev.atanan}</span>
+        <span className="gorev-card-atanan"><i aria-hidden="true">{basHarf(gorev.atanan)}</i>{kisiAdi(gorev.atanan)}</span>
         <CardMenu onEdit={onEdit} onArchive={onArchive} onDelete={onDelete} />
       </div>
     </article>
@@ -595,37 +596,34 @@ export function TaskKanbanContent() {
 
   return (
     <>
-      <div className="kanban-page">
-        <header className="orders-hero">
+      <div className="fav-page kanban-page">
+        <header className="fav-head">
           <div>
-            <p className="eyebrow">YÖNETİM</p>
-            <h1>Görev Listesi</h1>
+            <h1>Görev Panosu <span>{gorevler.length}</span></h1>
+            <p>Görevleri panolar arasında sürükleyerek taşıyın. Kart menüsünden düzenleyin, arşivleyin veya silin.</p>
           </div>
-          <div className="task-page-actions">
-            <button type="button" className="orders-create" onClick={() => setGorevModal(true)}>
-              <Icon name="plus" size={15} /> Yeni Görev Ekle
+          <div className="task-head-actions">
+            <button type="button" className="user-cancel" onClick={() => setPanoModal(true)}>
+              <Icon name="plus" size={15} /> Yeni pano
             </button>
-            <button type="button" className="orders-create task-board-create"
-              onClick={() => setPanoModal(true)}>
-              <Icon name="plus" size={15} /> Yeni Pano Ekle
+            <button type="button" className="orders-create" onClick={() => setGorevModal(true)}>
+              <Icon name="plus" size={15} /> Yeni görev
             </button>
           </div>
         </header>
 
-        <div className="orders-toolbar kanban-toolbar">
-          <label className="orders-search">
-            <Icon name="search" size={15} />
-            <input type="text" placeholder="Görev, müşteri veya sipariş kodu ara…"
+        <section className="fav-card task-toolbar" aria-label="Görev filtreleri">
+          <label className="fav-search">
+            <Icon name="search" size={17} />
+            <input type="text" placeholder="Görev, müşteri veya sipariş kodu ara"
               value={arama} onChange={e => setArama(e.target.value)} aria-label="Görevlerde ara" />
           </label>
-          <div className="orders-analyst-filter">
+          <div className="task-toolbar-filters">
             <SimpleSelect value={filtreEtiket} onChange={setFiltreEtiket} options={etiketFiltreOptions} />
-          </div>
-          <div className="orders-analyst-filter">
             <SimpleSelect value={filtreAtanan} onChange={setFiltreAtanan} options={atananFiltreOptions} />
+            <span className="fav-count">{gorevlerFiltreli.length} görev</span>
           </div>
-          <span className="result-count">{gorevlerFiltreli.length} görev</span>
-        </div>
+        </section>
 
         <div className="kanban-board">
           {sorted.map(pano => {
@@ -646,6 +644,7 @@ export function TaskKanbanContent() {
                 onDrop={e => { e.preventDefault(); endDrag(); }}
               >
                 <div className="kanban-col-head">
+                  <i className={`kanban-col-dot ${pano.key}`} aria-hidden="true" />
                   <span className="kanban-col-title">{pano.baslik}</span>
                   <span className="kanban-col-count">{cards.length}</span>
                 </div>

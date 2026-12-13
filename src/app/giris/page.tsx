@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiRequestError, landingForRole, loginUser, registerUser } from "@/lib/api/auth";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoMode } from "@/lib/demo";
 
 type IconName = "arrow" | "eye" | "eyeOff" | "lock" | "mail" | "shield" | "user";
 type LegalDocument = "membership" | "kvkk";
@@ -50,6 +51,20 @@ export default function AuthPage() {
     setShowPassword(false);
     setAuthError("");
     setRegisterErrors({});
+  }
+
+  async function loginAsDemo(email: string) {
+    setLogin({ email, password: DEMO_PASSWORD });
+    setAuthError("");
+    setLoading(true);
+    try {
+      const user = await loginUser({ email, password: DEMO_PASSWORD, rememberMe });
+      router.replace(user.homePath || landingForRole(user.role));
+      router.refresh();
+    } catch {
+      setAuthError("Demo girişi tamamlanamadı.");
+      setLoading(false);
+    }
   }
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
@@ -149,7 +164,10 @@ export default function AuthPage() {
             </form>
             <div className="auth-form-footer">
               <div className="auth-divider"><span>veya</span></div>
-              <button className="auth-google" type="button"><GoogleIcon />Google ile devam et</button>
+              {isDemoMode ? <div className="auth-demo-accounts" aria-label="Demo hesaplar">
+                <p>Demo hesapla giriş yap <small>Şifre: {DEMO_PASSWORD}</small></p>
+                <div>{DEMO_ACCOUNTS.map(account => <button key={account.email} type="button" disabled={loading} onClick={() => loginAsDemo(account.email)} title={account.email}>{account.label}</button>)}</div>
+              </div> : <button className="auth-google" type="button"><GoogleIcon />Google ile devam et</button>}
               <p className="auth-switch-copy">Hesabınız yok mu? <button onClick={() => changeMode("register")}>Hemen kaydolun</button></p>
             </div>
           </> : registrationCompleteEmail ? <div className="auth-reset-success" role="status">

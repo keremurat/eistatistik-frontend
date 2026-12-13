@@ -44,14 +44,14 @@ const MAIL_OPTIONS = [
 ];
 
 const ORDERS = [
-  { kod: "DS120325001", musteri: "Ebru Buket Erken", tur: "spss", durum: "teslim" },
-  { kod: "DS120325002", musteri: "Ebru Buket Erken", tur: "anket", durum: "yapiliyor" },
-  { kod: "DS050225001", musteri: "Mehmet Doğrul", tur: "r-analizi", durum: "teslim" },
-  { kod: "DS221124001", musteri: "Ayça Ünal", tur: "python-analizi", durum: "teslim" },
-  { kod: "DS221124002", musteri: "Ayça Ünal", tur: "raporlama", durum: "iptal" },
-  { kod: "DS140924001", musteri: "Başak Sözüdoğru", tur: "olcek-gelistirme", durum: "teslim" },
-  { kod: "DS280624001", musteri: "Emine Dilara Çolpak", tur: "regresyon", durum: "teslim" },
-  { kod: "DS220424001", musteri: "Tuğçe Koç", tur: "spss", durum: "teslim" },
+  { kod: "DS120325001", musteri: "Bora Yalçın", tur: "spss", durum: "teslim" },
+  { kod: "DS120325002", musteri: "Bora Yalçın", tur: "anket", durum: "yapiliyor" },
+  { kod: "DS050225001", musteri: "Nazlı Tekin", tur: "r-analizi", durum: "teslim" },
+  { kod: "DS221124001", musteri: "Cansu Kalkan", tur: "python-analizi", durum: "teslim" },
+  { kod: "DS221124002", musteri: "Cansu Kalkan", tur: "raporlama", durum: "iptal" },
+  { kod: "DS140924001", musteri: "Arda Duman", tur: "olcek-gelistirme", durum: "teslim" },
+  { kod: "DS280624001", musteri: "Zeren Coşkun", tur: "regresyon", durum: "teslim" },
+  { kod: "DS220424001", musteri: "İlker Aydemir", tur: "spss", durum: "teslim" },
 ];
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {

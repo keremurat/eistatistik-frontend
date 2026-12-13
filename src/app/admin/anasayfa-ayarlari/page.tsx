@@ -26,11 +26,20 @@ function Icon({ name,size=17 }:{ name:IconName;size?:number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-function Section({ icon,title,children }:{ icon:IconName;title:string;children:ReactNode }) {
-  return <section className="detail-panel home-settings-section"><div className="service-form-section-heading"><span><Icon name={icon}/></span><strong>{title}</strong></div><div className="settings-panel-body">{children}</div></section>;
+function Section({ icon, title, hint, children }:{ icon:IconName; title:string; hint?:string; children:ReactNode }) {
+  return <section className="fav-card stype-section"><header><span className="fav-mark"><Icon name={icon}/></span><span className="hs-section-title"><h2>{title}</h2>{hint && <small>{hint}</small>}</span></header>{children}</section>;
 }
-function Field({ label,children }:{ label:string;children:ReactNode }) { return <div className="form-field"><label>{label}</label>{children}</div>; }
+function Field({ label, hint, children }:{ label:string; hint?:string; children:ReactNode }) {
+  return <label className="stype-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
+}
+function Switch({ checked, label, onChange }:{ checked:boolean; label:string; onChange:(value:boolean)=>void }) {
+  return <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`role-switch${checked ? " on" : ""}`} onClick={() => onChange(!checked)}><span/></button>;
+}
+function RemoveButton({ label, onClick }:{ label:string; onClick:()=>void }) {
+  return <button type="button" className="hs-remove" onClick={onClick} aria-label={label} title="Kaldır"><Icon name="trash" size={16}/></button>;
+}
 const uid = (prefix:string) => `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+const VISIBILITY = [["services","Hizmetler bölümü","Sipariş türleri ve eğitim kartları"],["blog","Blog ve duyurular bölümü","Aktif duyurular landingde gösterilir"],["faq","SSS bölümü","Sık sorulan sorular"],["reviews","Müşteri yorumları","Yıldızlı yorumlar ve videolar"]] as const;
 
 export default function HomeSettingsPage() {
   const [settings,setSettings] = useState<HomeSettings>(defaultHomeSettings);
@@ -43,42 +52,148 @@ export default function HomeSettingsPage() {
   const setHero = (key:keyof HomeSettings["hero"],value:string) => setSettings(current => ({...current,hero:{...current.hero,[key]:value}}));
   const setContact = (key:keyof HomeSettings["contact"],value:string) => setSettings(current => ({...current,contact:{...current.contact,[key]:value}}));
   const setCorporate = (key:keyof HomeSettings["corporate"],value:string) => setSettings(current => ({...current,corporate:{...current.corporate,[key]:value}}));
+  const setStep = (id:string,patch:Partial<HomeSettings["process"]["steps"][number]>) => setSettings(s=>({...s,process:{...s.process,steps:s.process.steps.map(x=>x.id===id?{...x,...patch}:x)}}));
+  const setEducation = (id:string,patch:Partial<HomeSettings["educations"][number]>) => setSettings(s=>({...s,educations:s.educations.map(x=>x.id===id?{...x,...patch}:x)}));
+  const setReview = (id:string,patch:Partial<HomeSettings["reviews"][number]>) => setSettings(s=>({...s,reviews:s.reviews.map(x=>x.id===id?{...x,...patch}:x)}));
+  const setFaq = (id:string,patch:Partial<HomeSettings["faqs"][number]>) => setSettings(s=>({...s,faqs:s.faqs.map(x=>x.id===id?{...x,...patch}:x)}));
+  const visibleCount = Object.values(settings.visibility).filter(Boolean).length;
 
-  return <AdminShell><form className="st-page home-settings-page" onSubmit={commit}>
-    <header className="orders-hero"><div><h1>Anasayfa Ayarları</h1><p>Landing içeriklerini tek merkezden yönetin.</p></div></header>
-    <div className="home-settings-layout">
-      <div className="home-settings-stack">
-        <Section icon="home" title="Hero bölümü"><div className="form-grid">
-          <Field label="Üst başlık / badge"><input value={settings.hero.badge} onChange={e=>setHero("badge",e.target.value)}/></Field>
-          <Field label="Ana başlık"><input value={settings.hero.title} onChange={e=>setHero("title",e.target.value)}/></Field>
-        </div><Field label="Alt başlık / açıklama"><textarea className="small" value={settings.hero.description} onChange={e=>setHero("description",e.target.value)}/></Field>
-        <div className="form-grid"><Field label="Birincil buton metni"><input value={settings.hero.primaryText} onChange={e=>setHero("primaryText",e.target.value)}/></Field><Field label="Birincil buton URL"><input value={settings.hero.primaryUrl} onChange={e=>setHero("primaryUrl",e.target.value)}/></Field><Field label="İkincil buton metni"><input value={settings.hero.secondaryText} onChange={e=>setHero("secondaryText",e.target.value)}/></Field><Field label="İkincil buton URL"><input value={settings.hero.secondaryUrl} onChange={e=>setHero("secondaryUrl",e.target.value)}/></Field></div></Section>
-
-        <Section icon="video" title="Video embed (YouTube)"><Field label="Tanıtım videosu URL"><input value={settings.introVideoUrl} onChange={e=>setSettings(s=>({...s,introVideoUrl:e.target.value}))} placeholder="https://www.youtube.com/watch?v=..."/><p className="settings-hint">YouTube watch, shorts veya embed bağlantısı kullanabilirsiniz.</p></Field></Section>
-
-        <Section icon="process" title="Nasıl çalışır — adımlar"><div className="form-grid"><Field label="Bölüm başlığı"><input value={settings.process.title} onChange={e=>setSettings(s=>({...s,process:{...s.process,title:e.target.value}}))}/></Field><Field label="Bölüm giriş paragrafı"><input value={settings.process.intro} onChange={e=>setSettings(s=>({...s,process:{...s.process,intro:e.target.value}}))}/></Field></div>
-          <div className="home-settings-repeat process-repeat">{settings.process.steps.map((step,index)=><div className="home-settings-repeat-row" key={step.id}><span className="repeat-index">{String(index+1).padStart(2,"0")}</span><input value={step.icon} aria-label={`${index+1}. adım ikonu`} onChange={e=>setSettings(s=>({...s,process:{...s.process,steps:s.process.steps.map(x=>x.id===step.id?{...x,icon:e.target.value}:x)}}))}/><input value={step.title} aria-label={`${index+1}. adım başlığı`} onChange={e=>setSettings(s=>({...s,process:{...s.process,steps:s.process.steps.map(x=>x.id===step.id?{...x,title:e.target.value}:x)}}))}/><textarea value={step.description} aria-label={`${index+1}. adım açıklaması`} onChange={e=>setSettings(s=>({...s,process:{...s.process,steps:s.process.steps.map(x=>x.id===step.id?{...x,description:e.target.value}:x)}}))}/><input value={step.videoUrl} placeholder="Video URL (opsiyonel)" aria-label={`${index+1}. adım video URL`} onChange={e=>setSettings(s=>({...s,process:{...s.process,steps:s.process.steps.map(x=>x.id===step.id?{...x,videoUrl:e.target.value}:x)}}))}/><button type="button" className="repeat-delete" onClick={()=>setSettings(s=>({...s,process:{...s.process,steps:s.process.steps.filter(x=>x.id!==step.id)}}))} aria-label={`${step.title} adımını kaldır`}><Icon name="trash"/></button></div>)}</div>
-          <button className="home-settings-add" type="button" onClick={()=>setSettings(s=>({...s,process:{...s.process,steps:[...s.process.steps,{id:uid("step"),icon:"circle",title:"Yeni adım",description:"",videoUrl:""}]}}))}><Icon name="plus"/>Adım ekle</button>
+  return <AdminShell><div className="fav-page">
+    <header className="fav-head"><div><h1>Anasayfa Ayarları</h1><p>Landing sayfasındaki hero, süreç, eğitim, iletişim, SSS ve yorum içeriklerini tek yerden yönetin.</p></div></header>
+    <form className="stype-layout" onSubmit={commit}>
+      <div className="stype-stack">
+        <Section icon="home" title="Hero bölümü" hint="Ziyaretçinin ilk gördüğü başlık ve butonlar">
+          <div className="stype-grid two">
+            <Field label="Üst başlık / badge"><input value={settings.hero.badge} onChange={e=>setHero("badge",e.target.value)}/></Field>
+            <Field label="Ana başlık"><input value={settings.hero.title} onChange={e=>setHero("title",e.target.value)}/></Field>
+          </div>
+          <Field label="Alt başlık / açıklama"><textarea value={settings.hero.description} onChange={e=>setHero("description",e.target.value)}/></Field>
+          <div className="stype-grid two">
+            <Field label="Birincil buton metni"><input value={settings.hero.primaryText} onChange={e=>setHero("primaryText",e.target.value)}/></Field>
+            <Field label="Birincil buton URL"><input value={settings.hero.primaryUrl} onChange={e=>setHero("primaryUrl",e.target.value)}/></Field>
+            <Field label="İkincil buton metni"><input value={settings.hero.secondaryText} onChange={e=>setHero("secondaryText",e.target.value)}/></Field>
+            <Field label="İkincil buton URL"><input value={settings.hero.secondaryUrl} onChange={e=>setHero("secondaryUrl",e.target.value)}/></Field>
+          </div>
         </Section>
 
-        <Section icon="services" title="Hizmetler"><div className="home-settings-linked"><div><strong>Hizmet kartları merkezi olarak yönetiliyor</strong><p>Başlık, açıklama, görsel, teslimat ve fiyat ayarları Hizmet Yönetimi ekranında tutulur.</p></div><Link href="/admin/siparis-turleri">Hizmetleri yönet <span>→</span></Link></div></Section>
+        <Section icon="video" title="Tanıtım videosu">
+          <Field label="YouTube bağlantısı" hint="YouTube watch, shorts veya embed bağlantısı kullanabilirsiniz."><input value={settings.introVideoUrl} onChange={e=>setSettings(s=>({...s,introVideoUrl:e.target.value}))} placeholder="https://www.youtube.com/watch?v=..."/></Field>
+        </Section>
 
-        <Section icon="education" title="Bireysel eğitimler"><div className="home-settings-repeat education-repeat">{settings.educations.map((item,index)=><div className="education-editor" key={item.id}><header><strong>Eğitim {index+1}</strong><button type="button" className="repeat-delete" onClick={()=>setSettings(s=>({...s,educations:s.educations.filter(x=>x.id!==item.id)}))} aria-label="Eğitimi kaldır"><Icon name="trash"/></button></header><div className="form-grid"><Field label="Eğitim adı"><input value={item.title} onChange={e=>setSettings(s=>({...s,educations:s.educations.map(x=>x.id===item.id?{...x,title:e.target.value}:x)}))}/></Field><Field label="Format"><SystemDropdown value={item.format} onChange={value=>setSettings(s=>({...s,educations:s.educations.map(x=>x.id===item.id?{...x,format:value}:x)}))} options={[{value:"online",label:"Online"},{value:"yuz-yuze",label:"Yüz yüze"},{value:"hibrit",label:"Hibrit"}]}/></Field><Field label="Süre"><input value={item.duration} onChange={e=>setSettings(s=>({...s,educations:s.educations.map(x=>x.id===item.id?{...x,duration:e.target.value}:x)}))}/></Field><Field label="Düzey"><input value={item.level} onChange={e=>setSettings(s=>({...s,educations:s.educations.map(x=>x.id===item.id?{...x,level:e.target.value}:x)}))}/></Field><Field label="Ücret"><input value={item.price} onChange={e=>setSettings(s=>({...s,educations:s.educations.map(x=>x.id===item.id?{...x,price:e.target.value}:x)}))}/></Field><Field label="Kapak görseli URL"><input value={item.coverUrl} onChange={e=>setSettings(s=>({...s,educations:s.educations.map(x=>x.id===item.id?{...x,coverUrl:e.target.value}:x)}))}/></Field></div><Field label="Açıklama"><textarea className="small" value={item.description} onChange={e=>setSettings(s=>({...s,educations:s.educations.map(x=>x.id===item.id?{...x,description:e.target.value}:x)}))}/></Field></div>)}</div><button className="home-settings-add" type="button" onClick={()=>setSettings(s=>({...s,educations:[...s.educations,{id:uid("education"),title:"Yeni eğitim",format:"online",duration:"",price:"",level:"",coverUrl:"",description:""}]}))}><Icon name="plus"/>Eğitim ekle</button></Section>
+        <Section icon="process" title="Nasıl çalışır" hint={`${settings.process.steps.length} adım`}>
+          <div className="stype-grid two">
+            <Field label="Bölüm başlığı"><input value={settings.process.title} onChange={e=>setSettings(s=>({...s,process:{...s.process,title:e.target.value}}))}/></Field>
+            <Field label="Bölüm giriş paragrafı"><input value={settings.process.intro} onChange={e=>setSettings(s=>({...s,process:{...s.process,intro:e.target.value}}))}/></Field>
+          </div>
+          <ol className="hs-items">{settings.process.steps.map((step,index)=><li className="hs-item" key={step.id}>
+            <header><span className="stype-code">{String(index+1).padStart(2,"0")}</span><strong>{step.title || "Adsız adım"}</strong><RemoveButton label={`${step.title} adımını kaldır`} onClick={()=>setSettings(s=>({...s,process:{...s.process,steps:s.process.steps.filter(x=>x.id!==step.id)}}))}/></header>
+            <div className="stype-grid three">
+              <Field label="İkon"><input value={step.icon} onChange={e=>setStep(step.id,{icon:e.target.value})}/></Field>
+              <Field label="Adım başlığı"><input value={step.title} onChange={e=>setStep(step.id,{title:e.target.value})}/></Field>
+              <Field label="Video URL"><input value={step.videoUrl} placeholder="Opsiyonel" onChange={e=>setStep(step.id,{videoUrl:e.target.value})}/></Field>
+            </div>
+            <Field label="Açıklama"><textarea className="hs-short" value={step.description} onChange={e=>setStep(step.id,{description:e.target.value})}/></Field>
+          </li>)}</ol>
+          <button className="stype-add" type="button" onClick={()=>setSettings(s=>({...s,process:{...s.process,steps:[...s.process.steps,{id:uid("step"),icon:"circle",title:"Yeni adım",description:"",videoUrl:""}]}}))}><Icon name="plus" size={16}/>Adım ekle</button>
+        </Section>
 
-        <Section icon="building" title="Kurumsal eğitim sayfası"><Field label="Sayfa başlığı"><input value={settings.corporate.title} onChange={e=>setCorporate("title",e.target.value)}/></Field><Field label="Alt başlık / açıklama"><textarea className="small" value={settings.corporate.description} onChange={e=>setCorporate("description",e.target.value)}/></Field><Field label="Avantajlar (her satır bir madde)"><textarea value={settings.corporate.benefits} onChange={e=>setCorporate("benefits",e.target.value)}/></Field><div className="form-grid"><Field label="Teklif butonu metni"><input value={settings.corporate.buttonText} onChange={e=>setCorporate("buttonText",e.target.value)}/></Field><Field label="Teklif e-posta adresi"><input type="email" value={settings.corporate.email} onChange={e=>setCorporate("email",e.target.value)}/></Field></div></Section>
+        <Section icon="services" title="Hizmetler">
+          <div className="role-option"><span><strong>Hizmet kartları merkezi olarak yönetiliyor</strong><small>Başlık, açıklama, görsel, teslimat ve fiyat ayarları Sipariş Türleri ekranında tutulur.</small></span><Link className="user-cancel hs-link" href="/admin/siparis-turleri">Sipariş türlerine git</Link></div>
+        </Section>
 
-        <Section icon="mail" title="İletişim bilgileri"><div className="form-grid"><Field label="E-posta"><input type="email" value={settings.contact.email} onChange={e=>setContact("email",e.target.value)}/></Field><Field label="Telefon"><input value={settings.contact.phone} onChange={e=>setContact("phone",e.target.value)}/></Field></div><Field label="Adres"><input value={settings.contact.address} onChange={e=>setContact("address",e.target.value)}/></Field><div className="form-grid"><Field label="Instagram"><input value={settings.contact.instagram} onChange={e=>setContact("instagram",e.target.value)}/></Field><Field label="LinkedIn"><input value={settings.contact.linkedin} onChange={e=>setContact("linkedin",e.target.value)}/></Field><Field label="Twitter / X"><input value={settings.contact.x} onChange={e=>setContact("x",e.target.value)}/></Field><Field label="Facebook"><input value={settings.contact.facebook} onChange={e=>setContact("facebook",e.target.value)}/></Field></div><Field label="Google Business yorum linki"><input value={settings.contact.googleReview} onChange={e=>setContact("googleReview",e.target.value)}/></Field></Section>
+        <Section icon="education" title="Bireysel eğitimler" hint={`${settings.educations.length} eğitim`}>
+          <ol className="hs-items">{settings.educations.map((item,index)=><li className="hs-item" key={item.id}>
+            <header><span className="stype-code">{index+1}</span><strong>{item.title || "Adsız eğitim"}</strong><RemoveButton label="Eğitimi kaldır" onClick={()=>setSettings(s=>({...s,educations:s.educations.filter(x=>x.id!==item.id)}))}/></header>
+            <div className="stype-grid two">
+              <Field label="Eğitim adı"><input value={item.title} onChange={e=>setEducation(item.id,{title:e.target.value})}/></Field>
+              <Field label="Format"><SystemDropdown value={item.format} onChange={value=>setEducation(item.id,{format:value})} options={[{value:"online",label:"Online"},{value:"yuz-yuze",label:"Yüz yüze"},{value:"hibrit",label:"Hibrit"}]}/></Field>
+              <Field label="Süre"><input value={item.duration} onChange={e=>setEducation(item.id,{duration:e.target.value})}/></Field>
+              <Field label="Düzey"><input value={item.level} onChange={e=>setEducation(item.id,{level:e.target.value})}/></Field>
+              <Field label="Ücret"><input value={item.price} onChange={e=>setEducation(item.id,{price:e.target.value})}/></Field>
+              <Field label="Kapak görseli URL"><input value={item.coverUrl} onChange={e=>setEducation(item.id,{coverUrl:e.target.value})}/></Field>
+            </div>
+            <Field label="Açıklama"><textarea className="hs-short" value={item.description} onChange={e=>setEducation(item.id,{description:e.target.value})}/></Field>
+          </li>)}</ol>
+          <button className="stype-add" type="button" onClick={()=>setSettings(s=>({...s,educations:[...s.educations,{id:uid("education"),title:"Yeni eğitim",format:"online",duration:"",price:"",level:"",coverUrl:"",description:""}]}))}><Icon name="plus" size={16}/>Eğitim ekle</button>
+        </Section>
 
-        <Section icon="eye" title="Bölüm görünürlüğü"><div className="visibility-list">{([['services','Hizmetler bölümü','Sipariş türleri ve eğitim kartları'],['blog','Blog ve duyurular bölümü','Aktif duyurular landingde gösterilir'],['faq','SSS / FAQ bölümü','Sık sorulan sorular'],['reviews','Müşteri yorumları','Yıldızlı yorumlar ve videolar']] as const).map(([key,title,desc])=><label key={key}><span><strong>{title}</strong><small>{desc}</small></span><input type="checkbox" checked={settings.visibility[key]} onChange={e=>setSettings(s=>({...s,visibility:{...s.visibility,[key]:e.target.checked}}))}/><i/></label>)}</div></Section>
+        <Section icon="building" title="Kurumsal eğitim sayfası">
+          <Field label="Sayfa başlığı"><input value={settings.corporate.title} onChange={e=>setCorporate("title",e.target.value)}/></Field>
+          <Field label="Alt başlık / açıklama"><textarea className="hs-short" value={settings.corporate.description} onChange={e=>setCorporate("description",e.target.value)}/></Field>
+          <Field label="Avantajlar" hint="Her satır ayrı bir madde olarak gösterilir."><textarea value={settings.corporate.benefits} onChange={e=>setCorporate("benefits",e.target.value)}/></Field>
+          <div className="stype-grid two">
+            <Field label="Teklif butonu metni"><input value={settings.corporate.buttonText} onChange={e=>setCorporate("buttonText",e.target.value)}/></Field>
+            <Field label="Teklif e-posta adresi"><input type="email" value={settings.corporate.email} onChange={e=>setCorporate("email",e.target.value)}/></Field>
+          </div>
+        </Section>
 
-        <Section icon="faq" title="SSS — sık sorulan sorular"><div className="home-settings-repeat faq-repeat">{settings.faqs.map((faq,index)=><div className="home-settings-repeat-row faq-row" key={faq.id}><span className="repeat-index">{index+1}</span><input value={faq.question} aria-label={`${index+1}. soru`} onChange={e=>setSettings(s=>({...s,faqs:s.faqs.map(x=>x.id===faq.id?{...x,question:e.target.value}:x)}))}/><textarea value={faq.answer} aria-label={`${index+1}. cevap`} onChange={e=>setSettings(s=>({...s,faqs:s.faqs.map(x=>x.id===faq.id?{...x,answer:e.target.value}:x)}))}/><button type="button" className="repeat-delete" onClick={()=>setSettings(s=>({...s,faqs:s.faqs.filter(x=>x.id!==faq.id)}))} aria-label="Soruyu kaldır"><Icon name="trash"/></button></div>)}</div><button className="home-settings-add" type="button" onClick={()=>setSettings(s=>({...s,faqs:[...s.faqs,{id:uid("faq"),question:"",answer:""}]}))}><Icon name="plus"/>Soru ekle</button></Section>
+        <Section icon="mail" title="İletişim bilgileri">
+          <div className="stype-grid two">
+            <Field label="E-posta"><input type="email" value={settings.contact.email} onChange={e=>setContact("email",e.target.value)}/></Field>
+            <Field label="Telefon"><input value={settings.contact.phone} onChange={e=>setContact("phone",e.target.value)}/></Field>
+          </div>
+          <Field label="Adres"><input value={settings.contact.address} onChange={e=>setContact("address",e.target.value)}/></Field>
+          <div className="stype-grid two">
+            <Field label="Instagram"><input value={settings.contact.instagram} onChange={e=>setContact("instagram",e.target.value)}/></Field>
+            <Field label="LinkedIn"><input value={settings.contact.linkedin} onChange={e=>setContact("linkedin",e.target.value)}/></Field>
+            <Field label="Twitter / X"><input value={settings.contact.x} onChange={e=>setContact("x",e.target.value)}/></Field>
+            <Field label="Facebook"><input value={settings.contact.facebook} onChange={e=>setContact("facebook",e.target.value)}/></Field>
+          </div>
+          <Field label="Google Business yorum linki"><input value={settings.contact.googleReview} onChange={e=>setContact("googleReview",e.target.value)}/></Field>
+        </Section>
 
-        <Section icon="video" title="Yorum videoları (YouTube Shorts)"><div className="home-settings-repeat simple-repeat">{settings.videos.map((video,index)=><div className="home-settings-repeat-row" key={`${video}-${index}`}><span className="repeat-index">{index+1}</span><input value={video} aria-label={`${index+1}. yorum videosu`} onChange={e=>setSettings(s=>({...s,videos:s.videos.map((x,i)=>i===index?e.target.value:x)}))}/><button type="button" className="repeat-delete" onClick={()=>setSettings(s=>({...s,videos:s.videos.filter((_,i)=>i!==index)}))} aria-label="Videoyu kaldır"><Icon name="trash"/></button></div>)}</div><button className="home-settings-add" type="button" onClick={()=>setSettings(s=>({...s,videos:[...s.videos,""]}))}><Icon name="plus"/>Video ekle</button></Section>
+        <Section icon="eye" title="Bölüm görünürlüğü" hint={`${visibleCount} / ${VISIBILITY.length} bölüm açık`}>
+          <div>{VISIBILITY.map(([key,title,desc])=><div className="role-option" key={key}><span><strong>{title}</strong><small>{desc}</small></span><Switch checked={settings.visibility[key]} label={title} onChange={value=>setSettings(s=>({...s,visibility:{...s.visibility,[key]:value}}))}/></div>)}</div>
+        </Section>
 
-        <Section icon="message" title="Müşteri yorumları"><div className="home-settings-repeat review-repeat">{settings.reviews.map((review,index)=><div className="review-editor" key={review.id}><header><strong>Yorum {index+1}</strong><button type="button" className="repeat-delete" onClick={()=>setSettings(s=>({...s,reviews:s.reviews.filter(x=>x.id!==review.id)}))} aria-label="Yorumu kaldır"><Icon name="trash"/></button></header><div className="form-grid"><Field label="Ad soyad"><input value={review.name} onChange={e=>setSettings(s=>({...s,reviews:s.reviews.map(x=>x.id===review.id?{...x,name:e.target.value}:x)}))}/></Field><Field label="Rol"><input value={review.role} onChange={e=>setSettings(s=>({...s,reviews:s.reviews.map(x=>x.id===review.id?{...x,role:e.target.value}:x)}))}/></Field><Field label="Kurum"><input value={review.institution} onChange={e=>setSettings(s=>({...s,reviews:s.reviews.map(x=>x.id===review.id?{...x,institution:e.target.value}:x)}))}/></Field><Field label="Puan"><SystemDropdown value={review.rating} onChange={value=>setSettings(s=>({...s,reviews:s.reviews.map(x=>x.id===review.id?{...x,rating:value}:x)}))} options={[1,2,3,4,5].map(value=>({value:String(value),label:`${value} yıldız`}))}/></Field></div><Field label="Yorum"><textarea className="small" value={review.quote} onChange={e=>setSettings(s=>({...s,reviews:s.reviews.map(x=>x.id===review.id?{...x,quote:e.target.value}:x)}))}/></Field><Field label="Avatar URL (opsiyonel)"><input value={review.avatarUrl} onChange={e=>setSettings(s=>({...s,reviews:s.reviews.map(x=>x.id===review.id?{...x,avatarUrl:e.target.value}:x)}))}/></Field></div>)}</div><button className="home-settings-add" type="button" onClick={()=>setSettings(s=>({...s,reviews:[...s.reviews,{id:uid("review"),name:"",role:"",institution:"",quote:"",rating:"5",avatarUrl:""}]}))}><Icon name="plus"/>Yorum ekle</button></Section>
+        <Section icon="faq" title="Sık sorulan sorular" hint={`${settings.faqs.length} soru`}>
+          <ol className="hs-items">{settings.faqs.map((faq,index)=><li className="hs-item" key={faq.id}>
+            <header><span className="stype-code">{index+1}</span><strong>{faq.question || "Yeni soru"}</strong><RemoveButton label="Soruyu kaldır" onClick={()=>setSettings(s=>({...s,faqs:s.faqs.filter(x=>x.id!==faq.id)}))}/></header>
+            <Field label="Soru"><input value={faq.question} onChange={e=>setFaq(faq.id,{question:e.target.value})}/></Field>
+            <Field label="Cevap"><textarea className="hs-short" value={faq.answer} onChange={e=>setFaq(faq.id,{answer:e.target.value})}/></Field>
+          </li>)}</ol>
+          <button className="stype-add" type="button" onClick={()=>setSettings(s=>({...s,faqs:[...s.faqs,{id:uid("faq"),question:"",answer:""}]}))}><Icon name="plus" size={16}/>Soru ekle</button>
+        </Section>
+
+        <Section icon="video" title="Yorum videoları" hint="YouTube Shorts bağlantıları">
+          <div className="stype-option-rows">{settings.videos.map((video,index)=><div className="hs-video-row" key={`video-${index}`}>
+            <span className="stype-code quiet">{index+1}</span>
+            <input value={video} aria-label={`${index+1}. yorum videosu`} placeholder="https://youtube.com/shorts/..." onChange={e=>setSettings(s=>({...s,videos:s.videos.map((x,i)=>i===index?e.target.value:x)}))}/>
+            <RemoveButton label="Videoyu kaldır" onClick={()=>setSettings(s=>({...s,videos:s.videos.filter((_,i)=>i!==index)}))}/>
+          </div>)}</div>
+          <button className="stype-add" type="button" onClick={()=>setSettings(s=>({...s,videos:[...s.videos,""]}))}><Icon name="plus" size={16}/>Video ekle</button>
+        </Section>
+
+        <Section icon="message" title="Müşteri yorumları" hint={`${settings.reviews.length} yorum`}>
+          <ol className="hs-items">{settings.reviews.map((review,index)=><li className="hs-item" key={review.id}>
+            <header><span className="stype-code">{index+1}</span><strong>{review.name || "Yeni yorum"}</strong><RemoveButton label="Yorumu kaldır" onClick={()=>setSettings(s=>({...s,reviews:s.reviews.filter(x=>x.id!==review.id)}))}/></header>
+            <div className="stype-grid two">
+              <Field label="Ad soyad"><input value={review.name} onChange={e=>setReview(review.id,{name:e.target.value})}/></Field>
+              <Field label="Rol"><input value={review.role} onChange={e=>setReview(review.id,{role:e.target.value})}/></Field>
+              <Field label="Kurum"><input value={review.institution} onChange={e=>setReview(review.id,{institution:e.target.value})}/></Field>
+              <Field label="Puan"><SystemDropdown value={review.rating} onChange={value=>setReview(review.id,{rating:value})} options={[1,2,3,4,5].map(value=>({value:String(value),label:`${value} yıldız`}))}/></Field>
+            </div>
+            <Field label="Yorum"><textarea className="hs-short" value={review.quote} onChange={e=>setReview(review.id,{quote:e.target.value})}/></Field>
+            <Field label="Avatar URL" hint="Opsiyonel. Boş bırakılırsa baş harfler gösterilir."><input value={review.avatarUrl} onChange={e=>setReview(review.id,{avatarUrl:e.target.value})}/></Field>
+          </li>)}</ol>
+          <button className="stype-add" type="button" onClick={()=>setSettings(s=>({...s,reviews:[...s.reviews,{id:uid("review"),name:"",role:"",institution:"",quote:"",rating:"5",avatarUrl:""}]}))}><Icon name="plus" size={16}/>Yorum ekle</button>
+        </Section>
       </div>
 
-      <aside className="detail-panel home-settings-summary"><div className="home-settings-summary-head"><Icon name="save"/><strong>Kaydet ve önizle</strong></div><p>Değişiklikler kaydedildikten sonra landing önizlemesini açabilirsiniz.</p><dl><div><dt>Bireysel eğitim</dt><dd>{settings.educations.length}</dd></div><div><dt>Adım sayısı</dt><dd>{settings.process.steps.length}</dd></div><div><dt>Müşteri yorumu</dt><dd>{settings.reviews.length}</dd></div><div><dt>SSS soru sayısı</dt><dd>{settings.faqs.length}</dd></div><div><dt>Yorum videosu</dt><dd>{settings.videos.length}</dd></div></dl><button type="submit"><Icon name="save"/>Kaydet</button><a href="/" target="_blank" rel="noopener noreferrer"><Icon name="eye"/>Önizle</a></aside>
-    </div>
-  </form></AdminShell>;
+      <aside className="fav-card acct-summary" aria-label="Kaydet ve önizle">
+        <header><span className="fav-mark"><Icon name="save"/></span><h2>Kaydet ve önizle</h2></header>
+        <dl className="acct-rows">
+          <div><dt>Süreç adımı</dt><dd>{settings.process.steps.length}</dd></div>
+          <div><dt>Bireysel eğitim</dt><dd>{settings.educations.length}</dd></div>
+          <div><dt>SSS sorusu</dt><dd>{settings.faqs.length}</dd></div>
+          <div><dt>Müşteri yorumu</dt><dd>{settings.reviews.length}</dd></div>
+          <div><dt>Yorum videosu</dt><dd>{settings.videos.length}</dd></div>
+          <div><dt>Açık bölüm</dt><dd>{visibleCount} / {VISIBILITY.length}</dd></div>
+        </dl>
+        <p className="llist-empty">Değişiklikleri kaydettikten sonra landing sayfasını yeni sekmede önizleyebilirsiniz.</p>
+        <button className="fav-save" type="submit">Kaydet</button>
+        <a className="user-cancel hs-link" href="/" target="_blank" rel="noopener noreferrer"><Icon name="eye" size={16}/>Önizle</a>
+      </aside>
+    </form>
+  </div></AdminShell>;
 }

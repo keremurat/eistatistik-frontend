@@ -7,6 +7,7 @@ import { DatePicker } from "../../../components/DatePicker";
 import { TimePicker } from "../../../components/TimePicker";
 import { readOrderTasks } from "../../orderActionData";
 import { useToast } from "../../../components/ToastProvider";
+import { basHarf, kisiAdi } from "../taskFormat";
 
 // ── Tipler ────────────────────────────────────────────────────────────────────
 type EtiketKey = "Acil" | "Arama Talebi" | "Önemli" | "Düşük Öncelikli" | "Hatırlatma";
@@ -49,32 +50,32 @@ const ETIKET_LIST: EtiketKey[] = ["Acil", "Arama Talebi", "Önemli", "Düşük �
 
 // ── Mock veri ─────────────────────────────────────────────────────────────────
 const INIT_PANOLAR: Pano[] = [
-  { key: "yapilacaklar", baslik: "YAPILACAKLAR", sira: 1 },
-  { key: "yapiliyor",    baslik: "YAPILIYOR",    sira: 2 },
-  { key: "yapildi",      baslik: "YAPILDI",      sira: 3 },
+  { key: "yapilacaklar", baslik: "Yapılacaklar", sira: 1 },
+  { key: "yapiliyor",    baslik: "Yapılıyor",    sira: 2 },
+  { key: "yapildi",      baslik: "Yapıldı",      sira: 3 },
 ];
 
 let _nextId = 200;
 const INIT_GOREVLER: Gorev[] = [
   { id: 1,  baslik: "EĞİTİM",                    pano: "yapilacaklar", etiket: "Hatırlatma",    tarih: "03.07.2026 15:26", aciklama: "Hocam müsait olduğunuzda MODÜL 17 ve 18 eğitimleri offline olarak sisteme yükleyebilir misiniz?", atanan: "NACİ MURAT", yapilanlar: [] },
-  { id: 2,  baslik: "BİLGİLENDİRME",             pano: "yapilacaklar", etiket: "Acil",          tarih: "13.07.2026 16:30", siparisKodu: "SA251007010", musteriAdi: "FEYZA MOLLAİBRAHİMOĞLU", musteriTel: "553 576 54 70", aciklama: "Ek analiz ödemeyini yapınca yazışması kapandı, geldiğinde bakabilir misiniz? ***TESLİMAT TARİHİ 4 AĞUSTOS SALI", atanan: "MEHMET MEŞE", yapilanlar: [] },
-  { id: 3,  baslik: "Teslimat",                   pano: "yapilacaklar", etiket: "Acil",          tarih: "21.07.2026 16:57", siparisKodu: "SA260708001", musteriAdi: "AHMET TAHA KAYAOĞLU",   musteriTel: "539 929 17 38", aciklama: "Teslimat tarihi 31 Temmuz cuma, pazartesi online görüşme ile birlikte teslim edilecek.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
-  { id: 4,  baslik: "Ek analiz teslim",           pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 10:28", siparisKodu: "SA260715003", musteriAdi: "GİZEM KILIÇ",           musteriTel: "507 634 96 01", aciklama: "İlave istatistik raporu hazırlanacak.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
-  { id: 5,  baslik: "Ek analiz teslim",           pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 11:48", siparisKodu: "SA260718002", musteriAdi: "NURCAN AKSAKA",         musteriTel: "532 670 52 82", aciklama: "Teslim zamanı yaklaşıyor, kontrol edilecek.", atanan: "RABİA AKTAŞ", yapilanlar: [] },
-  { id: 6,  baslik: "Teslimat",                   pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 17:40", siparisKodu: "SA260720001", musteriAdi: "AHMET FARUK PEKŞEN",    musteriTel: "537 350 69 73", aciklama: "", atanan: "ESRA ÖZTÜRK", yapilanlar: [] },
-  { id: 7,  baslik: "ANALİZ TESLİMİ",            pano: "yapilacaklar", etiket: "Acil",          tarih: "31.07.2026 09:56", siparisKodu: "SA260722003", musteriAdi: "MERİÇ ÖZTÜRK YAŞAR",   musteriTel: "533 499 40 89", aciklama: "", atanan: "NACİ MURAT", yapilanlar: [] },
-  { id: 8,  baslik: "İNCELEME",                  pano: "yapilacaklar", etiket: "Acil",          tarih: "31.07.2026 10:04", siparisKodu: "SA260723001", musteriAdi: "DAMLA AMASYA",          musteriTel: "507 943 70 27", aciklama: "Rapor verisi kontrol edilecek.", atanan: "NACİ MURAT", yapilanlar: [] },
-  { id: 9,  baslik: "HATIRLATMA",                 pano: "yapiliyor",    etiket: "Arama Talebi",  tarih: "08.06.2026 16:45", musteriAdi: "MERVE ALPAY",             musteriTel: "505 787 87 99", aciklama: "DÜZCE ÜNİ. Tıbbi Biyokimya Eylül başında webinar için aranacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 10, baslik: "Ek Analiz Ücreti Verilecek", pano: "yapiliyor",    etiket: "Önemli",        tarih: "31.07.2026 09:28", siparisKodu: "SA260301001", musteriAdi: "ENİS ULUSOY",            musteriTel: "531 308 61 21", aciklama: "Ek analiz ücret bilgisi verildi 9600 TL.", atanan: "NACİ MURAT", yapilanlar: [] },
-  { id: 11, baslik: "Rapor teslim",               pano: "yapildi",      etiket: "Acil",          tarih: "27.07.2026 14:27", siparisKodu: "SA260720005", musteriAdi: "NESLİHAN ÜNAL AKDEMİR", musteriTel: "532 562 01 73", aciklama: "", atanan: "KAAN KARAKAYA", yapilanlar: [] },
-  { id: 12, baslik: "Hatırlatma",                 pano: "yapildi",      etiket: "Hatırlatma",    tarih: "28.07.2026 11:10", musteriAdi: "TUĞÇE ŞAHİN",              musteriTel: "505 464 34 19", aciklama: "Cumartesi görüşme yapıldı.", atanan: "FATİH AKAR", yapilanlar: [] },
-  { id: 13, baslik: "IDP ek analiz teslim",       pano: "yapildi",      etiket: "Acil",          tarih: "30.07.2026 14:11", siparisKodu: "SA260728001", musteriAdi: "LEYLA YAMAN ÜZÜMCÜ",    musteriTel: "507 606 86 85", aciklama: "", atanan: "RABİA AKTAŞ", yapilanlar: [] },
-  { id: 14, baslik: "Sipariş Teslimi",            pano: "yapildi",      etiket: "Acil",          tarih: "31.07.2026 18:13", siparisKodu: "SA260730002", musteriAdi: "FATMA NUR KAYA",         musteriTel: "530 426 46 20", aciklama: "Hocam ödeme gelince teslim yapılacak.", atanan: "NACİ MURAT", yapilanlar: [] },
-  { id: 15, baslik: "EK ANALİZ YAPILACAK",       pano: "yapildi",      etiket: "Düşük Öncelikli", tarih: "01.08.2026 09:28", siparisKodu: "SA260801001", musteriAdi: "ESMA DİNGER",         musteriTel: "505 671 96 70", aciklama: "", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 2,  baslik: "BİLGİLENDİRME",             pano: "yapilacaklar", etiket: "Acil",          tarih: "13.07.2026 16:30", siparisKodu: "SA251007010", musteriAdi: "PELİN UYSAL", musteriTel: "555 957 52 88", aciklama: "Ek analiz ödemeyini yapınca yazışması kapandı, geldiğinde bakabilir misiniz? ***TESLİMAT TARİHİ 4 AĞUSTOS SALI", atanan: "MEHMET MEŞE", yapilanlar: [] },
+  { id: 3,  baslik: "Teslimat",                   pano: "yapilacaklar", etiket: "Acil",          tarih: "21.07.2026 16:57", siparisKodu: "SA260708001", musteriAdi: "KAAN NALBANT",   musteriTel: "555 830 01 23", aciklama: "Teslimat tarihi 31 Temmuz cuma, pazartesi online görüşme ile birlikte teslim edilecek.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
+  { id: 4,  baslik: "Ek analiz teslim",           pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 10:28", siparisKodu: "SA260715003", musteriAdi: "CEREN AKIN",           musteriTel: "555 092 55 34", aciklama: "İlave istatistik raporu hazırlanacak.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
+  { id: 5,  baslik: "Ek analiz teslim",           pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 11:48", siparisKodu: "SA260718002", musteriAdi: "YAĞMUR DEMİRTAŞ",         musteriTel: "555 280 11 37", aciklama: "Teslim zamanı yaklaşıyor, kontrol edilecek.", atanan: "RABİA AKTAŞ", yapilanlar: [] },
+  { id: 6,  baslik: "Teslimat",                   pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 17:40", siparisKodu: "SA260720001", musteriAdi: "NAZLI NALBANT",    musteriTel: "555 936 85 46", aciklama: "", atanan: "ESRA ÖZTÜRK", yapilanlar: [] },
+  { id: 7,  baslik: "ANALİZ TESLİMİ",            pano: "yapilacaklar", etiket: "Acil",          tarih: "31.07.2026 09:56", siparisKodu: "SA260722003", musteriAdi: "MELİS DUMAN",   musteriTel: "555 827 28 66", aciklama: "", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 8,  baslik: "İNCELEME",                  pano: "yapilacaklar", etiket: "Acil",          tarih: "31.07.2026 10:04", siparisKodu: "SA260723001", musteriAdi: "KORAY PINAR",          musteriTel: "555 956 08 67", aciklama: "Rapor verisi kontrol edilecek.", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 9,  baslik: "HATIRLATMA",                 pano: "yapiliyor",    etiket: "Arama Talebi",  tarih: "08.06.2026 16:45", musteriAdi: "OZAN RONA",             musteriTel: "555 850 29 88", aciklama: "DÜZCE ÜNİ. Tıbbi Biyokimya Eylül başında webinar için aranacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
+  { id: 10, baslik: "Ek Analiz Ücreti Verilecek", pano: "yapiliyor",    etiket: "Önemli",        tarih: "31.07.2026 09:28", siparisKodu: "SA260301001", musteriAdi: "TOLGA UYSAL",            musteriTel: "555 981 40 77", aciklama: "Ek analiz ücret bilgisi verildi 9600 TL.", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 11, baslik: "Rapor teslim",               pano: "yapildi",      etiket: "Acil",          tarih: "27.07.2026 14:27", siparisKodu: "SA260720005", musteriAdi: "ECE MERTER", musteriTel: "555 701 49 27", aciklama: "", atanan: "KAAN KARAKAYA", yapilanlar: [] },
+  { id: 12, baslik: "Hatırlatma",                 pano: "yapildi",      etiket: "Hatırlatma",    tarih: "28.07.2026 11:10", musteriAdi: "CEREN ŞAHİN",              musteriTel: "555 964 67 14", aciklama: "Cumartesi görüşme yapıldı.", atanan: "FATİH AKAR", yapilanlar: [] },
+  { id: 13, baslik: "IDP ek analiz teslim",       pano: "yapildi",      etiket: "Acil",          tarih: "30.07.2026 14:11", siparisKodu: "SA260728001", musteriAdi: "DORUK COŞKUN",    musteriTel: "555 453 55 47", aciklama: "", atanan: "RABİA AKTAŞ", yapilanlar: [] },
+  { id: 14, baslik: "Sipariş Teslimi",            pano: "yapildi",      etiket: "Acil",          tarih: "31.07.2026 18:13", siparisKodu: "SA260730002", musteriAdi: "SENA RONA",         musteriTel: "555 690 81 78", aciklama: "Hocam ödeme gelince teslim yapılacak.", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 15, baslik: "EK ANALİZ YAPILACAK",       pano: "yapildi",      etiket: "Düşük Öncelikli", tarih: "01.08.2026 09:28", siparisKodu: "SA260801001", musteriAdi: "SİNAN BİLGİN",         musteriTel: "555 235 50 41", aciklama: "", atanan: "NACİ MURAT", yapilanlar: [] },
 ];
 
 // ── İkon ─────────────────────────────────────────────────────────────────────
-type IName = "folder" | "plus" | "x" | "dots" | "trash" | "edit" | "archive" | "check" | "chevron" | "move";
+type IName = "folder" | "plus" | "x" | "dots" | "trash" | "edit" | "archive" | "check" | "chevron" | "move" | "search";
 function Icon({ name, size = 16 }: { name: IName; size?: number }) {
   const p: Record<IName, React.ReactNode> = {
     folder:  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />,
@@ -87,6 +88,7 @@ function Icon({ name, size = 16 }: { name: IName; size?: number }) {
     check:   <path d="M20 6 9 17l-5-5" />,
     chevron: <path d="m6 9 6 6 6-6" />,
     move:    <><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" /></>,
+    search:  <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.35-4.35" /></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[name]}</svg>;
 }
@@ -335,7 +337,7 @@ function GorevRow({ gorev, checked, onCheck, onEdit, onArchive, onDelete }: {
   onCheck: (v: boolean) => void; onEdit: () => void; onArchive: () => void; onDelete: () => void;
 }) {
   const parts: string[] = [];
-  if (gorev.musteriAdi) parts.push(gorev.musteriAdi + (gorev.musteriTel ? ` — ${gorev.musteriTel}` : ""));
+  if (gorev.musteriAdi) parts.push(kisiAdi(gorev.musteriAdi) + (gorev.musteriTel ? ` · ${gorev.musteriTel}` : ""));
   if (gorev.siparisKodu && !gorev.musteriAdi) parts.push(gorev.siparisKodu);
   if (gorev.aciklama) parts.push(gorev.aciklama);
   const subText = parts.join(" · ");
@@ -345,9 +347,9 @@ function GorevRow({ gorev, checked, onCheck, onEdit, onArchive, onDelete }: {
       <input type="checkbox" className="gorev-liste-cb" checked={checked}
         onChange={e => onCheck(e.target.checked)} aria-label={`${gorev.baslik} seç`} />
       <span className="gorev-liste-text" title={gorev.baslik + (subText ? ": " + subText : "")}>
-        <b>{gorev.baslik}</b>{subText ? <span className="task-row-subtext">{" · "}{subText}</span> : null}
+        <b>{gorev.baslik}</b>{subText ? <small>{subText}</small> : null}
       </span>
-      <span className="gorev-liste-atanan">{gorev.atanan}</span>
+      <span className="gorev-liste-atanan"><i aria-hidden="true">{basHarf(gorev.atanan)}</i>{kisiAdi(gorev.atanan)}</span>
       <span className="gorev-liste-tarih">{gorev.tarih}</span>
       <div className="gorev-liste-etiket"><span className={ETIKET_CLS[gorev.etiket]}>{gorev.etiket}</span></div>
       <div className="gl-dots"><RowMenu onEdit={onEdit} onArchive={onArchive} onDelete={onDelete} /></div>
@@ -356,8 +358,8 @@ function GorevRow({ gorev, checked, onCheck, onEdit, onArchive, onDelete }: {
 }
 
 // ── Pano bölümü (katlanabilir) ────────────────────────────────────────────────
-function SectionGroup({ pano, gorevler, selected, onToggleAll, onToggleOne, onEdit, onArchive, onDelete }: {
-  pano: Pano; gorevler: Gorev[]; selected: Set<number>;
+function SectionGroup({ pano, gorevler, selected, empty, onToggleAll, onToggleOne, onEdit, onArchive, onDelete }: {
+  pano: Pano; gorevler: Gorev[]; selected: Set<number>; empty: string;
   onToggleAll: (ids: number[], check: boolean) => void;
   onToggleOne: (id: number, check: boolean) => void;
   onEdit: (g: Gorev) => void; onArchive: (id: number) => void; onDelete: (id: number) => void;
@@ -371,12 +373,13 @@ function SectionGroup({ pano, gorevler, selected, onToggleAll, onToggleOne, onEd
   useEffect(() => { if (cbRef.current) cbRef.current.indeterminate = indeterminate; }, [indeterminate]);
 
   return (
-    <div className="gorev-liste-section">
+    <section className="fav-card gorev-liste-section">
       <div className="gorev-liste-sec-head" onClick={() => setCollapsed(c => !c)} role="button" aria-expanded={!collapsed}>
         <input ref={cbRef} type="checkbox" className="gorev-liste-cb"
           checked={checkedAll} onChange={e => { e.stopPropagation(); onToggleAll(ids, e.target.checked); }}
           onClick={e => e.stopPropagation()} aria-label={`${pano.baslik} tümünü seç`} />
-        <span className={`gorev-liste-sec-chevron${collapsed ? " collapsed" : ""}`}><Icon name="chevron" size={14} /></span>
+        <span className={`gorev-liste-sec-chevron${collapsed ? " collapsed" : ""}`}><Icon name="chevron" size={16} /></span>
+        <i className={`kanban-col-dot ${pano.key}`} aria-hidden="true" />
         <span className="gorev-liste-sec-title">{pano.baslik}</span>
         <span className="gorev-liste-sec-count">{gorevler.length}</span>
       </div>
@@ -387,7 +390,8 @@ function SectionGroup({ pano, gorevler, selected, onToggleAll, onToggleOne, onEd
           onArchive={() => onArchive(g.id)}
           onDelete={() => onDelete(g.id)} />
       ))}
-    </div>
+      {!collapsed && gorevler.length === 0 && <p className="gorev-liste-empty">{empty}</p>}
+    </section>
   );
 }
 
@@ -438,6 +442,7 @@ export function TaskBoardContent() {
   const [editingGorev, setEditingGorev] = useState<Gorev | null>(null);
   const [panoModal,    setPanoModal]    = useState(false);
   const [tasiOpen,     setTasiOpen]     = useState(false);
+  const [arama,        setArama]        = useState("");
   const tasiRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -495,55 +500,62 @@ export function TaskBoardContent() {
   }
 
   const sorted = [...panolar].sort((a, b) => a.sira - b.sira);
+  const needle = arama.trim().toLocaleLowerCase("tr-TR");
+  const gorevlerFiltreli = needle
+    ? gorevler.filter(g => [g.baslik, g.aciklama, g.atanan, g.siparisKodu ?? "", g.musteriAdi ?? "", g.musteriTel ?? ""].join(" ").toLocaleLowerCase("tr-TR").includes(needle))
+    : gorevler;
 
   return (
     <>
-      <div className="gorev-liste-page">
-        {/* Başlık / aksiyonlar */}
-        <header className="orders-hero">
+      <div className="fav-page gorev-liste-page">
+        <header className="fav-head">
           <div>
-            <p className="eyebrow">YÖNETİM</p>
-            <h1>Görev Listesi</h1>
+            <h1>Görev Listesi <span>{gorevler.length}</span></h1>
+            <p>Görevleri pano bölümlerinde satır olarak izleyin. Seçtiklerinizi toplu taşıyın veya arşivleyin.</p>
           </div>
-          <div className="task-page-actions">
+          <div className="task-head-actions">
+            <button type="button" className="user-cancel" onClick={() => setPanoModal(true)}>
+              <Icon name="plus" size={15} /> Yeni pano
+            </button>
             <button type="button" className="orders-create" onClick={() => setGorevModal(true)}>
-              <Icon name="plus" size={15} /> Yeni Görev Ekle
+              <Icon name="plus" size={15} /> Yeni görev
             </button>
-            <button type="button" className="orders-create task-board-create" onClick={() => setPanoModal(true)}>
-              <Icon name="plus" size={15} /> Yeni Pano Ekle
-            </button>
+          </div>
+        </header>
 
-            {/* Taşı */}
-            <button ref={tasiRef} type="button" disabled={!hasSelected}
-              className={`gl-bulk-btn${hasSelected ? " active" : ""}`}
+        <section className="fav-card task-toolbar" aria-label="Görev araçları">
+          <label className="fav-search">
+            <Icon name="search" size={17} />
+            <input type="text" placeholder="Görev, müşteri, atanan veya sipariş kodu ara"
+              value={arama} onChange={e => setArama(e.target.value)} aria-label="Görevlerde ara" />
+          </label>
+          <div className="task-toolbar-filters">
+            {hasSelected
+              ? <span className="fav-count active">{selCount} görev seçildi</span>
+              : <span className="fav-count">{gorevlerFiltreli.length} görev</span>}
+            <button ref={tasiRef} type="button" disabled={!hasSelected} className="task-bulk-btn"
               onClick={() => hasSelected && setTasiOpen(o => !o)}>
               <Icon name="move" size={15} /> Taşı
             </button>
             {tasiOpen && (
               <TasiDropdown panolar={sorted} onPick={moveSelected} onClose={() => setTasiOpen(false)} anchorRef={tasiRef} />
             )}
-
-            {/* Arşivle */}
-            <button type="button" disabled={!hasSelected}
-              className={`gl-bulk-btn${hasSelected ? " active" : ""}`}
+            <button type="button" disabled={!hasSelected} className="task-bulk-btn"
               onClick={() => { if (hasSelected) archiveSelected(); }}>
               <Icon name="archive" size={15} /> Arşivle
             </button>
-
-            {hasSelected && (
-              <span className="gl-sel-hint">{selCount} görev seçildi</span>
-            )}
           </div>
-        </header>
+        </section>
 
         {/* Bölümler */}
         {sorted.map(pano => {
-          const cards = gorevler.filter(g => g.pano === pano.key);
+          const cards = gorevlerFiltreli.filter(g => g.pano === pano.key);
           return (
             <SectionGroup
               key={pano.key}
               pano={pano}
               gorevler={cards}
+              empty={needle ? "Bu panoda aramayla eşleşen görev yok." : "Bu panoda henüz görev yok."}
               selected={selected}
               onToggleAll={toggleAll}
               onToggleOne={toggleOne}

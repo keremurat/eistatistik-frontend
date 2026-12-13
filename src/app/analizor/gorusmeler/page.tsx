@@ -40,10 +40,10 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 
 const meetings: Meeting[] = [
   { id: 1, day: 4, month: "Ağu", date: "Bugün", time: "14:30", duration: "45 dk.", title: "Analiz öncesi değerlendirme", customer: "Kerem Murat", order: "SA260803014", status: "today", note: "Veri seti, araştırma soruları ve analiz planı görüşülecek." },
-  { id: 2, day: 7, month: "Ağu", date: "7 Ağustos 2026", time: "11:00", duration: "30 dk.", title: "Ek analiz değerlendirmesi", customer: "Derya Aydın", order: "EA260729004", status: "upcoming", note: "Ek analiz kapsamı ve teslim planı netleştirilecek." },
-  { id: 3, day: 12, month: "Ağu", date: "12 Ağustos 2026", time: "15:30", duration: "45 dk.", title: "Yöntem ve kapsam görüşmesi", customer: "Mehmet Kaya", order: "SA260801009", status: "upcoming", note: "Regresyon modeli ve raporlama kapsamı değerlendirilecek." },
-  { id: 4, day: 18, month: "Ağu", date: "18 Ağustos 2026", time: "10:00", duration: "30 dk.", title: "Sonuç sunumu", customer: "Selin Demir", order: "PA260802006", status: "upcoming", note: "Power analizi sonuçları müşteriye sunulacak." },
-  { id: 5, day: 31, month: "Tem", date: "31 Temmuz 2026", time: "13:00", duration: "40 dk.", title: "Analiz sonuçları görüşmesi", customer: "Onur Şen", order: "SA260728002", status: "completed", note: "Görüşme tamamlandı ve toplantı notları siparişe eklendi." },
+  { id: 2, day: 7, month: "Ağu", date: "7 Ağustos 2026", time: "11:00", duration: "30 dk.", title: "Ek analiz değerlendirmesi", customer: "Barış Ünal", order: "EA260729004", status: "upcoming", note: "Ek analiz kapsamı ve teslim planı netleştirilecek." },
+  { id: 3, day: 12, month: "Ağu", date: "12 Ağustos 2026", time: "15:30", duration: "45 dk.", title: "Yöntem ve kapsam görüşmesi", customer: "Ada Duman", order: "SA260801009", status: "upcoming", note: "Regresyon modeli ve raporlama kapsamı değerlendirilecek." },
+  { id: 4, day: 18, month: "Ağu", date: "18 Ağustos 2026", time: "10:00", duration: "30 dk.", title: "Sonuç sunumu", customer: "Sena Lale", order: "PA260802006", status: "upcoming", note: "Power analizi sonuçları müşteriye sunulacak." },
+  { id: 5, day: 31, month: "Tem", date: "31 Temmuz 2026", time: "13:00", duration: "40 dk.", title: "Analiz sonuçları görüşmesi", customer: "Hande Saygın", order: "SA260728002", status: "completed", note: "Görüşme tamamlandı ve toplantı notları siparişe eklendi." },
 ];
 
 const filters: { key: MeetingFilter; label: string }[] = [
@@ -82,26 +82,24 @@ export default function AnalystMeetingsPage() {
 
     <main id="analyst-meetings" className="orders-page analyst-meetings-page">
       <header className="orders-hero analyst-meetings-hero">
-        <div><p className="eyebrow">GÖRÜŞME MERKEZİ</p><h1>Görüşmeler</h1><p>Size atanan müşteri görüşmelerini takip edin, hazırlık notlarına erişin ve zamanı geldiğinde görüşmeye katılın.</p></div>
-        <aside className="next-meeting-card"><span className="next-meeting-icon"><Icon name="video" /></span><div><small>SIRADAKİ GÖRÜŞME</small><strong>Bugün · 14:30</strong><p>Kerem Murat · 45 dakika</p></div><button>Görüşmeye katıl <Icon name="arrow" size={15} /></button></aside>
+        <div><div className="orders-title"><h1>Görüşmeler</h1><span className="orders-count">{counts.all} görüşme</span></div><p>Size atanan müşteri görüşmelerini takip edin, hazırlık notlarına erişin ve zamanı geldiğinde görüşmeye katılın.</p></div>
+        <aside className="next-meeting-card"><span className="next-meeting-icon"><Icon name="video" /></span><div><small>Sıradaki görüşme</small><strong>Bugün · 14:30</strong><p>Kerem Murat · 45 dakika</p></div><button>Görüşmeye katıl <Icon name="arrow" size={15} /></button></aside>
       </header>
 
       <nav className="order-tabs" aria-label="Görüşme durumları">
         {filters.map(item => <button key={item.key} className={filter === item.key ? "active" : ""} onClick={() => setFilter(item.key)}>{item.label}<span>{counts[item.key]}</span></button>)}
       </nav>
 
-      <section className="orders-toolbar" aria-label="Görüşme arama">
-        <label className="orders-search"><Icon name="search" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Görüşme, müşteri veya sipariş kodu ara…" /></label>
-        <span className="result-count">{visibleMeetings.length} görüşme gösteriliyor</span>
-      </section>
-
       <div className="meetings-workspace">
         <section className="meeting-schedule">
-          <header><div><p className="eyebrow">PROGRAMINIZ</p><h2>Görüşme listesi</h2></div><span>{visibleMeetings.length} kayıt</span></header>
+          <section className="orders-toolbar" aria-label="Görüşme arama">
+            <label className="orders-search"><Icon name="search" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Görüşme, müşteri veya sipariş kodu ara…" /></label>
+            <span className="result-count">{visibleMeetings.length} görüşme</span>
+          </section>
           <div className="meeting-schedule-list">
             {visibleMeetings.map(meeting => <article className={`meeting-schedule-row ${meeting.status}`} key={meeting.id}>
               <span className="meeting-date"><strong>{String(meeting.day).padStart(2, "0")}</strong><small>{meeting.month}</small></span>
-              <div className="meeting-main"><span className={`meeting-status ${meeting.status}`}>{meeting.status === "today" ? "BUGÜN" : meeting.status === "completed" ? "TAMAMLANDI" : "YAKLAŞAN"}</span><h3>{meeting.title}</h3><p>{meeting.customer} · {meeting.order}</p><small>{meeting.note}</small></div>
+              <div className="meeting-main"><span className={`meeting-status ${meeting.status}`}>{meeting.status === "today" ? "Bugün" : meeting.status === "completed" ? "Tamamlandı" : "Yaklaşan"}</span><h3>{meeting.title}</h3><p>{meeting.customer} · {meeting.order}</p><small>{meeting.note}</small></div>
               <div className="meeting-time"><Icon name="clock" size={16} /><span><strong>{meeting.time}</strong><small>{meeting.duration}</small></span></div>
               <button className={meeting.status === "today" ? "primary" : ""}>{meeting.status === "completed" ? "Notları görüntüle" : meeting.status === "today" ? "Görüşmeye katıl" : "Görüşmeyi aç"}<Icon name="arrow" size={15} /></button>
             </article>)}
@@ -110,7 +108,7 @@ export default function AnalystMeetingsPage() {
         </section>
 
         <aside className="meeting-calendar-card">
-          <div className="section-title"><div><p className="eyebrow">TAKVİM</p><h2>Ağustos 2026</h2></div><div className="calendar-nav"><button aria-label="Önceki ay">‹</button><button aria-label="Sonraki ay">›</button></div></div>
+          <div className="section-title"><div><h2>Ağustos 2026</h2></div><div className="calendar-nav"><button aria-label="Önceki ay">‹</button><button aria-label="Sonraki ay">›</button></div></div>
           <div className="weekdays"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
           <div className="calendar-grid">
             {calendarDays.map((item, index) => {

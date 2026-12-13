@@ -21,16 +21,16 @@ type PurchasedEducation = {
 };
 
 const records: PurchasedEducation[] = [
-  { code: "TR260731004", student: "Beyza Nur Can", email: "beyza.can@example.com", education: "Modül 6. Meta Analizi Eğitimi", registeredAt: "31 Tem 2026 · 12:36", status: "pending", price: 4000, access: "12 ay" },
-  { code: "TR260730009", student: "Ahmet Yalnız", email: "ahmet.yalniz@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "30 Tem 2026 · 23:18", status: "active", price: 15000, access: "36 ay" },
-  { code: "TR260730002", student: "Ezgi Sonkaya", email: "ezgi.sonkaya@example.com", education: "Makale Destek", registeredAt: "30 Tem 2026 · 11:25", status: "pending", price: 10000, access: "36 ay" },
-  { code: "TR260723004", student: "Mustafa Çobaner", email: "mustafa.cobaner@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "23 Tem 2026 · 10:09", status: "pending", price: 15000, access: "36 ay" },
-  { code: "TR260716007", student: "Gizem Zevde Aydın", email: "gizem.aydin@example.com", education: "Bibliyometrik Veri Analizi", registeredAt: "16 Tem 2026 · 12:26", status: "cancelled", price: 4000, access: "12 ay" },
-  { code: "TR260712003", student: "Şüheda Çifci", email: "suheda.cifci@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "12 Tem 2026 · 09:52", status: "cancelled", price: 15000, access: "36 ay" },
-  { code: "TR260706003", student: "Nilüfer Tok Yanık", email: "nilufer.yanik@example.com", education: "Bibliyometrik Veri Analizi", registeredAt: "06 Tem 2026 · 01:00", status: "cancelled", price: 4000, access: "12 ay" },
+  { code: "TR260731004", student: "Bora Rona", email: "beyza.can@example.com", education: "Modül 6. Meta Analizi Eğitimi", registeredAt: "31 Tem 2026 · 12:36", status: "pending", price: 4000, access: "12 ay" },
+  { code: "TR260730009", student: "Arda Akın", email: "ahmet.yalniz@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "30 Tem 2026 · 23:18", status: "active", price: 15000, access: "36 ay" },
+  { code: "TR260730002", student: "Mert Nalbant", email: "ezgi.sonkaya@example.com", education: "Makale Destek", registeredAt: "30 Tem 2026 · 11:25", status: "pending", price: 10000, access: "36 ay" },
+  { code: "TR260723004", student: "Mert Hızır", email: "mustafa.cobaner@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "23 Tem 2026 · 10:09", status: "pending", price: 15000, access: "36 ay" },
+  { code: "TR260716007", student: "Oğuz Karaca", email: "gizem.aydin@example.com", education: "Bibliyometrik Veri Analizi", registeredAt: "16 Tem 2026 · 12:26", status: "cancelled", price: 4000, access: "12 ay" },
+  { code: "TR260712003", student: "İpek Nalbant", email: "suheda.cifci@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "12 Tem 2026 · 09:52", status: "cancelled", price: 15000, access: "36 ay" },
+  { code: "TR260706003", student: "Ela Erol", email: "nilufer.yanik@example.com", education: "Bibliyometrik Veri Analizi", registeredAt: "06 Tem 2026 · 01:00", status: "cancelled", price: 4000, access: "12 ay" },
   { code: "TR260703006", student: "Yasin Yıldırım", email: "yasin.yildirim@example.com", education: "Oryantasyon Eğitimi 2026", registeredAt: "03 Tem 2026 · 13:13", status: "active", price: 0, access: "Süresiz" },
-  { code: "TR260702013", student: "Büşra Zeybek", email: "busra.zeybek@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "02 Tem 2026 · 16:50", status: "cancelled", price: 15000, access: "36 ay" },
-  { code: "TR260702003", student: "Betül Uzun Özer", email: "betul.ozer@example.com", education: "5’i Bir Arada", registeredAt: "02 Tem 2026 · 09:21", status: "active", price: 9000, access: "12 ay" },
+  { code: "TR260702013", student: "Nazlı Cebeci", email: "busra.zeybek@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "02 Tem 2026 · 16:50", status: "cancelled", price: 15000, access: "36 ay" },
+  { code: "TR260702003", student: "Sena Yalçın", email: "betul.ozer@example.com", education: "5’i Bir Arada", registeredAt: "02 Tem 2026 · 09:21", status: "active", price: 9000, access: "12 ay" },
 ];
 
 const statuses: Record<EducationStatus, { label: string; detail: string }> = {
@@ -141,18 +141,15 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
   return <>
     <div className="admin-education-page">
       <header className="orders-hero admin-education-hero">
-        <div><p className="eyebrow">EĞİTİM YÖNETİMİ</p><h1>Satın Alınan Eğitimler</h1><p>Kayıtları, ödeme durumlarını ve kursiyer erişimlerini tek yerden yönetin.</p></div>
-        <div className="admin-education-summary" aria-label="Eğitim kayıt özeti">
-          <span><strong>{counts.all}</strong><small>toplam kayıt</small></span>
-          <span><strong>{counts.pending}</strong><small>ödeme bekliyor</small></span>
-          <span><strong>{counts.active}</strong><small>aktif erişim</small></span>
-        </div>
+        <div><div className="orders-title"><h1>Satın Alınan Eğitimler</h1><span className="orders-count">{counts.all} kayıt</span></div><p>Kayıtları, ödeme durumlarını ve kursiyer erişimlerini tek yerden yönetin.</p></div>
+        <Link className="orders-create" href={`${basePath}/yeni`}>Yeni eğitim kaydı</Link>
       </header>
 
       <nav className="order-tabs admin-education-tabs" aria-label="Eğitim kayıt durumları">
         {tabs.map(tab => <button key={tab.key} className={status === tab.key ? "active" : ""} onClick={() => setStatus(tab.key)}>{tab.label}<span>{counts[tab.key]}</span></button>)}
       </nav>
 
+      <section className="orders-board">
       <section className="orders-toolbar admin-education-toolbar" aria-label="Eğitim kayıtlarını filtrele">
         <label className="orders-search"><span aria-hidden="true">⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Sipariş kodu, kursiyer veya eğitim ara…" /></label>
         <label className="admin-education-select"><span>Eğitim</span><SystemDropdown ariaLabel="Eğitim filtresi" value={education} onChange={setEducation} options={[{ value: "all", label: "Tüm eğitimler" }, ...educationOptions.map(option => ({ value: option, label: option }))]} /></label>
@@ -160,7 +157,6 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
       </section>
 
       <section className="admin-education-list">
-        <header><div><p className="eyebrow">KAYITLAR</p><h2>Kursiyer ve eğitim listesi</h2></div><button>Yeni eğitim kaydı</button></header>
         <div className="admin-education-scroll">
           <div className="admin-education-head"><span>Kayıt</span><span>Kursiyer</span><span>Eğitim</span><span>Kayıt tarihi</span><span>Durum</span><span>Ücret</span><span>İşlem</span></div>
           {visibleRecords.length ? visibleRecords.map(record => <article className="admin-education-row" key={record.code}>
@@ -176,6 +172,7 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
             </div>
           </article>) : <div className="orders-empty">Filtrelerle eşleşen eğitim kaydı bulunamadı.</div>}
         </div>
+      </section>
       </section>
       {dialog && <div className="dm-backdrop" role="presentation" onMouseDown={() => setDialog(null)}><div className="dm-modal education-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="education-action-title" onMouseDown={event => event.stopPropagation()}>
         <div className="dm-header"><div><p className="eyebrow">KAYIT İŞLEMİ</p><h2 id="education-action-title">{dialog.action}</h2></div><button className="dm-close-btn" onClick={() => setDialog(null)} aria-label="Kapat">×</button></div>

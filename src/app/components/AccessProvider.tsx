@@ -43,9 +43,13 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     } catch {
       storedPermissions = [];
     }
-    setRole(storedRole);
-    setHome(storedHome);
-    setPermissions(storedPermissions);
+    // Sunucu çıktısıyla hydration uyumu için kayıtlı yetkiler ilk boyamadan sonra uygulanır.
+    const frame = requestAnimationFrame(() => {
+      setRole(storedRole);
+      setHome(storedHome);
+      setPermissions(storedPermissions);
+      if (!storedRole) setReady(true);
+    });
 
     const refresh = () => getCurrentUser()
       .then(user => {
@@ -59,13 +63,9 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     const onAccess = () => { void refresh(); };
 
     window.addEventListener("eistatistik-access", onAccess);
-    if (storedRole) {
-      void refresh().finally(() => { if (active) setReady(true); });
-    } else {
-      setReady(true);
-    }
+    if (storedRole) void refresh().finally(() => { if (active) setReady(true); });
 
-    return () => { active = false; window.removeEventListener("eistatistik-access", onAccess); };
+    return () => { active = false; cancelAnimationFrame(frame); window.removeEventListener("eistatistik-access", onAccess); };
   }, []);
 
   const value = useMemo<AccessState>(() => ({

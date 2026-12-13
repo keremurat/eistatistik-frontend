@@ -17,7 +17,7 @@ const USERS = [
   "EMRE KAYA",
   "DİLARA YILMAZ",
   "ESRA ÖZTÜRK",
-  "BURCU AKSOY",
+  "NAZLI AYDEMİR",
 ];
 
 const ICONS = {

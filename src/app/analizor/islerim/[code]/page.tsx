@@ -36,6 +36,6 @@ export default async function AnalystWorkDetailPage({ params }: { params: Promis
         <ProfileMenu roleLabel="Analizör hesabı" settingsHref="/analizor/ayarlar" ordersHref="/analizor/islerim" ordersLabel="İşlerim" name="Naci Yılmaz" email="analizor@eistatistik.com" initials="NY" />
       </div>
     </header>
-    <Suspense><SharedOrderDetail audience="analizor" orderCode={code} orderTitle={title} /></Suspense>
+    <main id="analyst-main" className="admin-dash"><Suspense><SharedOrderDetail audience="analizor" orderCode={code} orderTitle={title} /></Suspense></main>
   </div>;
 }

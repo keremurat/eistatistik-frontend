@@ -1,3 +1,5 @@
+import { demoCurrentUser, demoLogin, demoLogout, isDemoMode } from "../demo";
+
 export type ApiErrorBody = {
   error?: {
     code?: string;
@@ -63,15 +65,19 @@ export function landingForRole(role: string) {
 }
 
 export function rememberSession(user: AuthenticatedUser) {
+  const changed = localStorage.getItem("eistatistik_role") !== user.role;
   localStorage.setItem("eistatistik_role", user.role);
   localStorage.setItem("eistatistik_home", user.homePath);
   localStorage.setItem("eistatistik_permissions", JSON.stringify(user.permissions));
+  // Kökteki AccessProvider'ın yeni rol ve yetkileri okuması için haber ver.
+  if (changed) window.dispatchEvent(new Event("eistatistik-access"));
 }
 
 export function clearSession() {
   localStorage.removeItem("eistatistik_role");
   localStorage.removeItem("eistatistik_home");
   localStorage.removeItem("eistatistik_permissions");
+  if (isDemoMode) demoLogout();
 }
 
 function normalizeUser(user: RawAuthenticatedUser): AuthenticatedUser {
@@ -122,6 +128,7 @@ type CurrentUserResponse = {
 };
 
 export async function getCsrfToken(): Promise<string> {
+  if (isDemoMode) return "demo-csrf-token";
   const response = await fetch("/api/v1/auth/csrf", {
     credentials: "same-origin",
     cache: "no-store",
@@ -135,6 +142,7 @@ export async function getCsrfToken(): Promise<string> {
 }
 
 export async function confirmAccount(confirmationToken: string): Promise<void> {
+  if (isDemoMode) return;
   const csrfToken = await getCsrfToken();
   const response = await fetch("/api/v1/auth/confirmation", {
     method: "PATCH",
@@ -157,6 +165,12 @@ export async function confirmAccount(confirmationToken: string): Promise<void> {
 }
 
 export async function loginUser(credentials: LoginCredentials): Promise<AuthenticatedUser> {
+  if (isDemoMode) {
+    const demoUser = demoLogin(credentials.email, credentials.password);
+    if (!demoUser) throw new ApiRequestError("E-posta veya şifre hatalı", 401, "invalid_credentials");
+    rememberSession(demoUser);
+    return demoUser;
+  }
   const csrfToken = await getCsrfToken();
   const response = await fetch("/api/v1/auth/login", {
     method: "POST",
@@ -189,6 +203,7 @@ export async function loginUser(credentials: LoginCredentials): Promise<Authenti
 }
 
 export async function registerUser(details: RegistrationDetails): Promise<{ id: number; email: string }> {
+  if (isDemoMode) return { id: Date.now(), email: details.email.trim().toLowerCase() };
   const csrfToken = await getCsrfToken();
   const response = await fetch("/api/v1/auth/register", {
     method: "POST",
@@ -225,6 +240,11 @@ export async function registerUser(details: RegistrationDetails): Promise<{ id: 
 }
 
 export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+  if (isDemoMode) {
+    const demoUser = demoCurrentUser();
+    if (demoUser) rememberSession(demoUser);
+    return demoUser;
+  }
   const response = await fetch("/api/v1/auth/me", {
     credentials: "same-origin",
     cache: "no-store",
@@ -250,6 +270,10 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
 }
 
 export async function logoutUser(): Promise<void> {
+  if (isDemoMode) {
+    demoLogout();
+    return;
+  }
   const csrfToken = await getCsrfToken();
   const response = await fetch("/api/v1/auth/logout", {
     method: "DELETE",

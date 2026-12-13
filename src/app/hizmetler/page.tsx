@@ -38,13 +38,23 @@ export default function ServicesPage() {
       </header>
 
       <main className="request-page service-selection-page" id="main-content">
+        <ServiceSelectionContent />
+      </main>
+    </div>
+  );
+}
+
+/** Hizmet kataloğu içeriği; müşteri ve personel kabukları aynı kartları kullanır. */
+export function ServiceSelectionContent({ requestHref = "/yeni-analiz-talebi" }: { requestHref?: string }) {
+  return (
+    <>
         <div className="service-selection-viewport">
           <header className="request-hero service-selection-hero"><div><h1>Çalışmanız için doğru hizmeti seçin.</h1></div></header>
 
           <section className="service-grid" aria-label="Hizmet seçenekleri">
             {services.map((service) => (
               <article className="service-card" key={service.id}>
-                <Link className="service-select-overlay" href={`/yeni-analiz-talebi?service=${service.id}`} aria-label={`${service.title} hizmetini seç`} />
+                <Link className="service-select-overlay" href={`${requestHref}?service=${service.id}`} aria-label={`${service.title} hizmetini seç`} />
                 <div className="service-illustration"><Image src={service.image} alt="" fill sizes="(max-width:760px) 100vw, 33vw" /></div>
                 <p className="eyebrow">{service.eyebrow}</p><h2>{service.title}</h2><p className="service-description">{service.description}</p>
                 <div className="service-fit">{service.fit}</div>
@@ -55,8 +65,7 @@ export default function ServicesPage() {
           </section>
         </div>
 
-        <section className="guidance-panel"><span className="guidance-icon"><Icon name="message" size={23} /></span><div><p className="eyebrow light">KARAR VEREMEDİNİZ Mİ?</p><h2>Çalışmanızı kısaca anlatın, doğru hizmeti birlikte belirleyelim.</h2><p>Ekibimiz talebinizi inceleyip sizi uygun hizmete yönlendirsin.</p></div><Link href="/yeni-analiz-talebi?service=mentoring">Yönlendirme iste <Icon name="arrow" size={16} /></Link></section>
-      </main>
-    </div>
+        <section className="guidance-panel"><span className="guidance-icon"><Icon name="message" size={23} /></span><div><p className="eyebrow light">Karar veremediniz mi?</p><h2>Çalışmanızı kısaca anlatın, doğru hizmeti birlikte belirleyelim.</h2><p>Ekibimiz talebinizi inceleyip sizi uygun hizmete yönlendirsin.</p></div><Link href={`${requestHref}?service=mentoring`}>Yönlendirme iste <Icon name="arrow" size={16} /></Link></section>
+    </>
   );
 }

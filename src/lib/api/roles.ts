@@ -1,4 +1,5 @@
 import { ApiRequestError, getCsrfToken, type ApiErrorBody } from "./auth";
+import { demoPermissions, demoRoles, isDemoMode, saveDemoRole } from "../demo";
 
 export type PermissionRecord = {
   key: string;
@@ -38,26 +39,41 @@ function normalizeRole(role: RawRole): RoleRecord {
 }
 
 export async function listRoles() {
+  if (isDemoMode) return demoRoles().map(normalizeRole);
   const body = await request<{ data: RawRole[] }>("/api/v1/roles");
   return body.data.map(normalizeRole);
 }
 
 export async function getRole(key: string) {
+  if (isDemoMode) {
+    const role = demoRoles().find(item => item.key === key);
+    if (!role) throw new ApiRequestError("Rol bulunamadı", 404, "not_found");
+    return normalizeRole(role);
+  }
   const body = await request<{ data: RawRole }>(`/api/v1/roles/${encodeURIComponent(key)}`);
   return normalizeRole(body.data);
 }
 
 export async function listPermissions() {
+  if (isDemoMode) return demoPermissions();
   const body = await request<{ data: PermissionRecord[] }>("/api/v1/permissions");
   return body.data;
 }
 
 export async function createRole(input: RoleInput) {
+  if (isDemoMode) {
+    const key = input.name.trim().toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `rol-${Date.now()}`;
+    return normalizeRole(saveDemoRole({ key, name: input.name, description: input.description, assignable: input.assignable, system: false, home_path: "/dashboard", permissions: input.permissions }));
+  }
   const body = await request<{ data: RawRole }>("/api/v1/roles", "POST", { role: input });
   return normalizeRole(body.data);
 }
 
 export async function updateRole(key: string, input: RoleInput) {
+  if (isDemoMode) {
+    const current = demoRoles().find(item => item.key === key);
+    return normalizeRole(saveDemoRole({ key, name: input.name, description: input.description, assignable: input.assignable, system: current?.system ?? false, home_path: current?.home_path ?? "/dashboard", permissions: input.permissions }));
+  }
   const body = await request<{ data: RawRole }>(`/api/v1/roles/${encodeURIComponent(key)}`, "PATCH", { role: input });
   return normalizeRole(body.data);
 }

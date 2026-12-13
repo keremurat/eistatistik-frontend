@@ -40,10 +40,10 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 
 const works: Work[] = [
   { code: "SA260803014", title: "Yüksek lisans tezi veri analizi", customer: "Kerem Murat", status: "delivery", statusLabel: "Teslime hazırlanıyor", detail: "Rapor son kontrolde", due: "Bugün · 17:00", remaining: "4 saat", progress: 82 },
-  { code: "SA260801009", title: "Regresyon analizi ve yorumlama", customer: "Derya Aydın", status: "active", statusLabel: "Analiz devam ediyor", detail: "Çalışma dosyaları incelendi", due: "5 Ağustos", remaining: "2 gün", progress: 58 },
-  { code: "EA260729004", title: "Ek analiz değerlendirmesi", customer: "Mehmet Kaya", status: "waiting", statusLabel: "Müşteri yanıtı bekleniyor", detail: "Eksik değişken açıklaması istendi", due: "7 Ağustos", remaining: "4 gün", progress: 34 },
-  { code: "PA260802006", title: "Power ve örneklem analizi", customer: "Selin Demir", status: "new", statusLabel: "Yeni atandı", detail: "Dosyalar henüz incelenmedi", due: "4 Ağustos", remaining: "1 gün", progress: 8 },
-  { code: "SA260728002", title: "Ölçek geçerlilik ve güvenilirlik analizi", customer: "Onur Şen", status: "completed", statusLabel: "Teslim edildi", detail: "Müşteriye iletildi", due: "31 Temmuz", remaining: "Tamamlandı", progress: 100 },
+  { code: "SA260801009", title: "Regresyon analizi ve yorumlama", customer: "Barış Ünal", status: "active", statusLabel: "Analiz devam ediyor", detail: "Çalışma dosyaları incelendi", due: "5 Ağustos", remaining: "2 gün", progress: 58 },
+  { code: "EA260729004", title: "Ek analiz değerlendirmesi", customer: "Ada Duman", status: "waiting", statusLabel: "Müşteri yanıtı bekleniyor", detail: "Eksik değişken açıklaması istendi", due: "7 Ağustos", remaining: "4 gün", progress: 34 },
+  { code: "PA260802006", title: "Power ve örneklem analizi", customer: "Sena Lale", status: "new", statusLabel: "Yeni atandı", detail: "Dosyalar henüz incelenmedi", due: "4 Ağustos", remaining: "1 gün", progress: 8 },
+  { code: "SA260728002", title: "Ölçek geçerlilik ve güvenilirlik analizi", customer: "Hande Saygın", status: "completed", statusLabel: "Teslim edildi", detail: "Müşteriye iletildi", due: "31 Temmuz", remaining: "Tamamlandı", progress: 100 },
 ];
 
 const filters: { key: WorkFilter; label: string }[] = [
@@ -77,14 +77,14 @@ export default function AnalystWorksPage() {
 
     <main id="analyst-works" className="orders-page analyst-works-page">
       <header className="orders-hero analyst-works-hero">
-        <div><p className="eyebrow">ANALİZÖR ÇALIŞMA ALANI</p><h1>İşlerim</h1><p>Size atanan analizleri, müşteri yanıtlarını ve yaklaşan teslimleri tek yerden yönetin.</p></div>
-        <div className="analyst-work-summary"><span><strong>4</strong><small>aktif iş</small></span><span><strong>2</strong><small>yaklaşan teslim</small></span><span><strong>1</strong><small>yanıt bekliyor</small></span></div>
+        <div><div className="orders-title"><h1>İşlerim</h1><span className="orders-count">{counts.all} iş</span></div><p>Size atanan analizleri, müşteri yanıtlarını ve yaklaşan teslimleri tek yerden yönetin.</p></div>
       </header>
 
       <nav className="order-tabs" aria-label="İş durumları">
         {filters.map(item => <button key={item.key} className={filter === item.key ? "active" : ""} onClick={() => setFilter(item.key)}>{item.label}<span>{counts[item.key]}</span></button>)}
       </nav>
 
+      <section className="orders-board analyst-board">
       <section className="orders-toolbar" aria-label="İş arama ve sıralama">
         <label className="orders-search"><Icon name="search" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="İş, sipariş kodu veya müşteri ara…" /></label>
         <label className="sort-control"><span>Sırala</span><SystemDropdown ariaLabel="İşleri sırala" value={sort} onChange={setSort} options={[{ value: "urgent", label: "En yakın teslim" }, { value: "progress", label: "İlerleme durumu" }]} /></label>
@@ -92,7 +92,6 @@ export default function AnalystWorksPage() {
       </section>
 
       <section className="analyst-work-list">
-        <header><div><p className="eyebrow">ATANAN ÇALIŞMALAR</p><h2>İş listeniz</h2></div><span>{visibleWorks.length} kayıt</span></header>
         <div className="analyst-work-head"><span>Çalışma</span><span>Müşteri</span><span>Durum</span><span>Teslim</span><span>İlerleme</span><span>İşlem</span></div>
         {visibleWorks.map(work => <article className="analyst-work-row" key={work.code}>
           <Link className="order-row-link" href={`/analizor/islerim/${work.code}`} aria-label={`${work.title} iş detayını görüntüle`} />
@@ -104,6 +103,7 @@ export default function AnalystWorksPage() {
           <Link href={`/analizor/islerim/${work.code}`} className={work.status === "delivery" || work.status === "new" ? "context-action primary" : "context-action"}>{work.status === "new" ? "İşi incele" : work.status === "delivery" ? "Teslimi tamamla" : "Çalışmayı aç"}<Icon name="arrow" size={15} /></Link>
         </article>)}
         {visibleWorks.length === 0 && <div className="orders-empty"><span><Icon name="search" size={24} /></span><h2>İş bulunamadı</h2><p>Arama kelimenizi veya seçtiğiniz durum filtresini değiştirin.</p><button onClick={() => { setFilter("all"); setQuery(""); }}>Filtreleri temizle</button></div>}
+      </section>
       </section>
     </main>
   </div>;

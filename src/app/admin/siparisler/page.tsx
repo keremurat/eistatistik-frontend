@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminShell } from "../AdminShell";
+import { kisiAdi } from "../../lib/nameFormat";
 import { useFavorites } from "../FavoritesContext";
 
 // ── Tipler ────────────────────────────────────────────────────────
@@ -87,7 +88,7 @@ const PREFIX_LABELS: Record<string, string> = {
   SA: "Standart Analiz", PA: "Power Analizi", DS: "Danışmanlık", PR: "Proforma Teklif",
 };
 
-const customers  = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "ENİS ULUSOY", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR", "ALİ VURAL", "SELİN DOĞAN"];
+const customers  = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "TOLGA UYSAL", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR", "ALİ VURAL", "SELİN DOĞAN"];
 const analysts   = ["Yasin Yılmaz", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar", "—"];
 const deliveries = ["2 iş günü", "4 iş günü", "7 iş günü", "14 iş günü", "30 iş günü"];
 const remainings = ["6 gün", "Süre bitti.", "—", "3 gün", "12 gün", "1 gün"];
@@ -604,8 +605,8 @@ export function SharedOrdersList({ basePath = "/admin/siparisler" }: { basePath?
         <div className="admin-orders-head">
           <header className="orders-hero">
             <div>
-              <p className="eyebrow">SİPARİŞ YÖNETİMİ</p>
-              <h1>Mevcut Siparişler</h1>
+              <div className="orders-title"><h1>Mevcut Siparişler</h1><span className="orders-count">{counts.all} sipariş</span></div>
+              <p>Bütün siparişleri durumlarına göre izleyin. Satıra tıklayınca sipariş detayı açılır.</p>
             </div>
             <Link className="orders-create" href={createHref}><Icon name="plus" size={16} />Sipariş Ver</Link>
           </header>
@@ -656,12 +657,12 @@ export function SharedOrdersList({ basePath = "/admin/siparisler" }: { basePath?
                 </tr>
               </thead>
               <tbody>
-                {pageItems.map((order) => {
+                {pageItems.map((order, rowIndex) => {
                   const status = statusMap[order.statusKey];
                   const [dateDay, dateTime] = order.date.split(" ");
                   const title = PREFIX_LABELS[order.code.slice(0, 2)] ?? "Analiz Talebi";
                   return (
-                    <tr key={order.code} className="ao-row-link" role="link" tabIndex={0}
+                    <tr key={`${order.code}-${(safePage - 1) * perPage + rowIndex}`} className="ao-row-link" role="link" tabIndex={0}
                       aria-label={`${title} — ${order.code} detayını aç`}
                       onClick={() => router.push(detailHref)}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); router.push(detailHref); } }}>
@@ -673,7 +674,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler" }: { basePath?
                       <td className="nowrap"><span className="aoc-state"><span className={DOT[status.group]} />{status.label}</span></td>
                       <td className="nowrap"><strong className="aoc-strong">{order.delivery}</strong></td>
                       <td className="nowrap"><strong className="aoc-strong">{order.remaining}</strong></td>
-                      <td className="nowrap"><strong className="aoc-strong">{order.customer}</strong></td>
+                      <td className="nowrap"><strong className="aoc-strong">{kisiAdi(order.customer)}</strong></td>
                       <td className="nowrap"><span className="aoc-muted">{order.analyst}</span></td>
                       <td className="edu-actions-cell" onClick={(e) => e.stopPropagation()}>
                         <OrderContextMenu

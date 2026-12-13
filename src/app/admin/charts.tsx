@@ -15,12 +15,10 @@ export function Donut({ segments, size = 150, thickness = 18, children }: { segm
   const cy = size / 2;
   const outer = size / 2 - 6;
   const inner = Math.max(outer - thickness, 8);
-  let cursor = -Math.PI / 2;
+  const spans = segments.map((segment) => (segment.value / total) * Math.PI * 2);
   const slices = segments.map((segment, index) => {
-    const span = (segment.value / total) * Math.PI * 2;
-    const start = cursor;
-    cursor += span;
-    return { ...segment, index, start, end: cursor };
+    const start = -Math.PI / 2 + spans.slice(0, index).reduce((sum, span) => sum + span, 0);
+    return { ...segment, index, start, end: start + spans[index] };
   });
   const activeSegment = active === null ? null : segments[active];
   const activePercent = activeSegment ? (activeSegment.value / total) * 100 : 0;

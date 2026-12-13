@@ -355,12 +355,12 @@ Frontend'de bir bağlantının veya butonun gizlenmesi güvenlik kontrolü deği
 |---|---|---|
 | Sunucu taraflı kimlik doğrulama/yetkilendirme yok | Kritik | Açık |
 | Yönetim rotaları korunmuyor | Kritik | Açık |
-| Kaynak kodda kişisel/finansal veri | Kritik | İncelenmeli ve temizlenmeli |
-| Next.js ve dolaylı bağımlılık açıkları | Kritik/Yüksek | Açık |
-| Yetkili kayıtlar `localStorage` içinde | Yüksek | Demo uygulama |
-| Güvenlik başlıkları/CSP yok | Orta | Açık |
+| Kaynak kodda kişisel/finansal veri | Kritik | Giderildi (13.12.2026): müşteri adları, e-posta, telefon, indirim kodu ve IP'ler sentetik verilerle değiştirildi. Şirketin tahsilat IBAN'ı bilinçli olarak duruyor. Git geçmişi ayrıca değerlendirilmeli. |
+| Next.js ve dolaylı bağımlılık açıkları | Kritik/Yüksek | Giderildi (13.12.2026): Next.js 16.5.1, `npm audit` 0 açık |
+| Yetkili kayıtlar `localStorage` içinde | Yüksek | Demo uygulama; demo modu production build'de `ALLOW_DEMO_BUILD=true` olmadan engellenir |
+| Güvenlik başlıkları/CSP yok | Orta | Giderildi (13.12.2026): `next.config.ts` CSP, HSTS, X-Frame-Options, nosniff, Referrer/Permissions-Policy; `X-Powered-By` kapalı |
 | URL protokol/alan doğrulaması yok | Orta | Açık |
 | Dosya doğrulaması tutarsız | Orta | Açık |
-| Lint kontrolü başarısız | Düşük/Kalite | Açık |
+| Lint kontrolü başarısız | Düşük/Kalite | Giderildi (13.12.2026): 0 hata |
 
 Bu rapor mevcut frontend deposunun statik incelemesine dayanır. Backend deposu ve API sözleşmeleri ayrıca güvenlik incelemesinden geçirilmelidir.

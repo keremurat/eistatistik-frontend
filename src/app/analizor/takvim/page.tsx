@@ -27,12 +27,12 @@ const events: ScheduleEvent[] = [
   { id: 1, day: 4, time: "09:30", title: "Veri seti kontrolü", meta: "SA260803014 · Kerem Murat", type: "task", orderCode: "SA260803014" },
   { id: 2, day: 4, time: "14:30", title: "Analiz öncesi görüşme", meta: "Kerem Murat · Google Meet", type: "meeting", orderCode: "SA260803014" },
   { id: 3, day: 4, time: "17:00", title: "Analiz raporu teslimi", meta: "SA260803014", type: "delivery", orderCode: "SA260803014" },
-  { id: 4, day: 5, time: "17:00", title: "Regresyon raporu teslimi", meta: "SA260801009 · Derya Aydın", type: "delivery", orderCode: "SA260801009" },
-  { id: 5, day: 7, time: "11:00", title: "Ek analiz değerlendirmesi", meta: "Derya Aydın · Google Meet", type: "meeting", orderCode: "SA260801009" },
+  { id: 4, day: 5, time: "17:00", title: "Regresyon raporu teslimi", meta: "SA260801009 · Barış Ünal", type: "delivery", orderCode: "SA260801009" },
+  { id: 5, day: 7, time: "11:00", title: "Ek analiz değerlendirmesi", meta: "Barış Ünal · Google Meet", type: "meeting", orderCode: "SA260801009" },
   { id: 6, day: 10, time: "10:00", title: "Sonuç tablolarını kontrol et", meta: "SA260801009", type: "task", orderCode: "SA260801009" },
-  { id: 7, day: 12, time: "15:30", title: "Yöntem ve kapsam görüşmesi", meta: "Mehmet Kaya · Google Meet", type: "meeting", orderCode: "SA260803014" },
+  { id: 7, day: 12, time: "15:30", title: "Yöntem ve kapsam görüşmesi", meta: "Ada Duman · Google Meet", type: "meeting", orderCode: "SA260803014" },
   { id: 8, day: 14, time: "16:00", title: "Ek analiz teslimi", meta: "EA260729004", type: "delivery", orderCode: "EA260729004" },
-  { id: 9, day: 18, time: "10:00", title: "Power analizi sonuç sunumu", meta: "Selin Demir · Google Meet", type: "meeting", orderCode: "PA260802006" },
+  { id: 9, day: 18, time: "10:00", title: "Power analizi sonuç sunumu", meta: "Sena Lale · Google Meet", type: "meeting", orderCode: "PA260802006" },
   { id: 10, day: 21, time: "17:30", title: "Power analizi teslimi", meta: "PA260802006", type: "delivery", orderCode: "PA260802006" },
 ];
 
@@ -77,7 +77,7 @@ export default function AnalystCalendarPage() {
 
     <main id="analyst-calendar-page" className="orders-page analyst-calendar-page">
       <header className="analyst-calendar-hero">
-        <div><p className="eyebrow">ÇALIŞMA TAKVİMİ</p><h1>Takvim</h1><p>Görüşmelerinizi, teslim tarihlerinizi ve kişisel işlerinizi tek program üzerinden takip edin.</p></div>
+        <div><div className="orders-title"><h1>Takvim</h1><span className="orders-count">{visibleEvents.length} kayıt</span></div><p>Görüşmelerinizi, teslim tarihlerinizi ve kişisel işlerinizi tek program üzerinden takip edin.</p></div>
         <div className="calendar-hero-actions"><button onClick={() => setSelectedDay(4)}>Bugüne dön</button><div><button onClick={() => setView("month")} className={view === "month" ? "active" : ""}>Ay</button><button onClick={() => setView("week")} className={view === "week" ? "active" : ""}>Hafta</button><button onClick={() => setView("day")} className={view === "day" ? "active" : ""}>Gün</button></div></div>
       </header>
 
@@ -108,8 +108,8 @@ export default function AnalystCalendarPage() {
         </section>
 
         <aside className="analyst-day-agenda">
-          <header><p className="eyebrow">SEÇİLİ GÜN</p><div><strong>{selectedDay}</strong><span>Ağustos<small>2026 · {augustWeekdays[selectedDay]}</small></span></div></header>
-          <div className="analyst-day-events">{selectedEvents.length ? selectedEvents.map(event => <Link className="analyst-day-event-link" href={eventHref(event)} key={event.id} aria-label={`${event.title} ayrıntılarını aç`}><span className={`agenda-event-icon ${event.type}`}>{event.type === "meeting" ? <Icon name="video" size={16} /> : event.type === "delivery" ? <Icon name="calendar" size={16} /> : <Icon name="tasks" size={16} />}</span><div><small>{event.time} · {event.type === "meeting" ? "GÖRÜŞME" : event.type === "delivery" ? "TESLİM" : "İŞ"}</small><strong>{event.title}</strong><p>{event.meta}</p></div><span className="analyst-event-open" aria-hidden="true">→</span></Link>) : <div className="analyst-day-empty"><Icon name="calendar" size={23} /><strong>Programınız boş</strong><p>Bu gün için planlanmış bir etkinlik bulunmuyor.</p></div>}</div>
+          <header><p className="eyebrow">Seçili gün</p><div><strong>{selectedDay}</strong><span>Ağustos<small>2026 · {augustWeekdays[selectedDay]}</small></span></div></header>
+          <div className="analyst-day-events">{selectedEvents.length ? selectedEvents.map(event => <Link className="analyst-day-event-link" href={eventHref(event)} key={event.id} aria-label={`${event.title} ayrıntılarını aç`}><span className={`agenda-event-icon ${event.type}`}>{event.type === "meeting" ? <Icon name="video" size={16} /> : event.type === "delivery" ? <Icon name="calendar" size={16} /> : <Icon name="tasks" size={16} />}</span><div><small>{event.time} · {event.type === "meeting" ? "Görüşme" : event.type === "delivery" ? "Teslim" : "İş"}</small><strong>{event.title}</strong><p>{event.meta}</p></div><span className="analyst-event-open" aria-hidden="true">→</span></Link>) : <div className="analyst-day-empty"><Icon name="calendar" size={23} /><strong>Programınız boş</strong><p>Bu gün için planlanmış bir etkinlik bulunmuyor.</p></div>}</div>
           <footer><div><span className="meeting" />Görüşme</div><div><span className="delivery" />Teslim</div><div><span className="task" />İş</div></footer>
         </aside>
       </div>

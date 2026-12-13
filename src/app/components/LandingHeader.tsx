@@ -76,14 +76,13 @@ export function LandingHeader() {
             <summary onClick={(event) => { event.preventDefault(); toggleDropdown("education"); }}>Eğitimler</summary>
             <div className="landing-nav-dropdown-menu compact">
               <Link href="/egitimler/bireysel" onClick={closeNavigation}>Bireysel Eğitim</Link>
-              <Link href="/#services" onClick={closeNavigation}>Kurumsal Eğitim</Link>
+              <Link href="/#hizmetler" onClick={closeNavigation}>Kurumsal Eğitim</Link>
             </div>
           </details>
 
-          <Link href="/#platform" onClick={closeNavigation}>Platform</Link>
-          <Link href="/#process" onClick={closeNavigation}>Nasıl çalışır?</Link>
-          <Link href="/#yorumlar" onClick={closeNavigation}>Yorumlar</Link>
-          <Link href="/#faq" onClick={closeNavigation}>Merak edilenler</Link>
+          <Link href="/#ozellikler" onClick={closeNavigation}>Platform</Link>
+          <Link href="/#surec" onClick={closeNavigation}>Nasıl çalışır?</Link>
+          <Link href="/#sss" onClick={closeNavigation}>Merak edilenler</Link>
           <Link href="/blog" className={pathname === "/blog" ? "active" : undefined} onClick={closeNavigation}>Blog</Link>
           <Link href="/#iletisim" onClick={closeNavigation}>İletişim</Link>
         </nav>

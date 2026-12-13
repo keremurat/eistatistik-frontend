@@ -124,13 +124,13 @@ export default function OrderDetailPage() {
         <Link className="back-link" href="/siparislerim"><Icon name="back" size={16} />Siparişlerime dön</Link>
         <header className="detail-hero">
           <div className="detail-title"><span className="detail-file-icon"><Icon name="file" size={22} /></span><div><p className="eyebrow">DS260723008 · 23 TEMMUZ 2026</p><h1>Güç analizi danışmanlığı</h1></div></div>
-          <div className="detail-current-state"><span className="state-pulse" /><div><small>MEVCUT DURUM</small><strong>Ücret teklifiniz hazır</strong><span>Analizin başlayabilmesi için ödeme yapmanız gerekiyor.</span></div></div>
+          <div className="detail-current-state"><span className="state-pulse" /><div><small>Mevcut durum</small><strong>Ücret teklifiniz hazır</strong><span>Analizin başlayabilmesi için ödeme yapmanız gerekiyor.</span></div></div>
           <button onClick={() => setSection("payment")}>Ödemeye git <Icon name="arrow" size={16} /></button>
         </header>
 
         <div className="detail-workspace">
           <aside className="detail-sidebar" aria-label="Sipariş bölümleri">
-            <p>SİPARİŞ MENÜSÜ</p>
+            <p>Sipariş menüsü</p>
             <nav>{visibleNav.map(item => <button key={item.key} className={section === item.key ? "active" : ""} onClick={() => setSection(item.key)}><Icon name={item.icon} size={17} /><span>{item.label}</span>{item.key === "payment" && <i>1</i>}</button>)}</nav>
             <div className="sidebar-help"><Icon name="message" size={17} /><div><strong>Yardıma mı ihtiyacınız var?</strong><span>Destek ekibine yazın</span></div></div>
           </aside>
@@ -274,7 +274,7 @@ function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: 
     </> : <>
       <div className="secure-card-redirect">
         <span><Icon name="card" size={25} /></span>
-        <div><p className="eyebrow">AKBANK 3D SECURE</p><h3>Ödemeniz Akbank güvencesiyle tamamlanacak</h3><p>Sonraki ekranda 3D güvenlikli Akbank Ortak Ödeme sayfasına yönlendirileceksiniz. Gerekli ve geçerli kart bilgilerini girdikten sonra tekrar eistatistik sistemine geri döndürüleceksiniz.</p></div>
+        <div><p className="eyebrow keep-case">AKBANK 3D SECURE</p><h3>Ödemeniz Akbank güvencesiyle tamamlanacak</h3><p>Sonraki ekranda 3D güvenlikli Akbank Ortak Ödeme sayfasına yönlendirileceksiniz. Gerekli ve geçerli kart bilgilerini girdikten sonra tekrar eistatistik sistemine geri döndürüleceksiniz.</p></div>
       </div>
       <button className={`payment-contract-consent ${cardAgreementAccepted ? "accepted" : ""}`} type="button" onClick={() => setCardAgreementOpen(true)}>
         <span>{cardAgreementAccepted ? <Icon name="check" size={15} /> : ""}</span>
@@ -387,12 +387,12 @@ function Messages() {
       <article className="expert-message"><span>NY</span><div><strong>Dr. Naci Yılmaz <small>09:21</small></strong><p>Merhaba Kerem Bey, dosyanızı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
       <div className="thread-day"><span>24 Temmuz 2026</span></div>
       <details className="system-event offer-event">
-        <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>SİSTEM HAREKETİ</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
+        <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
         <dl><div><dt>Teklif tutarı</dt><dd>5.000 TL</dd></div><div><dt>Durum</dt><dd>Onayınız ve ödemeniz bekleniyor</dd></div></dl>
       </details>
       <div className="thread-day"><span>23 Temmuz 2026</span></div>
       <details className="system-event" open>
-        <summary><span className="system-event-marker"><Icon name="check" size={14} /></span><div><small>SİSTEM HAREKETİ</small><strong>Sipariş oluşturuldu</strong><time>23:11</time></div><i>Ayrıntılar</i></summary>
+        <summary><span className="system-event-marker"><Icon name="check" size={14} /></span><div><small>Sistem hareketi</small><strong>Sipariş oluşturuldu</strong><time>23:11</time></div><i>Ayrıntılar</i></summary>
         <dl><div><dt>Hizmet</dt><dd>Power ve örneklem analizi</dd></div><div><dt>Seçilen teslimat</dt><dd>12 saat</dd></div><div><dt>Teslim şekli</dt><dd>Rapor + videolu anlatım</dd></div></dl>
       </details>
     </div>

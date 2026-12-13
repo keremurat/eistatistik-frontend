@@ -152,7 +152,7 @@ function DiscountModal({ orderCode, onClose, onSaved }: { orderCode: string; onC
   const invalid = !code.trim() || Number(value.replace(",", ".")) <= 0 || !expiresAt;
   return <div className="admin-modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="admin-modal order-action-modal" role="dialog" aria-modal="true" aria-labelledby="discount-modal-title">
-      <header className="admin-modal-head"><div><p className="eyebrow">{orderCode}</p><h2 id="discount-modal-title">İndirim kodu tanımla</h2></div><button className="admin-modal-close" onClick={onClose} aria-label="Kapat">×</button></header>
+      <header className="admin-modal-head"><div><p className="eyebrow keep-case">{orderCode}</p><h2 id="discount-modal-title">İndirim kodu tanımla</h2></div><button className="admin-modal-close" onClick={onClose} aria-label="Kapat">×</button></header>
       <div className="admin-modal-body">
         <div className="admin-modal-grid-2">
           <div className="form-field"><label htmlFor="discount-code">İndirim kodu</label><input id="discount-code" value={code} onChange={(event) => setCode(event.target.value)} /></div>
@@ -184,7 +184,7 @@ function AssignmentModal({ orderCode, orderTitle, onClose, onSaved }: { orderCod
 
   return <div className="admin-modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="admin-modal order-action-modal" role="dialog" aria-modal="true" aria-labelledby="assignment-modal-title">
-      <header className="admin-modal-head"><div><p className="eyebrow">{orderCode}</p><h2 id="assignment-modal-title">Görev ata</h2></div><button className="admin-modal-close" onClick={onClose} aria-label="Kapat">×</button></header>
+      <header className="admin-modal-head"><div><p className="eyebrow keep-case">{orderCode}</p><h2 id="assignment-modal-title">Görev ata</h2></div><button className="admin-modal-close" onClick={onClose} aria-label="Kapat">×</button></header>
       <div className="admin-modal-body">
         <div className="form-field"><label htmlFor="assignment-title">Görev başlığı</label><input id="assignment-title" value={title} onChange={(event) => setTitle(event.target.value)} /></div>
         <div className="admin-modal-grid-2">
@@ -222,7 +222,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
   }, [actionModal]);
 
   return (
-      <div className="detail-page shared-order-detail">
+      <div className="detail-page shared-order-detail order-detail">
         <header className="detail-hero admin-detail-hero">
           <div className="admin-hero-left">
             <div className="detail-title">
@@ -230,7 +230,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
               <div>
                 <div className="detail-title-topline">
                   <Link className="back-link detail-hero-back" href={backHref}><Icon name="back" size={14} />{audience === "analizor" ? "İşlerime dön" : "Siparişlere dön"}</Link>
-                  <p className="eyebrow">{orderCode} · 04.08.2026 10:36</p>
+                  <p className="eyebrow keep-case">{orderCode} · 04.08.2026 10:36</p>
                 </div>
                 <h1>{orderTitle}</h1>
               </div>
@@ -249,7 +249,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
 
         <div className="detail-workspace">
           <aside className="detail-sidebar">
-            <p>SİPARİŞ MENÜSÜ</p>
+            <p>Sipariş menüsü</p>
             <nav>
               {visibleSidebarItems.map((item) => (
                 <button key={item.key} className={section === item.key ? "active" : ""} onClick={() => setSection(item.key)}>
@@ -569,7 +569,7 @@ function PaymentSection({ method, onMethod, price }: { method: "transfer" | "car
         ) : (
           <div className="secure-card-redirect">
             <span><Icon name="card" size={25} /></span>
-            <div><p className="eyebrow">AKBANK 3D SECURE</p><h3>Kredi kartı ödemesi</h3><p>Müşteri Akbank 3D Secure üzerinden ödeme yapacak. Ödeme onaylandığında sistem otomatik bildirecek.</p></div>
+            <div><p className="eyebrow keep-case">AKBANK 3D SECURE</p><h3>Kredi kartı ödemesi</h3><p>Müşteri Akbank 3D Secure üzerinden ödeme yapacak. Ödeme onaylandığında sistem otomatik bildirecek.</p></div>
           </div>
         )}
       </section>
@@ -637,11 +637,11 @@ function MessagesSection() {
         <article className="expert-message"><span>NY</span><div><strong>Yasin Yılmaz <small>09:21</small></strong><p>Merhaba, dosyayı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
         <div className="thread-day"><span>31 Temmuz 2026</span></div>
         <details className="system-event offer-event" open>
-          <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>SİSTEM HAREKETİ</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
+          <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
           <dl><div><dt>Teklif tutarı</dt><dd><MaskedNum>7.700,00 TL</MaskedNum></dd></div><div><dt>Durum</dt><dd>Ödeme bekleniyor</dd></div></dl>
         </details>
         <details className="system-event">
-          <summary><span className="system-event-marker"><Icon name="check" size={14} /></span><div><small>SİSTEM HAREKETİ</small><strong>Sipariş oluşturuldu</strong><time>31.07.2026 14:34</time></div><i>Ayrıntılar</i></summary>
+          <summary><span className="system-event-marker"><Icon name="check" size={14} /></span><div><small>Sistem hareketi</small><strong>Sipariş oluşturuldu</strong><time>31.07.2026 14:34</time></div><i>Ayrıntılar</i></summary>
           <dl><div><dt>Hizmet</dt><dd>Power analizi</dd></div><div><dt>Teslimat süresi</dt><dd><MaskedNum>4 iş günü</MaskedNum></dd></div></dl>
         </details>
       </div>

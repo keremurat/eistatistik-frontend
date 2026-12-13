@@ -72,7 +72,7 @@ export function writeEducations(items: Egitim[]) {
 }
 
 export const mockCustomers = [
-  { no: 1, kullanici: "KAAN KARAKAYA",  siparisKodu: "TR260630019", tarih: "30/06/2026 17:20", gsm: "5419039758", email: "kaan.karakayaaaa@gmail.com",    durum: "Ödeme yapıldı." },
-  { no: 2, kullanici: "ESRA ÖZTÜRK",    siparisKodu: "TR260630020", tarih: "30/06/2026 17:21", gsm: "5397483968", email: "esraozturk12355555@gmail.com",  durum: "Ödeme yapıldı." },
-  { no: 3, kullanici: "YASİN YILDIRIM", siparisKodu: "TR260703006", tarih: "03/07/2026 13:13", gsm: "5077364511", email: "yildirimucar.work@gmail.com",   durum: "Ödeme yapıldı." },
+  { no: 1, kullanici: "KAAN KARAKAYA",  siparisKodu: "TR260630019", tarih: "30/06/2026 17:20", gsm: "5556609884", email: "musteri01@example.com",    durum: "Ödeme yapıldı." },
+  { no: 2, kullanici: "ESRA ÖZTÜRK",    siparisKodu: "TR260630020", tarih: "30/06/2026 17:21", gsm: "5559243135", email: "musteri02@example.com",  durum: "Ödeme yapıldı." },
+  { no: 3, kullanici: "YASİN YILDIRIM", siparisKodu: "TR260703006", tarih: "03/07/2026 13:13", gsm: "5551716038", email: "musteri03@example.com",   durum: "Ödeme yapıldı." },
 ];

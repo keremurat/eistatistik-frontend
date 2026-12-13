@@ -24,12 +24,11 @@ export function LandingFooter() {
         <nav className="landing-footer-column" aria-label="Hızlı erişim">
           <h2>Hızlı Erişim</h2>
           <Link href="/">Anasayfa</Link>
-          <Link href="/#services">Hizmetlerimiz</Link>
+          <Link href="/#hizmetler">Hizmetlerimiz</Link>
           <Link href="/egitimler/bireysel">Eğitimler</Link>
-          <Link href="/#platform">Platform</Link>
-          <Link href="/#process">Nasıl çalışır?</Link>
-          <Link href="/#yorumlar">Yorumlar</Link>
-          <Link href="/#faq">Merak edilenler</Link>
+          <Link href="/#ozellikler">Platform</Link>
+          <Link href="/#surec">Nasıl çalışır?</Link>
+          <Link href="/#sss">Merak edilenler</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/neler-yaptik/davetli-konusmalar">Neler Yaptık?</Link>
           <Link href="/#iletisim">İletişim</Link>

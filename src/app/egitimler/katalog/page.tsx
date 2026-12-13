@@ -20,7 +20,7 @@ export default function EducationCatalogPage() {
 
   return <EducationShell>
     <header className="education-heading">
-      <div><p className="eyebrow">EĞİTİM KATALOĞU</p><h1>Öğrenme biçiminizi seçin</h1><p>İhtiyacınıza uygun programı inceleyin; satın almadan önce tüm içeriği görün.</p></div>
+      <div><div className="orders-title"><h1>Eğitim Kataloğu</h1><span className="orders-count">{courses.length} eğitim</span></div><p>İhtiyacınıza uygun programı inceleyin; satın almadan önce tüm içeriği görün.</p></div>
       <Link className="education-secondary" href="/egitimler">Eğitimlerime dön</Link>
     </header>
     <nav className="education-view-tabs"><Link href="/egitimler">Eğitimlerim</Link><Link className="active" href="/egitimler/katalog">Eğitim kataloğu</Link></nav>
@@ -30,10 +30,10 @@ export default function EducationCatalogPage() {
     </section>
     {type === "live" ? <section className="catalog-empty"><EducationIcon name="users" size={28} /><h2>Yeni canlı eğitim takvimi hazırlanıyor</h2><p>Program yayınlandığında bildirim alacaksınız.</p><button>Bildirimleri aç</button></section> :
     <section className="education-section catalog-section">
-      <header><div><p className="eyebrow">KENDİ HIZINIZDA</p><h2>Satıştaki eğitimler</h2></div><label className="catalog-search"><EducationIcon name="search" size={17} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Eğitim ara" /></label></header>
+      <header><div><h2>Satıştaki eğitimler</h2></div><label className="catalog-search"><EducationIcon name="search" size={17} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Eğitim ara" /></label></header>
       <div className="course-catalog-grid">{filtered.map((course, index) => <article key={course.title}>
         <div className={`catalog-cover cover-${course.tone}`}><span>0{index + 1}</span><strong>{course.title}</strong><small>{course.level}</small></div>
-        <div className="catalog-course-body"><div className="catalog-price"><span>KENDİ HIZINDA</span><strong>{course.price}</strong></div><h3>{course.title}</h3><p>{course.description}</p>
+        <div className="catalog-course-body"><div className="catalog-price"><span>Kendi hızında</span><strong>{course.price}</strong></div><h3>{course.title}</h3><p>{course.description}</p>
           <ul><li><EducationIcon name="book" size={15} />{course.modules}</li><li><EducationIcon name="clock" size={15} />{course.duration}</li><li><EducationIcon name="check" size={15} />{course.access} erişim</li></ul>
           <Link className={course.state === "owned" ? "owned" : course.state === "payment" ? "payment" : ""} href={course.title === "5’i Bir Arada" ? "/egitimler/5li-bir-arada" : "/egitimler/5li-bir-arada"}>
             {course.state === "owned" ? "Eğitime devam et" : course.state === "payment" ? "Ödemeyi tamamla" : "Eğitimi incele"}<EducationIcon name="arrow" size={15} />

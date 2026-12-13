@@ -104,3 +104,12 @@
 .auth-session-state .auth-primary-button { width:min(100%,20rem); margin-top:.4rem; }
 @keyframes login-spin { to { transform:rotate(360deg); } }
 
+/* Demo modu (NEXT_PUBLIC_DEMO_MODE=true): backend olmadan rol hesaplarıyla tek tıkla giriş */
+.auth-demo-accounts { display:grid; gap:.5rem; }
+.auth-demo-accounts > p { margin:0; display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; color:var(--navy); font-size:.72rem; font-weight:700; }
+.auth-demo-accounts > p small { color:var(--muted); font-size:.64rem; font-weight:600; }
+.auth-demo-accounts > div { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.35rem; }
+.auth-demo-accounts button { min-height:38px; padding:0 .35rem; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--navy); font:inherit; font-size:.68rem; font-weight:700; cursor:pointer; }
+.auth-demo-accounts button:hover:not(:disabled) { border-color:#9fc5d8; background:var(--blue-soft); }
+.auth-demo-accounts button:disabled { opacity:.5; cursor:not-allowed; }
+@media (max-width:520px) { .auth-demo-accounts > div { grid-template-columns:repeat(3,minmax(0,1fr)); } }

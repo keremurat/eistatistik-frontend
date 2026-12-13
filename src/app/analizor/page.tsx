@@ -34,14 +34,14 @@ const calendarDays = [
 const dayDetails: Record<number, { title: string; meta: string }> = {
   3: { title: "Analiz öncesi görüşme", meta: "14:30 · Kerem Murat · Google Meet" },
   5: { title: "Regresyon raporu teslimi", meta: "17:00 · SA260805014" },
-  7: { title: "Ek analiz değerlendirmesi", meta: "11:00 · Derya Aydın" },
-  12: { title: "Yöntem görüşmesi", meta: "15:30 · Mehmet Kaya" },
+  7: { title: "Ek analiz değerlendirmesi", meta: "11:00 · Barış Ünal" },
+  12: { title: "Yöntem görüşmesi", meta: "15:30 · Ada Duman" },
 };
 
 const jobs = [
   { code: "SA260803014", title: "Yüksek lisans tezi veri analizi", customer: "Kerem Murat", due: "Bugün · 17:00", status: "Rapor hazırlanıyor", progress: 82 },
-  { code: "SA260801009", title: "Regresyon analizi ve yorumlama", customer: "Derya Aydın", due: "5 Ağustos", status: "Analiz devam ediyor", progress: 58 },
-  { code: "EA260729004", title: "Ek analiz değerlendirmesi", customer: "Mehmet Kaya", due: "7 Ağustos", status: "Yanıt bekleniyor", progress: 34 },
+  { code: "SA260801009", title: "Regresyon analizi ve yorumlama", customer: "Barış Ünal", due: "5 Ağustos", status: "Analiz devam ediyor", progress: 58 },
+  { code: "EA260729004", title: "Ek analiz değerlendirmesi", customer: "Ada Duman", due: "7 Ağustos", status: "Yanıt bekleniyor", progress: 34 },
 ];
 
 export default function AnalystDashboardPage() {
@@ -136,8 +136,8 @@ export default function AnalystDashboardPage() {
           <div className="section-title"><div><p className="eyebrow">ATANAN GÖRÜŞMELER</p><h2>Sıradaki görüşmeler</h2></div><span className="date-chip">3 görüşme</span></div>
           <div className="analyst-meeting-list">
             <article><span className="meeting-date"><strong>03</strong><small>Ağu</small></span><div><strong>Analiz öncesi değerlendirme</strong><p>14:30 · Kerem Murat · Google Meet</p></div><button>Görüşmeye katıl <Icon name="video" size={15} /></button></article>
-            <article><span className="meeting-date"><strong>07</strong><small>Ağu</small></span><div><strong>Ek analiz değerlendirmesi</strong><p>11:00 · Derya Aydın · Google Meet</p></div><button className="quiet-button">Detayı aç <Icon name="arrow" size={15} /></button></article>
-            <article><span className="meeting-date"><strong>12</strong><small>Ağu</small></span><div><strong>Yöntem ve kapsam görüşmesi</strong><p>15:30 · Mehmet Kaya · Google Meet</p></div><button className="quiet-button">Detayı aç <Icon name="arrow" size={15} /></button></article>
+            <article><span className="meeting-date"><strong>07</strong><small>Ağu</small></span><div><strong>Ek analiz değerlendirmesi</strong><p>11:00 · Barış Ünal · Google Meet</p></div><button className="quiet-button">Detayı aç <Icon name="arrow" size={15} /></button></article>
+            <article><span className="meeting-date"><strong>12</strong><small>Ağu</small></span><div><strong>Yöntem ve kapsam görüşmesi</strong><p>15:30 · Ada Duman · Google Meet</p></div><button className="quiet-button">Detayı aç <Icon name="arrow" size={15} /></button></article>
           </div>
         </section>
       </main>

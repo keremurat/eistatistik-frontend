@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import styles from "./demo.module.css";
+import styles from "./home.module.css";
 
 type IconName = "arrow" | "bars" | "calendar" | "card" | "clock" | "close" | "check" | "chart" | "download" | "file" | "home" | "invoice" | "message" | "play" | "shield" | "lock" | "key";
 
@@ -609,7 +609,7 @@ function SoftTypedLine({ text }: { text: string }) {
   </span>;
 }
 
-export function DemoLanding() {
+export function HomeLanding() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const headerRef = useRef<HTMLElement>(null);
@@ -652,7 +652,7 @@ export function DemoLanding() {
       <a className={styles.skip} href="#demo-content">İçeriğe geç</a>
       <header className={styles.header} ref={headerRef}>
         <nav className={styles.nav} aria-label="Demo ana navigasyon">
-          <Link href="/demo" className={styles.brand} aria-label="eistatistik demo anasayfası">
+          <Link href="/" className={styles.brand} aria-label="eistatistik anasayfa">
             <Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority />
           </Link>
           <div className={`${styles.navLinks} ${menuOpen ? styles.navOpen : ""}`} id="demo-navigation">
@@ -976,10 +976,10 @@ export function DemoLanding() {
         </section>
       </main>
 
-      <footer className={styles.footer}>
+      <footer className={styles.footer} id="iletisim">
         <div className={styles.footerMain}>
           <div><Image src="/Beyaz e-istatistik.png" alt="eistatistik" width={230} height={54} /><p>İstatistiğe ihtiyaç duyan herkes için uzman analiz ve danışmanlık platformu.</p></div>
-          <nav aria-label="Demo footer bağlantıları"><a href="#hizmetler">Hizmetler</a><a href="#surec">Nasıl çalışır?</a><a href="#calisma-bicimleri">Çalışma biçimleri</a><a href="#sss">SSS</a><Link href="/blog">Blog</Link></nav>
+          <nav aria-label="Footer bağlantıları"><a href="#hizmetler">Hizmetler</a><a href="#surec">Nasıl çalışır?</a><a href="#calisma-bicimleri">Çalışma biçimleri</a><a href="#sss">SSS</a><Link href="/blog">Blog</Link></nav>
           <address><a href="mailto:info@eistatistik.com">info@eistatistik.com</a><a href="tel:+908508851256">0 (850) 885 12 56</a><span>Teknopark, Atakum / Samsun</span></address>
         </div>
         <div className={styles.footerBottom}><span>© 2026 eistatistik</span><div><a href="/legal/kvkk-aydinlatma-metni.txt" target="_blank" rel="noopener noreferrer">KVKK Aydınlatma Metni</a><a href="/legal/uyelik-sozlesmesi.txt" target="_blank" rel="noopener noreferrer">Üyelik Sözleşmesi</a></div></div>

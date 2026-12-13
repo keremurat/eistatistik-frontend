@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import { DemoLanding } from "./DemoLanding";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "eistatistik — Yeni anasayfa demosu",
-  description: "eistatistik için modern veri bilimi ve akademik danışmanlık anasayfa tasarım demosu.",
-};
-
+/** Yeni anasayfa artık `/` rotasında yayında; eski demo bağlantıları anasayfaya yönlenir. */
 export default function DemoPage() {
-  return <DemoLanding />;
+  permanentRedirect("/");
 }

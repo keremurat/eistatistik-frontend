@@ -834,3 +834,509 @@
 .customer-shell .preview-foot { padding:.75rem 1.05rem; display:flex; align-items:center; justify-content:space-between; gap:.75rem; border-top:1px solid #eef0f3; color:#8a97a3; font-size:.8rem; }
 .customer-shell .preview-foot a,.customer-shell .preview-foot .preview-action { display:inline-flex; align-items:center; gap:.3rem; color:#1775a9; font-weight:650; text-decoration:none; }
 .customer-shell .preview-actions { display:flex; align-items:center; gap:.8rem; }
+
+/* ── Görev işlemleri: pano, liste ve arşiv (İstabot dili) ───────────────────── */
+.customer-shell .task-head-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; }
+.customer-shell .task-head-actions button,.customer-shell .task-archive-actions .user-cancel,.customer-shell .hs-link { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; }
+.customer-shell .task-toolbar { display:flex; flex-wrap:wrap; align-items:center; overflow:visible; }
+.customer-shell .task-toolbar .fav-search { flex:1 1 320px; border-bottom:0; }
+.customer-shell .task-toolbar-filters { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.6rem 1rem; }
+.customer-shell .task-toolbar-filters .cs-trigger { width:190px; height:44px; padding:0 .85rem; border:1px solid #e5e7eb; border-radius:12px; background:#fbfcfc; color:#132b46; font-size:.86rem; font-weight:500; }
+.customer-shell .task-toolbar-filters .cs-trigger.open { border-color:#1775a9; box-shadow:0 0 0 3px #eaf4f8; }
+.customer-shell .task-toolbar-filters .fav-count.active { background:#eaf4f8; color:#1775a9; }
+.customer-shell .task-bulk-btn { height:44px; padding:0 .9rem; display:inline-flex; align-items:center; gap:.4rem; border:1px solid #e5e7eb; border-radius:12px; background:#fff; color:#132b46; font:inherit; font-size:.86rem; font-weight:650; cursor:pointer; }
+.customer-shell .task-bulk-btn:hover:not(:disabled) { border-color:#9fc5d8; background:#eaf4f8; }
+.customer-shell .task-bulk-btn:disabled { color:#9aabb7; background:#f7f9fa; cursor:not-allowed; }
+
+.customer-shell .gorev-etiket { padding:.2rem .55rem; border:0; border-radius:6px; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; white-space:nowrap; }
+.customer-shell .gorev-etiket-dusuk { background:#f4f5f6; color:#526b7e; }
+.customer-shell .gorev-etiket-hatirlatma { background:#eef8f2; color:#287a55; }
+.customer-shell .gorev-etiket-onemli { background:#fff8ef; color:#b66d2e; }
+.customer-shell .gorev-etiket-acil { background:#fff6f5; color:#ad4f4f; }
+.customer-shell .kanban-col-dot { width:8px; height:8px; flex:none; border-radius:99px; background:#8a97a3; }
+.customer-shell .kanban-col-dot.yapilacaklar { background:#b66d2e; }
+.customer-shell .kanban-col-dot.yapiliyor { background:#1775a9; }
+.customer-shell .kanban-col-dot.yapildi { background:#3a826c; }
+
+.customer-shell .kanban-page { gap:1rem; padding-bottom:0; }
+.customer-shell .kanban-board { gap:1rem; padding:4px 4px 1rem; }
+.customer-shell .kanban-col { min-width:300px; flex:1 0 300px; min-height:160px; padding:.15rem .15rem .5rem; border-radius:14px; transition:background .15s ease; }
+.customer-shell .kanban-col.drag-over { background:#eaf4f8; }
+.customer-shell .kanban-col-head { min-height:40px; margin:0 0 .5rem; padding:0 .35rem; gap:.5rem; }
+.customer-shell .kanban-col-title { color:#132b46; font-size:.95rem; font-weight:650; letter-spacing:-.01em; }
+.customer-shell .kanban-col-count { padding:.15rem .5rem; border:0; border-radius:6px; background:#f4f5f6; color:#526b7e; font-size:.75rem; font-weight:650; }
+.customer-shell .gorev-card { margin:0 0 .75rem; padding:1rem; border:0; border-radius:12px; background:#fff; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); transition:box-shadow .15s ease; }
+.customer-shell .gorev-card:hover { box-shadow:0 0 0 4px #eaf4f8, 0 8px 20px -6px rgba(19,43,70,.12); }
+.customer-shell .gorev-card-top { margin-bottom:.6rem; }
+.customer-shell .gorev-card-tarih { color:#8a97a3; font-size:.75rem; font-weight:500; font-variant-numeric:tabular-nums; }
+.customer-shell .gorev-card-title { margin:0 0 .45rem; color:#132b46; font-size:.95rem; font-weight:650; letter-spacing:-.01em; }
+.customer-shell .gorev-card-meta { margin-bottom:.25rem; gap:.4rem; color:#526b7e; font-size:.8rem; font-weight:500; }
+.customer-shell .gorev-card-meta-icon { color:#9aabb7; }
+.customer-shell .gorev-card-desc { margin:.55rem 0 0; color:#6b7280; font-size:.82rem; line-height:1.5; }
+.customer-shell .gorev-card-foot { margin-top:.8rem; padding-top:.75rem; border-top:1px solid #eef0f3; }
+.customer-shell .gorev-card-atanan,.customer-shell .gorev-liste-atanan { min-width:0; display:inline-flex; align-items:center; gap:.45rem; color:#132b46; font-size:.82rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .gorev-card-atanan i,.customer-shell .gorev-liste-atanan i { width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; background:#eaf4f8; color:#1775a9; font-size:.66rem; font-style:normal; font-weight:700; }
+.customer-shell .task-card-menu-trigger { width:32px; height:32px; border:1px solid #e5e7eb; border-radius:10px; color:#526b7e; }
+.customer-shell .task-card-menu-trigger:hover { border-color:#9fc5d8; background:#eaf4f8; color:#132b46; }
+
+.customer-shell .gorev-liste-page { gap:1rem; padding-bottom:0; }
+.customer-shell .gorev-liste-section { margin:0; border:0; }
+.customer-shell .gorev-liste-sec-head { min-height:60px; padding:0 1rem; gap:.6rem; }
+.customer-shell .gorev-liste-sec-head:hover { background:#f7fafb; }
+.customer-shell .gorev-liste-sec-title { color:#132b46; font-size:.95rem; font-weight:650; letter-spacing:-.01em; }
+.customer-shell .gorev-liste-sec-count { padding:.15rem .5rem; border:0; border-radius:6px; background:#f4f5f6; color:#526b7e; font-size:.75rem; font-weight:650; }
+.customer-shell .gorev-liste-sec-chevron { color:#8a97a3; }
+.customer-shell .gorev-liste-cb { width:16px; height:16px; accent-color:#1775a9; }
+.customer-shell .gorev-liste-row { min-height:68px; padding:.6rem 1rem; grid-template-columns:20px minmax(0,1fr) 190px 128px 128px 32px; gap:.85rem; border-top:1px solid #eef0f3; }
+.customer-shell .gorev-liste-row:hover { background:#f7fafb; }
+.customer-shell .gorev-liste-row.selected { background:#eaf4f8; }
+.customer-shell .gorev-liste-text { display:grid; gap:.15rem; color:#6b7280; font-size:.78rem; font-weight:500; }
+.customer-shell .gorev-liste-text b { overflow:hidden; color:#132b46; font-size:.92rem; font-weight:650; text-overflow:ellipsis; }
+.customer-shell .gorev-liste-text small { overflow:hidden; font-size:.78rem; text-overflow:ellipsis; }
+.customer-shell .gorev-liste-tarih { color:#6b7280; font-size:.8rem; font-weight:500; font-variant-numeric:tabular-nums; }
+.customer-shell .gorev-liste-etiket { justify-content:flex-start; }
+.customer-shell .gl-dots-btn { width:32px; height:32px; border:1px solid #e5e7eb; border-radius:10px; color:#526b7e; }
+.customer-shell .gorev-liste-empty { margin:0; padding:1rem 1rem 1.1rem 3.2rem; border-top:1px solid #eef0f3; color:#8a97a3; font-size:.82rem; }
+
+.customer-shell .task-archive-row { min-height:76px; padding:.85rem 1rem; display:grid; grid-template-columns:auto minmax(0,1fr) minmax(130px,.42fr) auto minmax(150px,auto) auto; align-items:center; gap:.85rem; }
+.customer-shell .task-archive-row:hover { background:#f7fafb; }
+.customer-shell .task-archive-who,.customer-shell .task-archive-dates { min-width:0; display:grid; gap:.15rem; }
+.customer-shell .task-archive-who strong { overflow:hidden; color:#132b46; font-size:.86rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+.customer-shell .task-archive-who small,.customer-shell .task-archive-dates small { color:#8a97a3; font-size:.75rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.customer-shell .task-archive-actions { display:flex; align-items:center; justify-content:flex-end; gap:.4rem; }
+.customer-shell .task-archive-actions > span { color:#ad4f4f; font-size:.8rem; font-weight:650; white-space:nowrap; }
+.customer-shell .task-archive-actions .user-cancel,.customer-shell .task-archive-actions .fav-delete { height:36px; padding:0 .75rem; border-radius:10px; font-size:.8rem; }
+.customer-shell .task-archive-delete { width:36px; height:36px; display:grid; place-items:center; border:1px solid #ead8d6; border-radius:10px; background:#fff; color:#ad4f4f; cursor:pointer; }
+.customer-shell .task-archive-delete:hover { background:#fff6f5; }
+
+@media (max-width:1180px) {
+  .customer-shell .gorev-liste-row { grid-template-columns:20px minmax(0,1fr) 170px 118px 32px; }
+  .customer-shell .gorev-liste-tarih { display:none; }
+  .customer-shell .task-archive-row { grid-template-columns:auto minmax(0,1fr) auto auto; }
+  .customer-shell .task-archive-who,.customer-shell .task-archive-dates { display:none; }
+}
+@media (max-width:720px) {
+  .customer-shell .task-head-actions { width:100%; }
+  .customer-shell .task-head-actions button { flex:1; }
+  .customer-shell .task-toolbar-filters { width:100%; }
+  .customer-shell .task-toolbar-filters .cs-trigger { width:100%; }
+  .customer-shell .task-toolbar-filters > * { flex:1 1 140px; }
+  .customer-shell .gorev-liste-row { grid-template-columns:20px minmax(0,1fr) 32px; }
+  .customer-shell .gorev-liste-atanan,.customer-shell .gorev-liste-etiket { display:none; }
+  .customer-shell .task-archive-row { grid-template-columns:auto minmax(0,1fr); }
+  .customer-shell .task-archive-row > .gorev-etiket { display:none; }
+  .customer-shell .task-archive-actions { grid-column:1 / -1; justify-content:flex-start; }
+}
+
+/* ── Anasayfa ayarları (İstabot dili) ────────────────────────────────────────── */
+.customer-shell .hs-section-title { min-width:0; display:grid; gap:.1rem; }
+.customer-shell .hs-section-title small { color:#8a97a3; font-size:.75rem; }
+.customer-shell .hs-items { margin:0; padding:0; list-style:none; display:grid; gap:.65rem; }
+.customer-shell .hs-item { padding:.85rem .9rem .95rem; display:grid; gap:.75rem; border:1px solid #eef0f3; border-radius:12px; background:#fbfcfc; }
+.customer-shell .hs-item > header { display:flex; align-items:center; gap:.6rem; }
+.customer-shell .hs-item > header strong { min-width:0; flex:1; overflow:hidden; color:#132b46; font-size:.9rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+.customer-shell .hs-item .stype-code { min-width:34px; height:34px; border-radius:9px; }
+.customer-shell .hs-item .stype-field input,.customer-shell .hs-item .stype-field textarea,.customer-shell .hs-item .stype-field .cs-trigger { background:#fff; }
+.customer-shell .stype-field textarea.hs-short { min-height:72px; }
+.customer-shell .hs-item .stype-grid.three { grid-template-columns:170px minmax(0,1fr) minmax(0,.8fr); }
+.customer-shell .hs-remove { width:36px; height:36px; flex:none; display:grid; place-items:center; border:1px solid #ead8d6; border-radius:10px; background:#fff; color:#ad4f4f; cursor:pointer; }
+.customer-shell .hs-remove:hover { background:#fff6f5; }
+.customer-shell .hs-video-row { display:grid; grid-template-columns:40px minmax(0,1fr) 36px; gap:.5rem; align-items:center; }
+.customer-shell .hs-video-row input { width:100%; height:44px; padding:0 .85rem; border:1px solid #e5e7eb; border-radius:12px; background:#fbfcfc; color:#132b46; font:inherit; font-size:.9rem; }
+.customer-shell .hs-video-row input:focus { outline:0; border-color:#1775a9; box-shadow:0 0 0 3px #eaf4f8; }
+.customer-shell .stype-section .role-option .hs-link { white-space:nowrap; }
+.customer-shell .acct-summary .hs-link { width:100%; height:42px; }
+@media (max-width:720px) {
+  .customer-shell .stype-section .role-option,.customer-shell .hs-item .stype-grid.three { grid-template-columns:1fr; }
+}
+
+/* ── Sipariş detayı: müşteri + personel ortak İstabot dili (bütün sekmeler) ─── */
+.customer-shell .shared-order-detail { display:grid; align-content:start; gap:0; }
+.customer-shell .shared-order-detail .detail-workspace { margin-top:1rem; align-items:start; }
+.customer-shell .shared-order-detail .detail-sidebar { height:auto; position:sticky; top:0; align-self:start; }
+.customer-shell .shared-order-detail .detail-content { overflow:visible; }
+.customer-shell .order-detail .detail-sidebar > p { margin:.35rem .75rem .6rem; color:#8a97a3; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail .detail-sidebar nav button { min-height:42px; font-size:.86rem; font-weight:600; }
+.customer-shell .order-detail .detail-sidebar nav button i { min-width:20px; height:20px; font-size:.68rem; }
+.customer-shell .order-detail .sidebar-help strong { font-size:.82rem; }
+.customer-shell .order-detail .sidebar-help span { font-size:.75rem; }
+.customer-shell .order-detail .admin-detail-hero { min-height:0; }
+.customer-shell .order-detail .admin-detail-hero .detail-title h1 { font-size:clamp(1.35rem,1.8vw,1.7rem); font-weight:500; letter-spacing:-.03em; }
+.customer-shell .order-detail .detail-title-topline .back-link { margin:0; color:#526b7e; font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail .admin-hero-status strong { font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail .admin-hero-note { color:#6b7280; font-size:.8rem; }
+.customer-shell .order-detail .admin-action-btn { min-height:40px; border-color:#e5e7eb; border-radius:12px; font-size:.84rem; font-weight:650; }
+.customer-shell .order-detail .admin-action-btn:hover { border-color:#9fc5d8; background:#eaf4f8; }
+.customer-shell .order-detail .admin-action-btn.accent { border-color:#132b46; background:#132b46; color:#fff; }
+.customer-shell .order-detail .admin-action-btn.accent:hover { background:#0d2137; }
+.customer-shell .order-detail .admin-action-btn.selected { border-color:#f0d9bf; background:#fff8ef; color:#b66d2e; }
+.customer-shell .order-detail .detail-current-state strong { font-size:.95rem; font-weight:650; }
+.customer-shell .order-detail .detail-current-state span,.customer-shell .order-detail .detail-current-state p { font-size:.8rem; }
+
+.customer-shell .order-detail .detail-panel-heading { min-height:0; padding:1.1rem 1.25rem; border-bottom-color:#eef0f3; }
+.customer-shell .order-detail .detail-panel-heading .eyebrow { display:none; }
+.customer-shell .order-detail .detail-panel-heading h2 { color:#132b46; font-size:1.05rem; font-weight:650; letter-spacing:-.02em; }
+.customer-shell .order-detail .detail-panel-heading span { margin-top:.25rem; color:#6b7280; font-size:.82rem; }
+.customer-shell .order-detail .detail-panel { overflow:visible; }
+.customer-shell .order-detail .detail-stack { gap:1rem; }
+.customer-shell .order-detail .eyebrow { color:#8a97a3; font-size:.72rem; font-weight:650; letter-spacing:.02em; text-transform:none; }
+
+.customer-shell .order-detail .detail-timeline strong { color:#526b7e; font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail .detail-timeline .current strong,.customer-shell .order-detail .detail-timeline .done strong { color:#132b46; }
+.customer-shell .order-detail .detail-timeline small { color:#8a97a3; font-size:.72rem; }
+.customer-shell .order-detail .detail-facts { padding:.25rem 1.25rem 1.1rem; }
+.customer-shell .order-detail .detail-facts div { min-height:76px; border-bottom-color:#eef0f3; }
+.customer-shell .order-detail .detail-facts dt { color:#8a97a3; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail .detail-facts dd { color:#132b46; font-size:.9rem; font-weight:650; }
+.customer-shell .order-detail .order-detail-customer { text-transform:capitalize; }
+
+.customer-shell .order-detail :is(.admin-file-row,.result-file-row,.delivery-file-row) { padding:.7rem .85rem; border-color:#eef0f3; border-radius:12px; background:#fbfcfc; }
+.customer-shell .order-detail :is(.admin-file-info,.result-file-row > div) strong,.customer-shell .order-detail .delivery-file-row strong { color:#132b46; font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail :is(.admin-file-info,.result-file-row > div) small,.customer-shell .order-detail .delivery-file-row small { color:#8a97a3; font-size:.75rem; }
+.customer-shell .order-detail :is(.admin-file-btns button,.result-file-row button) { width:34px; height:34px; border-color:#e5e7eb; border-radius:10px; }
+.customer-shell .order-detail .admin-files-grid { padding:1.1rem 1.25rem; }
+
+.customer-shell .order-detail :is(.admin-table,.notes-table,.analyst-log-table) th { padding:.7rem 1.25rem; background:#f4f5f6; color:#6b7280; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail :is(.admin-table,.notes-table,.analyst-log-table) td { padding:.8rem 1.25rem; border-bottom-color:#eef0f3; color:#132b46; font-size:.86rem; font-weight:500; }
+.customer-shell .order-detail .t-status { padding:.2rem .55rem; border-radius:6px; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+
+.customer-shell .order-detail :is(.notes-tab-bar,.delivery-tab-bar,.analyst-tabs-bar) { display:flex; flex-wrap:wrap; gap:.4rem; padding:.85rem 1rem; border:0; border-bottom:1px solid #eef0f3; border-radius:0; background:transparent; }
+.customer-shell .order-detail :is(.notes-tab-bar,.delivery-tab-bar,.analyst-tabs-bar) button { min-height:36px; height:36px; padding:0 .9rem; border:1px solid #e5e7eb !important; border-radius:999px !important; background:#fff; color:#526b7e; font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail :is(.notes-tab-bar,.delivery-tab-bar,.analyst-tabs-bar) button:hover:not(.active) { border-color:#9fc5d8 !important; background:#eaf4f8; color:#132b46; }
+.customer-shell .order-detail :is(.notes-tab-bar,.delivery-tab-bar,.analyst-tabs-bar) button.active { border-color:#132b46 !important; background:#132b46; color:#fff; }
+.customer-shell .order-detail .delivery-tab-bar { margin-top:0; }
+
+.customer-shell .order-detail .form-field label,.customer-shell .order-detail .delivery-field-label,.customer-shell .order-detail .analyst-field > label,.customer-shell .order-detail .analyst-field > span { color:#6b7280; font-size:.8rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail .form-field :is(input,textarea),.customer-shell .order-detail :is(.notes-input,.meeting-textarea,.delivery-video-input,.analyst-price-wrap input,.pricing-amount-wrap input) { border-color:#e5e7eb; border-radius:12px; background:#fbfcfc; color:#132b46; font-size:.9rem; }
+.customer-shell .order-detail .form-field input,.customer-shell .order-detail :is(.delivery-video-input,.analyst-price-wrap input,.pricing-amount-wrap input) { min-height:44px; }
+.customer-shell .order-detail .form-field :is(input,textarea):focus,.customer-shell .order-detail :is(.notes-input,.meeting-textarea,.delivery-video-input):focus { outline:0; border-color:#1775a9; box-shadow:0 0 0 3px #eaf4f8; }
+.customer-shell .order-detail :is(.cs-trigger,.analyst-dropdown-btn,.date-range-btn) { min-height:44px; border-color:#e5e7eb; border-radius:12px; background:#fbfcfc; color:#132b46; font-size:.86rem; font-weight:500; }
+.customer-shell .order-detail :is(.delivery-submit-btn,.analyst-save-btn,.pricing-save-btn,.meeting-save-btn,.appointment-save-btn,.notes-add-btn,.notes-form-save,.settings-save,.upload-drop-btn) { min-height:42px; border:0; border-radius:12px; background:#132b46; color:#fff; font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail :is(.delivery-cancel-btn,.notes-form-cancel,.delivery-video-add) { min-height:42px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; color:#526b7e; font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail .context-action { min-height:38px; border-color:#e5e7eb; border-radius:12px; color:#132b46; font-size:.82rem; font-weight:650; }
+.customer-shell .order-detail .context-action:hover { border-color:#9fc5d8; background:#eaf4f8; }
+.customer-shell .order-detail :is(.upload-zone,.delivery-drop-zone) { border-color:#c5d3dc; border-radius:12px; background:#f8fafb; }
+.customer-shell .order-detail :is(.upload-zone,.delivery-drop-zone) :is(strong,h3) { color:#132b46; font-size:.92rem; font-weight:650; }
+.customer-shell .order-detail :is(.upload-zone,.delivery-drop-zone) :is(small,p,span) { font-size:.78rem; }
+
+.customer-shell .order-detail :is(.expert-message,.customer-message) strong { font-size:.82rem; font-weight:650; }
+.customer-shell .order-detail :is(.expert-message,.customer-message) strong small { font-size:.72rem; }
+.customer-shell .order-detail :is(.expert-message,.customer-message) > div { border-color:#eef0f3; border-radius:4px 14px 14px 14px; box-shadow:none; }
+.customer-shell .order-detail .customer-message > div { border-radius:14px 4px 14px 14px; }
+.customer-shell .order-detail .thread-day span { border:0; background:#f4f5f6; color:#6b7280; font-size:.72rem; font-weight:650; }
+.customer-shell .order-detail .system-event { border-color:#eef0f3; border-radius:12px; box-shadow:none; }
+.customer-shell .order-detail .system-event summary small { color:#8a97a3; font-size:.68rem; letter-spacing:.02em; }
+.customer-shell .order-detail .system-event summary strong { color:#132b46; font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail .system-event summary :is(time,i) { font-size:.75rem; }
+.customer-shell .order-detail .system-event dl :is(dt,dd) { font-size:.8rem; }
+.customer-shell .order-detail .message-composer textarea { border-radius:12px; }
+
+.customer-shell .order-detail :is(.locked-state,.result-empty-box,.notes-empty,.meeting-notes-empty,.proforma-report-empty) h3 { color:#132b46; font-size:1rem; font-weight:650; }
+.customer-shell .order-detail :is(.locked-state,.result-empty-box,.notes-empty,.meeting-notes-empty,.proforma-report-empty),.customer-shell .order-detail :is(.locked-state,.result-empty-box) p { color:#6b7280; font-size:.84rem; }
+.customer-shell .order-detail :is(.appointment-card,.proforma-report-card,.meeting-note-item) { border-color:#eef0f3; border-radius:12px; box-shadow:none; }
+.customer-shell .order-detail .appointment-card h3 { font-size:.95rem; font-weight:650; }
+.customer-shell .order-detail .appointment-card :is(span,p) { font-size:.8rem; }
+.customer-shell .order-detail .appointment-date strong { font-size:1.15rem; }
+.customer-shell .order-detail .meeting-note-text { font-size:.86rem; }
+.customer-shell .order-detail .meeting-note-meta { font-size:.75rem; }
+.customer-shell .order-detail .result-subsection-head :is(h3,strong) { font-size:.95rem; font-weight:650; }
+.customer-shell .order-detail .proforma-report-head :is(strong,h3) { font-size:.9rem; font-weight:650; }
+.customer-shell .order-detail .proforma-report-badge { border-radius:6px; font-size:.72rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail .special-settings-panel-title :is(strong,h2) { font-size:.95rem; font-weight:650; }
+
+.customer-shell .order-detail :is(.payment-price-lines,.payment-total) :is(dt,dd) { font-size:.86rem; }
+.customer-shell .order-detail .payment-total dd { font-size:1.25rem; font-weight:650; }
+.customer-shell .order-detail .payment-summary h2 { font-size:1.05rem; font-weight:650; }
+.customer-shell .order-detail .payment-tabs button { border-radius:12px; font-size:.84rem; }
+.customer-shell .order-detail .bank-box :is(dt,dd) { font-size:.84rem; }
+.customer-shell .order-detail .payment-contract-consent strong { font-size:.86rem; }
+.customer-shell .order-detail .pay-button { min-height:44px; font-size:.9rem; font-weight:650; }
+.customer-shell .order-detail .discount-trigger { font-size:.84rem; }
+
+/* ── Üst etiketler: büyük harfli "eyebrow" yerine İstabot'taki küçük gri cümle düzeni ── */
+.customer-shell .eyebrow:not(.light):not(.keep-case):not(:is(.dash-page,.dashboard-home,.daily-brief,.detail-title,.admin-home,.editor-home-fold,.assistant-workspace,.assistant-queue-strip) .eyebrow) { color:#8a97a3; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:lowercase; }
+.customer-shell .eyebrow:not(.light):not(.keep-case):not(:is(.dash-page,.dashboard-home,.daily-brief,.detail-title,.admin-home,.editor-home-fold,.assistant-workspace,.assistant-queue-strip) .eyebrow)::first-letter { text-transform:uppercase; }
+.customer-shell .eyebrow.keep-case:not(:is(.detail-title) .eyebrow) { color:#8a97a3; font-size:.75rem; font-weight:650; letter-spacing:.02em; }
+
+/* Sipariş detayı: menü genişliği ve ödeme sekmesi */
+.customer-shell .order-detail .detail-workspace { grid-template-columns:260px minmax(0,1fr); }
+.customer-shell .order-detail .detail-sidebar nav button { white-space:nowrap; }
+.customer-shell .order-detail :is(.payment-method-switch) { margin:1.1rem 1.25rem 1rem; border-color:#eef0f3; border-radius:12px; background:#f8fafb; }
+.customer-shell .order-detail .payment-method-switch > p { font-size:.75rem; font-weight:650; letter-spacing:0; }
+.customer-shell .order-detail .payment-tabs button,.customer-shell .order-detail .payment-method-switch .payment-tabs button span { font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail .payment-tabs button { border-color:#e5e7eb; border-radius:10px; color:#526b7e; }
+.customer-shell .order-detail .payment-tabs button small { font-size:.72rem; }
+.customer-shell .order-detail :is(.bank-box,.card-form) { margin:0 1.25rem 1rem; padding:1.1rem 1.15rem; border-radius:12px; background:#f8fafb; }
+.customer-shell .order-detail .bank-box h3 { font-size:.92rem; font-weight:650; }
+.customer-shell .order-detail .bank-box dl div { grid-template-columns:110px 1fr; border-bottom-color:#eef0f3; }
+.customer-shell .order-detail .bank-box dt { color:#8a97a3; font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail .bank-box dd { font-size:.86rem; }
+.customer-shell .order-detail .bank-box code { font-family:inherit; font-size:.86rem; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
+.customer-shell .order-detail .bank-box dd button { font-size:.78rem; font-weight:650; }
+.customer-shell .order-detail .receipt-upload { border-color:#c5d3dc; border-radius:12px; background:#fff; }
+.customer-shell .order-detail .receipt-upload strong { font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail .receipt-upload span { font-size:.75rem; }
+.customer-shell .order-detail .payment-contract-consent { border-color:#e5e7eb; border-radius:12px; }
+.customer-shell .order-detail .payment-contract-consent i { font-size:.78rem; font-style:normal; font-weight:650; }
+.customer-shell .order-detail .secure-card-redirect h3 { font-size:.95rem; font-weight:650; }
+.customer-shell .order-detail .secure-card-redirect p,.customer-shell .order-detail .payment-privacy-note { font-size:.8rem; }
+@media (max-width:980px) {
+  .customer-shell .order-detail .detail-workspace { grid-template-columns:1fr; }
+  .customer-shell .shared-order-detail .detail-sidebar { position:static; }
+}
+.customer-shell .order-detail .payment-tabs button.active,.customer-shell .order-detail .payment-tabs button.active span { color:#fff; }
+.customer-shell .order-detail .message-composer label { color:#6b7280; font-size:.8rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail .message-composer textarea { font-size:.92rem; }
+.customer-shell .order-detail :is(.message-template-trigger,.message-composer button.send) { min-height:38px; padding:0 .85rem; border-radius:10px; font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail .message-template-trigger { border-color:#e5e7eb; color:#132b46; }
+.customer-shell .order-detail .system-note { font-size:.75rem; }
+.customer-shell .order-detail :is(.expert-message,.customer-message) p { font-size:.92rem; }
+.customer-shell .order-detail .upload-button { min-height:38px; padding:0 .85rem; border-radius:10px; background:#132b46; font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail .result-empty-box { padding:.9rem 1rem; border-radius:12px; font-size:.84rem; font-weight:500; }
+.customer-shell .order-detail .file-upload-message { border-radius:10px; font-size:.8rem; font-weight:600; }
+.customer-shell .order-detail .result-subsection-head :is(h3,h4,strong,p) { font-size:.95rem; }
+
+/* ── Ortak liste paneli (ur-table / st-list-panel) — İstabot dili ─────────────── */
+.customer-shell .st-list-panel { border:0; border-radius:12px; background:#fff; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .edu-list-toolbar { min-height:64px; padding:.65rem 1rem; gap:.6rem; border-bottom-color:#eef0f3; }
+.customer-shell .edu-list-toolbar .result-count { margin-left:auto; padding:.2rem .55rem; border-radius:6px; background:#f4f5f6; color:#526b7e; font-size:.75rem; font-weight:650; }
+.customer-shell :is(.edu-toolbar-select,.orders-analyst-filter) .cs-trigger { min-height:38px; height:38px; border-color:#e5e7eb; border-radius:10px; background:#fbfcfc; font-size:.82rem; font-weight:500; }
+.customer-shell .ur-table { font-size:.86rem; }
+.customer-shell .ur-table th { padding:.7rem 1rem; background:#f4f5f6; border-bottom-color:#eef0f3; color:#6b7280; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .ur-table td { padding:.8rem 1rem; border-bottom-color:#eef0f3; color:#132b46; font-weight:500; }
+.customer-shell .ur-table td strong,.customer-shell .ur-table td b { font-weight:650; }
+.customer-shell .ur-table td small { color:#8a97a3; font-size:.75rem; font-weight:500; }
+.customer-shell .ur-table tbody tr:hover td { background:#f7fafb; }
+.customer-shell .ur-empty { color:#6b7280; font-size:.86rem; }
+.customer-shell .edu-summary-cell .edu-name-link,.customer-shell .edu-summary-cell strong { color:#132b46; font-size:.9rem; font-weight:650; }
+.customer-shell .edu-badge { padding:.2rem .55rem; border-radius:6px; font-size:.75rem; font-weight:650; }
+.customer-shell .admin-orders-edu-table .aoc-2line strong,.customer-shell .admin-orders-edu-table .aoc-strong { color:#132b46; font-size:.86rem; font-weight:600; }
+.customer-shell .admin-orders-edu-table .aoc-2line small { color:#8a97a3; font-size:.75rem; }
+.customer-shell .admin-orders-edu-table .aoc-state { font-size:.86rem; font-weight:600; }
+.customer-shell .admin-orders-edu-table .aoc-muted { color:#526b7e; font-size:.84rem; font-weight:500; }
+.customer-shell :is(.ms-pagination) button { min-width:36px; height:36px; border-color:#e5e7eb; border-radius:10px; font-size:.8rem; font-weight:650; }
+.customer-shell :is(.ms-pagination) button.active { border-color:#132b46; background:#132b46; color:#fff; }
+.customer-shell .admin-orders-head .order-tabs { margin-top:.85rem; }
+.customer-shell .admin-orders-onepage { gap:1rem; }
+.customer-shell .orders-row .ao-cell strong { color:#132b46; font-size:.86rem; font-weight:600; }
+.customer-shell .orders-row .ao-cell small { color:#8a97a3; font-size:.75rem; }
+.customer-shell .order-group > header { padding:1rem 1rem .75rem; }
+.customer-shell .order-group > header .eyebrow { display:none; }
+.customer-shell .order-group > header h2 { color:#132b46; font-size:1rem; font-weight:650; }
+.customer-shell .order-group > header > span { padding:.2rem .55rem; border-radius:6px; background:#f4f5f6; color:#526b7e; font-size:.75rem; font-weight:650; }
+.customer-shell .orders-toolbar .result-count { font-size:.75rem; }
+
+/* ── Analizör: işlerim, görüşmeler, takvim (İstabot dili) ───────────────────── */
+.customer-shell .analyst-board .analyst-work-list { margin:0; border:0; border-radius:0; box-shadow:none; overflow:auto; }
+.customer-shell .analyst-work-head { min-height:40px; padding:0 1rem; background:#f4f5f6; color:#6b7280; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .analyst-work-row { min-height:76px; padding:.85rem 1rem; border-bottom-color:#eef0f3; }
+.customer-shell .analyst-work-row:hover { background:#f7fafb; }
+.customer-shell .analyst-work-customer strong { color:#132b46; font-size:.86rem; font-weight:600; }
+.customer-shell .analyst-work-customer small,.customer-shell .progress-cell small { color:#8a97a3; font-size:.75rem; }
+.customer-shell .analyst-work-row > .context-action { border-color:#e5e7eb; }
+.customer-shell .sort-control span { font-size:.72rem; }
+
+.customer-shell .next-meeting-card { border:0; border-radius:12px; background:#fff; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .next-meeting-icon { border-radius:10px; }
+.customer-shell .next-meeting-card > div > small { color:#1775a9; font-size:.75rem; font-weight:650; letter-spacing:0; }
+.customer-shell .next-meeting-card > div > strong { font-size:.95rem; font-weight:650; }
+.customer-shell .next-meeting-card > div > p { font-size:.8rem; }
+.customer-shell .next-meeting-card > button { min-height:40px; border-radius:12px; font-size:.82rem; font-weight:650; }
+.customer-shell :is(.meeting-schedule,.meeting-calendar-card) { border:0; border-radius:12px; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .meeting-schedule > .orders-toolbar { border-bottom:1px solid #eef0f3; }
+.customer-shell .meetings-workspace { margin-top:1rem; }
+.customer-shell .meeting-schedule-row { min-height:104px; padding:.95rem 1.15rem; border-bottom-color:#eef0f3; }
+.customer-shell .meeting-schedule-row:hover { background:#f7fafb; }
+.customer-shell .meeting-date { width:46px; height:46px; border-radius:10px; }
+.customer-shell .meeting-date strong { font-size:.95rem; }
+.customer-shell .meeting-date small { font-size:.62rem; font-weight:700; }
+.customer-shell .meeting-status { padding:.15rem .45rem; border-radius:6px; background:#eaf4f8; font-size:.72rem; font-weight:650; letter-spacing:0; }
+.customer-shell .meeting-status.today { background:#fff8ef; color:#b66d2e; }
+.customer-shell .meeting-status.completed { background:#eef8f2; color:#287a55; }
+.customer-shell .meeting-main h3 { font-size:.95rem; font-weight:650; }
+.customer-shell .meeting-main p { color:#526b7e; font-size:.82rem; font-weight:500; }
+.customer-shell .meeting-main > small { color:#8a97a3; font-size:.78rem; }
+.customer-shell .meeting-time strong { font-size:.86rem; }
+.customer-shell .meeting-time small { font-size:.75rem; }
+.customer-shell .meeting-schedule-row > button { min-height:38px; border-color:#e5e7eb; border-radius:10px; font-size:.8rem; font-weight:650; }
+.customer-shell .meeting-calendar-card { top:0; }
+.customer-shell .meeting-calendar-card .section-title h2 { font-size:1.05rem; font-weight:650; }
+.customer-shell :is(.meeting-calendar-card,.analyst-dashboard) .weekdays span { font-size:.72rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .meeting-calendar-card .calendar-grid button { font-size:.82rem; }
+.customer-shell .selected-meeting-day > span strong { font-size:1.5rem; font-weight:650; }
+.customer-shell .selected-meeting-day > span small { font-size:.75rem; }
+.customer-shell .selected-meeting-day p { font-size:.82rem; }
+.customer-shell .selected-meeting-day p small { font-size:.75rem; }
+
+.customer-shell .analyst-calendar-hero { align-items:flex-start; }
+.customer-shell .analyst-calendar-hero h1 { font-size:clamp(1.7rem,2vw,2rem); font-weight:500; line-height:1.2; letter-spacing:-.03em; }
+.customer-shell .analyst-calendar-hero > div:first-child > p:last-child { margin:.4rem 0 0; color:#6b7280; font-size:.9rem; }
+.customer-shell .calendar-hero-actions > button { min-height:40px; border-color:#e5e7eb; border-radius:12px; color:#132b46; font-size:.82rem; font-weight:650; }
+.customer-shell .calendar-hero-actions > div { padding:4px; border:0; border-radius:12px; background:#f4f5f6; }
+.customer-shell .calendar-hero-actions > div button { height:34px; border-radius:9px; font-size:.8rem; font-weight:650; }
+.customer-shell .analyst-calendar-toolbar { margin-top:1rem; border:0; border-radius:12px; background:#fff; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .analyst-calendar-toolbar > div:first-child button { width:36px; height:36px; border-color:#e5e7eb; border-radius:10px; }
+.customer-shell .analyst-calendar-toolbar h2 { font-size:1rem; font-weight:650; }
+.customer-shell .calendar-type-filters button { min-height:36px; border-radius:999px; font-size:.8rem; font-weight:650; }
+.customer-shell .calendar-type-filters button.active { border-color:#e5e7eb; background:#fff; }
+.customer-shell :is(.analyst-calendar-main,.analyst-day-agenda) { border:0; border-radius:12px; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .analyst-cal-day-head { min-height:40px; background:#f4f5f6; color:#6b7280; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .analyst-date-number { width:28px; height:28px; font-size:.8rem; font-weight:650; }
+.customer-shell .analyst-cal-event { border-radius:8px; }
+.customer-shell .analyst-cal-event b { font-size:.7rem; }
+.customer-shell .analyst-cal-event > span:last-child { font-size:.72rem; font-weight:600; }
+.customer-shell .analyst-day-agenda header strong { font-size:1.8rem; font-weight:650; }
+.customer-shell .analyst-day-agenda header span { font-size:.9rem; font-weight:650; }
+.customer-shell .analyst-day-agenda header small { font-size:.75rem; }
+.customer-shell .analyst-day-event-link :is(strong,h3) { font-size:.86rem; font-weight:650; }
+.customer-shell .analyst-day-event-link :is(small,p,span) { font-size:.75rem; }
+.customer-shell .analyst-day-agenda footer div { font-size:.75rem; }
+.customer-shell :is(.analyst-week-header) :is(small,strong) { font-size:.78rem; }
+.customer-shell :is(.analyst-week-hour,.analyst-day-hour) > span { font-size:.72rem; }
+.customer-shell .analyst-day-event-link small,.customer-shell .analyst-day-events article small { font-size:.75rem; font-weight:650; letter-spacing:0; }
+
+/* ── Eğitim ekranları: müşteri kütüphanesi/katalog + personel kayıt listeleri ── */
+.customer-shell .education-heading { min-height:0; align-items:flex-start; }
+.customer-shell .education-heading h1 { font-size:clamp(1.7rem,2vw,2rem); font-weight:500; line-height:1.2; letter-spacing:-.03em; }
+.customer-shell .education-heading > div > p:last-child { margin:.4rem 0 0; color:#6b7280; font-size:.9rem; }
+.customer-shell :is(.education-primary,.education-secondary) { min-height:42px; padding:0 1rem; border-radius:12px; font-size:.86rem; font-weight:650; }
+.customer-shell .education-primary { border-color:#132b46; background:#132b46; color:#fff; }
+.customer-shell .education-secondary { border:1px solid #e5e7eb; background:#fff; color:#132b46; }
+.customer-shell .education-view-tabs { margin-top:1rem; gap:.4rem; border-bottom:0; }
+.customer-shell .education-view-tabs a { height:34px; padding:0 .8rem; display:inline-flex; align-items:center; gap:.4rem; border-radius:8px; color:#526b7e; font-size:.82rem; font-weight:650; }
+.customer-shell .education-view-tabs a::after { content:none !important; }
+.customer-shell .education-view-tabs a.active { background:#fff; color:#132b46; box-shadow:0 0 0 4px #f1f2f4; }
+.customer-shell .education-view-tabs span { padding:.05rem .4rem; border-radius:6px; background:#eaf4f8; color:#1775a9; font-size:.68rem; }
+.customer-shell .learning-resume { margin-top:1rem; border-radius:12px; box-shadow:0 0 0 4px #f1f2f4, 0 10px 24px rgba(19,43,70,.16); }
+.customer-shell .learning-resume-copy .eyebrow.light { color:#83b6d1; font-size:.75rem; font-weight:650; letter-spacing:0; }
+.customer-shell .learning-resume-copy h2 { font-size:1.35rem; font-weight:500; letter-spacing:-.02em; }
+.customer-shell .learning-resume-copy > p:not(.eyebrow) { font-size:.86rem; }
+.customer-shell .learning-resume-copy > small,.customer-shell .learning-resume-art small { font-size:.75rem; }
+.customer-shell .learning-resume > button { min-height:42px; border-radius:12px; font-size:.84rem; font-weight:650; }
+.customer-shell .education-section { margin-top:1.25rem; }
+.customer-shell .education-section > header h2 { font-size:1.05rem; font-weight:650; }
+.customer-shell .education-section > header > span { font-size:.75rem; }
+.customer-shell :is(.owned-course-grid,.course-catalog-grid) article { border:0; border-radius:12px; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .course-kind,.customer-shell .catalog-price span { color:#1775a9; font-size:.72rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell :is(.owned-course-body,.catalog-course-body) h3 { font-size:1rem; font-weight:650; }
+.customer-shell .owned-course-body p,.customer-shell .catalog-course-body > p { color:#6b7280; font-size:.84rem; line-height:1.5; }
+.customer-shell .owned-course-body small { font-size:.75rem; }
+.customer-shell .catalog-course-body li { font-size:.78rem; }
+.customer-shell .catalog-price strong { font-size:1rem; }
+.customer-shell :is(.owned-course-body button,.catalog-course-body > a) { min-height:40px; border-radius:12px; font-size:.84rem; font-weight:650; }
+.customer-shell .course-cover i,.customer-shell .catalog-cover > span,.customer-shell .catalog-cover small { font-size:.72rem; }
+.customer-shell .training-type-switch { margin-top:1rem; }
+.customer-shell .training-type-switch button { border-radius:12px; }
+.customer-shell .training-type-switch strong { font-size:.92rem; font-weight:650; }
+.customer-shell .training-type-switch small { font-size:.78rem; }
+.customer-shell .training-type-switch i { padding:.15rem .45rem; border-radius:6px; font-size:.72rem; font-style:normal; font-weight:650; }
+.customer-shell .catalog-search { min-height:40px; border-radius:10px; background:#f4f5f6; border-color:transparent; }
+.customer-shell .catalog-search input { font-size:.86rem; }
+.customer-shell .catalog-empty { border-radius:12px; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .catalog-empty h2 { font-size:1.05rem; font-weight:650; }
+.customer-shell .catalog-empty p { font-size:.86rem; }
+.customer-shell .catalog-empty button { min-height:40px; border-radius:12px; font-size:.84rem; }
+
+.customer-shell .admin-education-page,.customer-shell .education-requests-page,.customer-shell .education-archive-page { gap:0; }
+.customer-shell .admin-education-tabs { margin-top:1rem; }
+.customer-shell .admin-education-page .orders-board,.customer-shell .education-requests-page .orders-board,.customer-shell .education-archive-page .orders-board { overflow:visible; }
+.customer-shell :is(.admin-education-list,.education-request-list,.education-archive-list) { border:0; border-radius:0; box-shadow:none; }
+.customer-shell :is(.admin-education-head,.education-request-head,.education-archive-head) { min-height:40px; padding:0 1rem; background:#f4f5f6; color:#6b7280; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell :is(.admin-education-row,.education-request-row,.education-archive-row) { min-height:76px; padding:.85rem 1rem; border-bottom-color:#eef0f3; }
+.customer-shell :is(.admin-education-row,.education-request-row,.education-archive-row):hover { background:#f7fafb; }
+.customer-shell :is(.education-registration,.education-student,.education-name,.education-admin-status,.education-request-user,.education-request-status) strong { color:#132b46; font-size:.86rem; font-weight:600; }
+.customer-shell :is(.education-registration,.education-student,.education-name,.education-admin-status,.education-request-user,.education-request-status) small { color:#8a97a3; font-size:.75rem; }
+.customer-shell .education-registration > span,.customer-shell .education-request-user > span { width:40px; height:40px; border-radius:10px; font-size:.68rem; font-weight:700; }
+.customer-shell :is(.admin-education-row,.education-request-row,.education-archive-row) time,.customer-shell .education-access-period { color:#526b7e; font-size:.82rem; }
+.customer-shell .education-price { font-size:.86rem; font-weight:650; }
+.customer-shell .education-request-copy { color:#526b7e; font-size:.84rem; }
+.customer-shell .education-owned-list span { padding:.15rem .45rem; border-radius:6px; font-size:.72rem; font-weight:650; }
+.customer-shell :is(.education-row-action,.education-archive-actions a,.education-archive-actions button) { min-height:36px; border-color:#e5e7eb; border-radius:10px; font-size:.8rem; font-weight:650; }
+.customer-shell .education-row-actions .dots-btn { border-radius:10px; }
+.customer-shell .admin-education-select { height:38px; border-color:#e5e7eb; border-radius:10px; }
+.customer-shell .admin-education-select > span { font-size:.75rem; }
+.customer-shell .admin-education-select .cs-trigger { font-size:.82rem; }
+.customer-shell .education-page:has(> .education-heading:first-child) { padding-top:1.25rem; }
+.customer-shell .order-detail .education-panel-title { min-height:0; padding:1.1rem 1.25rem; border-bottom-color:#eef0f3; }
+.customer-shell .order-detail .education-panel-title .eyebrow { display:none; }
+.customer-shell .order-detail .education-panel-title h2 { font-size:1.05rem; }
+.customer-shell .order-detail .education-detail-status { font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail .education-detail-facts > div { min-height:92px; border-color:#eef0f3; }
+.customer-shell .order-detail :is(.education-detail-facts dt,.education-payment-grid span) { color:#8a97a3; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail .education-detail-facts dd { font-size:.9rem; font-weight:650; }
+.customer-shell .order-detail .education-detail-facts dd small,.customer-shell .order-detail .education-payment-grid small { font-size:.75rem; }
+.customer-shell .order-detail .education-inline-state { padding:.2rem .55rem; border-radius:6px; font-size:.75rem; font-weight:650; }
+.customer-shell .order-detail .education-module-list > div { min-height:60px; border-bottom-color:#eef0f3; }
+.customer-shell .order-detail .education-module-list span { font-size:.75rem; font-weight:700; }
+.customer-shell .order-detail .education-module-list strong,.customer-shell .order-detail :is(.education-content-list,.education-task-list,.education-activity-list) strong { font-size:.88rem; font-weight:600; }
+.customer-shell .order-detail :is(.education-module-list,.education-content-list,.education-task-list,.education-activity-list) small { font-size:.75rem; }
+.customer-shell .order-detail .education-payment-grid > div { border-color:#eef0f3; border-radius:12px; }
+.customer-shell .order-detail .education-payment-grid strong { font-size:1.05rem; font-weight:650; }
+.customer-shell .order-detail .education-info-banner { border-radius:0 10px 10px 0; font-size:.84rem; }
+.customer-shell .order-detail .education-empty-state strong { font-size:1rem; font-weight:650; }
+.customer-shell .order-detail .education-empty-state p { font-size:.84rem; }
+.customer-shell .order-detail .system-event summary small { text-transform:none; }
+
+/* ── Personel takvimi (admin / editör / asistan) — İstabot dili ────────────── */
+.customer-shell .cal-page { margin-top:1rem; }
+.customer-shell :is(.cal-view-wrap,.cal-sidebar) { border:0; border-radius:12px; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .cal-sidebar { top:0; }
+.customer-shell .cal-nav-btn { width:36px; height:36px; border-color:#e5e7eb; border-radius:10px; }
+.customer-shell .cal-today-btn { min-height:36px; border-color:#e5e7eb; border-radius:10px; color:#132b46; font-size:.82rem; font-weight:650; }
+.customer-shell .cal-period-label { font-size:1.05rem; font-weight:650; letter-spacing:-.01em; text-transform:none; }
+.customer-shell .cal-view-group { padding:4px; gap:2px; border:0; border-radius:12px; background:#f4f5f6; }
+.customer-shell .cal-view-btn { min-height:30px; border:0; border-radius:9px; background:transparent; color:#526b7e; font-size:.8rem; font-weight:650; }
+.customer-shell .cal-view-btn.active { background:#fff; color:#132b46; box-shadow:0 1px 3px rgba(19,43,70,.12); }
+.customer-shell .cal-day-head { background:#f4f5f6; color:#6b7280; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .cal-date-num { font-size:.8rem; font-weight:650; }
+.customer-shell .cal-cell-today .cal-date-num { width:24px; height:24px; background:#132b46; }
+.customer-shell .cal-event { padding:.15rem .3rem; border-radius:6px; }
+.customer-shell .cal-event-text,.customer-shell .cal-page-one .cal-event-text { font-size:.7rem; font-weight:600; }
+.customer-shell .cal-week-gutter,.customer-shell .cal-day-time { font-size:.72rem; }
+.customer-shell .cal-week-day-head span { font-size:.72rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .cal-week-day-head strong { font-size:.9rem; }
+.customer-shell .cal-day-view-head span { font-size:.78rem; }
+.customer-shell .cal-day-view-head strong { font-size:1rem; }
+.customer-shell .cal-legend-title { color:#8a97a3; font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .cal-legend-item,.customer-shell .cal-user-item { font-size:.84rem; }
+.customer-shell .cal-inline-legend { font-size:.75rem; font-weight:650; }
+.customer-shell .cal-user-filter-trigger { border-color:#e5e7eb; border-radius:10px; }
+.customer-shell .cal-user-filter-trigger small { font-size:.72rem; letter-spacing:0; text-transform:none; }
+.customer-shell .st-page:has(> .cal-page) { gap:1rem; }
+.customer-shell .cal-page { margin-top:0; }
+
+/* ── Hizmet seçimi + tek sayfa analiz talebi (müşteri ve personel kabuğu) ───── */
+.customer-shell .admin-dash > .staff-request-page { width:100%; margin:0; padding-top:0; }
+.customer-shell .request-one-page :is(.request-one-form,.request-file-panel,.request-one-summary) .eyebrow { display:none; }
+.customer-shell .request-one-page :is(.request-one-form,.request-file-panel,.request-one-summary) header h2 { color:#132b46; font-size:1.05rem; font-weight:650; }
+.customer-shell .request-success .eyebrow { display:block; }
+.customer-shell .request-one-page .form-field label { color:#6b7280; font-size:.8rem; font-weight:650; }
+.customer-shell .request-one-page .form-field :is(input,textarea) { font-size:.9rem; }
+.customer-shell .request-one-summary dl :is(dt) { color:#8a97a3; font-size:.75rem; }
+.customer-shell .request-one-summary dl :is(dd) { font-size:.86rem; font-weight:650; }
+.customer-shell .service-selection-hero h1 { font-size:clamp(1.7rem,2vw,2rem); font-weight:500; letter-spacing:-.03em; }
+.customer-shell .service-grid .service-card { border:0; border-radius:12px; box-shadow:0 0 0 4px #f1f2f4, 0 4px 12px -2px rgba(19,43,70,.05); }
+.customer-shell .service-grid .service-card:hover { box-shadow:0 0 0 4px #eaf4f8, 0 10px 24px -8px rgba(19,43,70,.14); }
+.customer-shell .service-card > .eyebrow { color:#1775a9; font-size:.75rem; }
+.customer-shell .service-card h2 { font-size:1.1rem; font-weight:650; }
+.customer-shell .service-card .service-description { color:#6b7280; font-size:.84rem; }
+.customer-shell .service-card .service-fit { border-radius:8px; font-size:.78rem; }
+.customer-shell .service-card li { font-size:.76rem; }
+.customer-shell .service-card-action { font-size:.86rem; font-weight:650; }
+.customer-shell .guidance-panel { border-radius:12px; }
+.customer-shell .guidance-panel .eyebrow.light { color:#83b6d1; font-size:.75rem; font-weight:650; letter-spacing:0; }
+.customer-shell .request-one-page :is(.request-required-note,.request-upload-hint,.privacy-note,.request-submit-hint) { font-size:.75rem; }
+.customer-shell .request-one-page .request-price-note strong { font-size:.86rem; }
+.customer-shell .request-one-page .request-price-note p,.customer-shell .request-one-page .request-price-note span:not(:first-child) { font-size:.78rem; }
+.customer-shell .request-one-page :is(.request-service-locked,.request-fixed-value,.request-dropdown-trigger) { font-size:.88rem; }
+.customer-shell .request-one-page .request-note strong { font-size:.86rem; }
+.customer-shell .request-one-page .request-note span { font-size:.75rem; }
+.customer-shell .order-detail .detail-current-state small { font-size:.75rem; font-weight:650; letter-spacing:0; text-transform:none; }
+.customer-shell .order-detail .discount-trigger strong,.customer-shell .order-detail .discount-trigger > span { font-size:.84rem; }
+.customer-shell .order-detail .discount-form :is(input,label > span,p) { font-size:.82rem; }
+.customer-shell .order-detail .discount-form > button { min-height:40px; border-radius:10px; font-size:.82rem; }
+.customer-shell .order-detail .payment-summary > p,.customer-shell .order-detail .payment-summary small { font-size:.75rem; }
+.customer-shell .order-detail .message-guidance strong,.customer-shell .order-detail .response-expectation strong { font-size:.86rem; }
+.customer-shell .order-detail .message-guidance :is(p,span,small),.customer-shell .order-detail .response-expectation { font-size:.8rem; }
+.customer-shell .order-detail .message-guidance a { font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail .receipt-upload button { min-height:36px; border-radius:10px; font-size:.78rem; }
