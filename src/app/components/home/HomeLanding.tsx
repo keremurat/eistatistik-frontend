@@ -290,7 +290,7 @@ function HeroMock() {
 
   const scene = orderBeats[beat];
   const visibleThread = chatScript.slice(0, Math.min(shownCount, chatScript.length)).map((item, index) => ({ ...item, id: index }));
-  return <div ref={rootRef} className={styles.heroMock} data-front={scene.front} data-section={scene.section}>
+  return <div ref={rootRef} className={styles.heroMock} data-section={scene.section}>
     <div className={styles.laptopBezel} aria-hidden="true" />
     <div className={styles.analysisWindow}>
       <div className={styles.appScreen}>
@@ -377,6 +377,7 @@ function HeroMock() {
     </div>
     <div className={styles.phoneWindow} aria-hidden="true">
       <span className={styles.phoneSpeaker} />
+      <span className={styles.phoneHome} />
       <div className={styles.msgScreen}>
         <div className={styles.msgGuide}>
           <span><Icon name="message" size={13} /></span>

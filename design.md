@@ -1291,6 +1291,10 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
 - Üst bar (`HomeHeader`), footer (`HomeFooter`), sayfa sonu kartı (`HomeCta`) ve görünür olunca açılma
   davranışı (`useLandingReveal`) ortaktır; bağlantılar `/#bölüm` biçimindedir, böylece her sayfadan çalışır.
   `/blog` aynı bileşenlerle ve anasayfanın içerik kartlarıyla (`InsightCover`, özet + okuma süresi) kurulur.
+- **Hero cihazları (`HeroMock`)**: sabit kompozisyondur, cihazlar yer değiştirmez. Sağda ince koyu metalik
+  çerçeveli (30px radius, 12px kenar, yan kamera noktası) tablet; solda önde ≈9:19,5 oranında telefon (dinamik ada,
+  alt çubuk) yalnızca tabletin çerçevesine biner, ekran içeriğini örtmez. Tablette sipariş sekmeleri, telefonda
+  mesajlaşma animasyonu sürer. Dar ekranlarda ekran içerikleri `zoom` ile orantılı küçültülür.
 - **Bölüm üst etiketi yok:** Landing, hizmet, eğitim ve davetli konuşmalar sayfalarında bölüm başlıklarının
   üstünde mavi büyük harf etiket (`.kicker`, ör. “Hizmetler”, “Nasıl çalışır?”) gösterilmez; bölüm doğrudan
   `h2` (hero'da `h1`) ile başlar.
