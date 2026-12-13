@@ -94,3 +94,12 @@
 .invoice footer span{color:#6b7280;font-size:.95em}
 .invoice footer strong{margin-left:auto;color:#132b46;font-size:1.45em;font-weight:700}
 .invoice footer em{padding:.25em .6em;border-radius:.5em;background:#eef8f2;color:#287a55;font-size:.85em;font-style:normal;font-weight:650}
+
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}
+.phone{min-height:11.5em;padding:1.4em .6em .7em;position:relative;display:grid;align-content:start;gap:.35em;border-radius:1.1em;background:#f4f8fb;box-shadow:inset 0 0 0 .18em #dce5ea}
+.phone i{position:absolute;top:.5em;left:50%;width:34%;height:.45em;border-radius:99px;background:#c9d6e2;transform:translateX(-50%)}
+.phone b{margin-bottom:.2em;color:#132b46;font-size:1.05em;font-weight:700}
+.phone span{padding:.35em .45em;border-radius:.5em;background:#fff;color:#3f556a;font-size:.85em;font-weight:600;box-shadow:0 0 0 1px rgba(19,43,70,.06)}
+.phoneOn{background:#132b46;box-shadow:none}
+.phoneOn i{background:rgba(255,255,255,.3)}.phoneOn b{color:#fff}
+.phoneOn span{background:rgba(255,255,255,.1);color:#c9d6e2;box-shadow:none}

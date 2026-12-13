@@ -1082,9 +1082,18 @@ Liste, aşağıdaki ortak ekran-duyarlı sayfalama sözleşmesini kullanır.
 
 ### 7.6.2.2 Rol ekranlarında İstabot dili (müşteri, analizör, asistan, editör, yönetici üst bar)
 
-Yönetim masasının §7.6.2.1 sözlüğü üst bar kabuğundaki iş ekranlarına da uygulanır. Rol anasayfaları
-(`daily-brief` + `assistant-workspace` / `admin-home` / `dashboard-home`) bu kapsamın dışındadır ve
-ayrı bir kararla ele alınacaktır. Kurallar `app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır:
+Yönetim masasının §7.6.2.1 sözlüğü üst bar kabuğundaki iş ekranlarına da uygulanır. Rol anasayfalarından
+**müşteri anasayfası** (`/dashboard`) yeni dile geçmiştir; analizör, asistan, editör ve yönetici anasayfaları
+(`daily-brief` + `assistant-workspace` / `admin-home`) henüz eski düzendedir.
+
+**Müşteri anasayfası (`main.dashboard.cd-page`):** lacivert `daily-brief` kartı kullanılmaz. Sıra: sade `fav-head`
+başlık (gri tarih, `TimeGreeting` h1, tek cümle özet, sağda `orders-create` “Yeni analiz talebi”) → `.cd-stats` üç
+`fav-card` özet kartı (`fav-mark` ikon + sayı + etiket, ilgili listeye bağlantı) → `.cd-grid`: solda `Bugün` akışı
+(saat kolonu, sol renk çizgili gövde, cümle düzeninde `.cd-chip` tür etiketi, birincil `orders-create` / ikincil
+çerçeveli aksiyon), sağda `Hizmetlerimiz` karuseli (landing `ServiceMock` önizlemesi, otomatik döner, hover/focus'ta
+durur) → `Aktif analizler` `fav-list` satırları (durum çipi + ilerleme çubuğu) → `.cd-lower`: eğitim ilerlemesi ve
+`Son güncellemeler`. Büyük harfli eyebrow etiketleri kullanılmaz. Çip tonları: mavi `#eaf4f8/#1775a9`, amber
+`#fff8ef/#b66d2e`, nötr `#f4f5f6/#526b7e`. `main` kaydırma kabı olduğundan grid satırları `max-content`'tir. Kurallar `app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır:
 
 - **Sayfa başlığı:** liste/katalog ekranları müşteri `Siparişlerim` kalıbını kullanır:
   `header.orders-hero > div > .orders-title (h1 + .orders-count) + p` açıklama, sağda `.orders-create`.

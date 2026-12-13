@@ -9,6 +9,7 @@ import { BrandLogo } from "../components/BrandLogo";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 import { TimeGreeting } from "../components/TimeGreeting";
 import { CustomerSessionGate } from "../components/CustomerSessionGate";
+import { ServiceMock, type ServiceMockKind } from "../components/home/ServiceMock";
 
 type IconName = "arrow" | "bell" | "book" | "calendar" | "check" | "chevron" | "clock" | "file" | "home" | "message" | "plus" | "search" | "spark";
 
@@ -31,56 +32,32 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-const showcasedServices = [
-  {
-    id: "statistical-analysis",
-    category: "ANALİZ VE ARAŞTIRMA",
-    title: "İstatistiksel veri analizi",
-    description: "Tez, makale ve araştırma verilerinizi akademik standartlarda analiz edip raporluyoruz.",
-    image: "/service-illustrations/statistical-analysis-v2.png",
-  },
-  {
-    id: "power-analysis",
-    category: "ARAŞTIRMA PLANLAMA",
-    title: "Power ve örneklem analizi",
-    description: "Çalışmanız için gerekli örneklem büyüklüğünü ve istatistiksel gücü belirliyoruz.",
-    image: "/service-illustrations/power-analysis-v2.png",
-  },
-  {
-    id: "mentoring",
-    category: "DANIŞMANLIK",
-    title: "Online mentörlük",
-    description: "Akademik ve istatistiksel sürecinizi uzmanınızla birebir görüşmelerle ilerletin.",
-    image: "/service-illustrations/mentoring-v2.png",
-  },
-  {
-    id: "graphical-abstract",
-    category: "AKADEMİK SUNUM",
-    title: "Graphical abstract",
-    description: "Araştırmanızın yöntemini ve bulgularını yayın kalitesinde görsel anlatıma dönüştürün.",
-    image: "/service-illustrations/graphical-abstract-v2.png",
-  },
-  {
-    id: "proforma-invoice",
-    category: "FİNANSAL BELGE",
-    title: "Proforma fatura",
-    description: "Kurum, proje ve bütçe onay süreçleriniz için proforma fatura talep edin.",
-    image: "/service-illustrations/proforma-invoice-v2.png",
-  },
-  {
-    id: "academic-mobile-app",
-    category: "DİJİTAL ÜRÜN",
-    title: "Akademik mobil uygulama",
-    description: "Araştırma projenize özel mobil uygulama kapsamını birlikte oluşturalım.",
-    image: "/service-illustrations/academic-mobile-app-v2.png",
-  },
+const showcasedServices: Array<{ id: string; title: string; description: string; mock: ServiceMockKind }> = [
+  { id: "statistical-analysis", title: "İstatistiksel veri analizi", description: "Tez, makale ve araştırma verilerinizi akademik standartlarda analiz edip raporluyoruz.", mock: "analysis" },
+  { id: "power-analysis", title: "Power ve örneklem analizi", description: "Çalışmanız için gerekli örneklem büyüklüğünü ve istatistiksel gücü belirliyoruz.", mock: "power" },
+  { id: "mentoring", title: "Online mentörlük", description: "Akademik ve istatistiksel sürecinizi uzmanınızla birebir görüşmelerle ilerletin.", mock: "mentor" },
+  { id: "graphical-abstract", title: "Graphical abstract", description: "Araştırmanızın yöntemini ve bulgularını yayın kalitesinde görsel anlatıma dönüştürün.", mock: "figure" },
+  { id: "proforma-invoice", title: "Proforma fatura", description: "Kurum, proje ve bütçe onay süreçleriniz için proforma fatura talep edin.", mock: "proforma" },
+  { id: "academic-mobile-app", title: "Akademik mobil uygulama", description: "Araştırma projenize özel mobil uygulama kapsamını birlikte oluşturalım.", mock: "app" },
 ];
 
 const analyses = [
-  { code: "SA260723002", name: "Yüksek lisans tezi veri analizi", status: "Görüşme bugün", next: "14:30 · Google Meet", progress: 82, action: "Görüşmeye katıl" },
-  { code: "SA260721001", name: "Regresyon analizi ve raporlama", status: "Analiz hazırlanıyor", next: "Tahmini teslim · 29 Temmuz", progress: 58, action: "Süreci görüntüle" },
-  { code: "DS260723008", name: "Güç analizi danışmanlığı", status: "Onayınız bekleniyor", next: "Ücret teklifini inceleyin", progress: 24, action: "Teklifi incele" },
+  { code: "SA260723002", name: "Yüksek lisans tezi veri analizi", status: "Görüşme bugün", tone: "blue", next: "14:30 · Google Meet", progress: 82, href: "/siparislerim" },
+  { code: "SA260721001", name: "Regresyon analizi ve raporlama", status: "Analiz hazırlanıyor", tone: "blue", next: "Tahmini teslim · 29 Temmuz", progress: 58, href: "/siparislerim" },
+  { code: "DS260723008", name: "Güç analizi danışmanlığı", status: "Onayınız bekleniyor", tone: "amber", next: "Ücret teklifini inceleyin", progress: 24, href: "/siparislerim/DS260723008" },
 ];
+
+const agenda = [
+  { time: "14:30", sub: "45 dk.", tone: "blue", type: "Görüşme", title: "Ek analiz değerlendirmesi", copy: "Yüksek lisans tezi veri analizi", meta: ["Google Meet", "Naci Murat"], action: "Görüşmeye katıl", href: "/siparislerim", primary: true },
+  { time: "Bugün", sub: "23:59", tone: "amber", type: "Onay bekliyor", title: "Ücret teklifini inceleyin", copy: "Güç analizi danışmanlığı · DS260723008", meta: [], action: "Teklifi incele", href: "/siparislerim/DS260723008", primary: false },
+  { time: "Yeni", sub: "09:18", tone: "neutral", type: "Uzman mesajı", title: "Veri dosyanız incelendi", copy: "Uzmanınız kısa bir açıklama ekledi.", meta: [], action: "Mesajı aç", href: "/siparislerim", primary: false },
+] as const;
+
+const updates = [
+  { icon: "file", title: "Raporunuza yeni dosya eklendi", meta: "Regresyon analizi · 18 dakika önce" },
+  { icon: "calendar", title: "Görüşmeniz planlandı", meta: "24 Temmuz, 14:30 · Dün" },
+  { icon: "message", title: "Uzmanınız mesaj gönderdi", meta: "Yüksek lisans tezi analizi · Dün" },
+] as const;
 
 export default function DashboardPage() {
   const [activeService, setActiveService] = useState(0);
@@ -129,66 +106,45 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main id="main-content" className="dashboard dashboard-home">
-        <section className="daily-brief">
-          <div className="brief-copy">
-            <p className="eyebrow light">CUMA · 24 TEMMUZ 2026</p>
+      <main id="main-content" className="dashboard cd-page">
+        <header className="fav-head cd-head">
+          <div>
+            <p className="cd-date">Cuma, 24 Temmuz 2026</p>
             <h1><TimeGreeting name="Kerem" /></h1>
             <p>Bugün <strong>14:30’da bir görüşmeniz</strong> var. Bir teklif de onayınızı bekliyor.</p>
           </div>
-          <div className="brief-stats" aria-label="Günlük hesap özeti">
-            <div><strong>3</strong><span>aktif analiz</span></div>
-            <div><strong>1</strong><span>bekleyen işlem</span></div>
-            <div><strong>2</strong><span>yaklaşan görüşme</span></div>
-          </div>
-          <Link className="primary-button" href="/hizmetler"><Icon name="plus" size={18} />Yeni analiz talebi</Link>
+          <Link className="orders-create" href="/hizmetler"><Icon name="plus" size={18} />Yeni analiz talebi</Link>
+        </header>
+
+        <section className="cd-stats" aria-label="Günlük hesap özeti">
+          <Link className="fav-card cd-stat" href="/siparislerim"><span className="fav-mark"><Icon name="file" size={19} /></span><span><strong>3</strong><small>Aktif analiz</small></span><Icon name="chevron" size={16} /></Link>
+          <Link className="fav-card cd-stat" href="/siparislerim/DS260723008" style={{ "--fav": "#b66d2e" } as React.CSSProperties}><span className="fav-mark"><Icon name="clock" size={19} /></span><span><strong>1</strong><small>Bekleyen işlem</small></span><Icon name="chevron" size={16} /></Link>
+          <Link className="fav-card cd-stat" href="/siparislerim" style={{ "--fav": "#287a55" } as React.CSSProperties}><span className="fav-mark"><Icon name="calendar" size={19} /></span><span><strong>2</strong><small>Yaklaşan görüşme</small></span><Icon name="chevron" size={16} /></Link>
         </section>
 
-        <section className="focus-grid">
-          <section className="today-panel">
-            <div className="section-title">
-              <div><p className="eyebrow">GÜNLÜK AKIŞ</p><h2>Bugün</h2></div>
-              <span className="date-chip">24 Tem</span>
-            </div>
-            <div className="agenda">
-              <article className="agenda-item featured">
-                <div className="agenda-time"><strong>14:30</strong><span>45 dk.</span></div>
-                <span className="agenda-line" />
-                <div className="agenda-copy">
-                  <span className="type-label">GÖRÜŞME</span>
-                  <h3>Ek analiz değerlendirmesi</h3>
-                  <p>Yüksek lisans tezi veri analizi</p>
-                  <div className="agenda-meta"><span>Google Meet</span><span>Dr. Naci Yılmaz</span></div>
-                </div>
-                <button>Görüşmeye katıl <Icon name="arrow" size={16} /></button>
-              </article>
-              <article className="agenda-item">
-                <div className="agenda-time"><strong>Bugün</strong><span>23:59</span></div>
-                <span className="agenda-line amber" />
-                <div className="agenda-copy">
-                  <span className="type-label amber-text">ONAY BEKLİYOR</span>
-                  <h3>Ücret teklifini inceleyin</h3>
-                  <p>Güç analizi danışmanlığı · DS260723008</p>
-                </div>
-                <button className="quiet-button">Teklifi incele <Icon name="arrow" size={16} /></button>
-              </article>
-              <article className="agenda-item subtle">
-                <div className="agenda-time"><strong>Yeni</strong><span>09:18</span></div>
-                <span className="agenda-line neutral" />
-                <div className="agenda-copy">
-                  <span className="type-label neutral-text">UZMAN MESAJI</span>
-                  <h3>Veri dosyanız incelendi</h3>
-                  <p>Uzmanınız kısa bir açıklama ekledi.</p>
-                </div>
-                <button className="quiet-button">Mesajı aç <Icon name="arrow" size={16} /></button>
-              </article>
-            </div>
+        <section className="cd-grid">
+          <section className="fav-card cd-today" aria-labelledby="cd-today-title">
+            <header className="cd-card-head"><h2 id="cd-today-title">Bugün</h2><span className="fav-count">24 Tem</span></header>
+            <ol className="cd-agenda">
+              {agenda.map((item) => (
+                <li key={item.title} className={`cd-tone-${item.tone}`}>
+                  <div className="cd-agenda-time"><strong>{item.time}</strong><small>{item.sub}</small></div>
+                  <div className="cd-agenda-body">
+                    <span className="cd-chip">{item.type}</span>
+                    <h3>{item.title}</h3>
+                    <p>{item.copy}</p>
+                    {item.meta.length > 0 && <div className="cd-agenda-meta">{item.meta.map((meta) => <span key={meta}>{meta}</span>)}</div>}
+                  </div>
+                  <Link className={item.primary ? "orders-create cd-action" : "cd-action cd-action-quiet"} href={item.href}>{item.action} <Icon name="arrow" size={15} /></Link>
+                </li>
+              ))}
+            </ol>
           </section>
 
           <section
-            className="services-showcase"
+            className="fav-card cd-services"
             aria-roledescription="carousel"
-            aria-label="Hizmetlerimiz"
+            aria-labelledby="cd-services-title"
             onMouseEnter={() => setShowcasePaused(true)}
             onMouseLeave={() => setShowcasePaused(false)}
             onFocus={() => setShowcasePaused(true)}
@@ -196,30 +152,24 @@ export default function DashboardPage() {
               if (!event.currentTarget.contains(event.relatedTarget)) setShowcasePaused(false);
             }}
           >
-            <div className="section-title">
-              <div><p className="eyebrow">SİZE ÖZEL ÇÖZÜMLER</p><h2>Hizmetlerimiz</h2></div>
-              <div className="showcase-nav">
-                <button onClick={showPreviousService} aria-label="Önceki hizmet">‹</button>
-                <button onClick={showNextService} aria-label="Sonraki hizmet">›</button>
+            <header className="cd-card-head">
+              <h2 id="cd-services-title">Hizmetlerimiz</h2>
+              <div className="cd-nav">
+                <button type="button" onClick={showPreviousService} aria-label="Önceki hizmet"><Icon name="chevron" size={16} /></button>
+                <button type="button" onClick={showNextService} aria-label="Sonraki hizmet"><Icon name="chevron" size={16} /></button>
               </div>
-            </div>
-            <article className={`showcase-card slide-${slideDirection}`} key={service.id} aria-live="polite">
-              <div className="showcase-visual">
-                <Image src={service.image} alt="" fill sizes="(max-width: 1080px) 80vw, 34vw" />
-              </div>
-              <div className="showcase-copy">
-                <span>{service.category}</span>
-                <h3>{service.title}</h3>
-                <p>{service.description}</p>
-              </div>
-              <Link href={`/yeni-analiz-talebi?service=${service.id}`}>
-                Hizmeti incele <Icon name="arrow" size={16} />
-              </Link>
+            </header>
+            <article className={`cd-service slide-${slideDirection}`} key={service.id} aria-live="polite">
+              <div className="cd-service-visual"><ServiceMock kind={service.mock} /></div>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+              <Link className="cd-service-link" href={`/yeni-analiz-talebi?service=${service.id}`}>Talep oluştur <Icon name="arrow" size={15} /></Link>
             </article>
-            <div className="showcase-footer">
-              <div className="showcase-dots" aria-label="Hizmet seçimi">
+            <footer className="cd-service-foot">
+              <div className="cd-dots" aria-label="Hizmet seçimi">
                 {showcasedServices.map((item, index) => (
                   <button
+                    type="button"
                     key={item.id}
                     className={index === activeService ? "active" : ""}
                     onClick={() => selectShowcaseService(index)}
@@ -228,52 +178,47 @@ export default function DashboardPage() {
                   />
                 ))}
               </div>
-              <span>{String(activeService + 1).padStart(2, "0")} / {String(showcasedServices.length).padStart(2, "0")}</span>
-            </div>
+              <span>{activeService + 1} / {showcasedServices.length}</span>
+            </footer>
           </section>
         </section>
 
-        <section id="analyses" className="analyses-section">
-          <div className="section-title wide-title">
-            <div><p className="eyebrow">ÇALIŞMA ALANI</p><h2>Aktif analizler</h2></div>
-            <Link className="text-link" href="/siparislerim">Tüm siparişler <Icon name="arrow" size={16} /></Link>
-          </div>
-          <div className="analysis-table">
-            <div className="table-head"><span>Analiz</span><span>Mevcut durum</span><span>İlerleme</span><span>Sonraki adım</span></div>
+        <section className="fav-card cd-analyses" aria-labelledby="cd-analyses-title">
+          <header className="cd-card-head"><h2 id="cd-analyses-title">Aktif analizler</h2><Link className="cd-text-link" href="/siparislerim">Tüm siparişler <Icon name="arrow" size={15} /></Link></header>
+          <ul className="fav-list cd-analysis-list">
             {analyses.map((item) => (
-              <article className="analysis-row" key={item.code}>
-                <div className="analysis-name"><span className="file-icon"><Icon name="file" size={18} /></span><span><strong>{item.name}</strong><small>{item.code}</small></span></div>
-                <div className="status-cell"><span className={item.progress < 30 ? "status-mark amber" : "status-mark"} /><span><strong>{item.status}</strong><small>{item.next}</small></span></div>
-                <div className="progress-cell"><div><span style={{ width: `${item.progress}%` }} /></div><small>{item.progress}%</small></div>
-                <button className="row-action">{item.action}<Icon name="chevron" size={16} /></button>
-              </article>
+              <li key={item.code}>
+                <Link href={item.href}>
+                  <span className="fav-mark"><Icon name="file" size={18} /></span>
+                  <span className="fav-copy"><strong>{item.name}</strong><small>{item.code}</small></span>
+                  <span className={`cd-status cd-tone-${item.tone}`}><span className="cd-chip">{item.status}</span><small>{item.next}</small></span>
+                  <span className="cd-progress" aria-label={`İlerleme %${item.progress}`}><i><u style={{ width: `${item.progress}%` }} /></i><small>%{item.progress}</small></span>
+                  <Icon name="chevron" size={16} />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        <section className="lower-grid">
-          <section id="learning" className="learning-panel">
-            <div className="learning-visual"><span className="ring ring-one" /><span className="ring ring-two" /><span className="play">▶</span></div>
-            <div className="learning-copy">
-              <p className="eyebrow light">EĞİTİMİM</p>
-              <h2>SPSS ile uygulamalı veri analizi</h2>
+        <section className="cd-lower">
+          <section className="fav-card cd-learning" aria-labelledby="cd-learning-title">
+            <span className="fav-mark" style={{ "--fav": "#287a55" } as React.CSSProperties}><Icon name="book" size={20} /></span>
+            <div>
+              <small>Eğitimim</small>
+              <h2 id="cd-learning-title">SPSS ile uygulamalı veri analizi</h2>
               <p>Sonraki ders · Çoklu regresyon ve model kontrolü</p>
-              <div className="learning-progress"><span /></div>
-              <small>8 / 12 ders tamamlandı · %64</small>
+              <div className="cd-progress cd-progress-wide"><i><u style={{ width: "64%" }} /></i><small>8 / 12 ders · %64</small></div>
             </div>
-            <button>Eğitime devam et <Icon name="arrow" size={16} /></button>
+            <Link className="orders-create" href="/egitimler">Eğitime devam et <Icon name="arrow" size={15} /></Link>
           </section>
 
-          <section className="updates-panel">
-            <div className="section-title">
-              <div><p className="eyebrow">HESABINIZ</p><h2>Son güncellemeler</h2></div>
-              <button className="mark-read">Tümünü okundu işaretle</button>
-            </div>
-            <div className="updates-list">
-              <a href="#updates"><span className="update-icon"><Icon name="file" size={17} /></span><span><strong>Raporunuza yeni dosya eklendi</strong><small>Regresyon analizi · 18 dakika önce</small></span><Icon name="chevron" size={16} /></a>
-              <a href="#updates"><span className="update-icon"><Icon name="calendar" size={17} /></span><span><strong>Görüşmeniz planlandı</strong><small>24 Temmuz, 14:30 · Dün</small></span><Icon name="chevron" size={16} /></a>
-              <a href="#updates"><span className="update-icon"><Icon name="message" size={17} /></span><span><strong>Uzmanınız mesaj gönderdi</strong><small>Yüksek lisans tezi analizi · Dün</small></span><Icon name="chevron" size={16} /></a>
-            </div>
+          <section className="fav-card cd-updates" aria-labelledby="cd-updates-title">
+            <header className="cd-card-head"><h2 id="cd-updates-title">Son güncellemeler</h2><button type="button" className="cd-text-link">Tümünü okundu işaretle</button></header>
+            <ul className="fav-list">
+              {updates.map((item) => (
+                <li key={item.title}><Link href="/siparislerim"><span className="fav-mark"><Icon name={item.icon} size={17} /></span><span className="fav-copy"><strong>{item.title}</strong><small>{item.meta}</small></span><Icon name="chevron" size={16} /></Link></li>
+              ))}
+            </ul>
           </section>
         </section>
       </main>

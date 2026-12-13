@@ -1,6 +1,6 @@
 import styles from "./mocks.module.css";
 
-export type ServiceMockKind = "analysis" | "power" | "mentor" | "figure" | "scale" | "proforma";
+export type ServiceMockKind = "analysis" | "power" | "mentor" | "figure" | "scale" | "proforma" | "app";
 
 /** Gerçek araç çıktılarını andıran, kodla çizilmiş hizmet önizlemesi. Kartta küçük, hero'da büyük ölçeklenir. */
 export function ServiceMock({ kind, size = "card" }: { kind: ServiceMockKind; size?: "card" | "hero" }) {
@@ -12,6 +12,7 @@ export function ServiceMock({ kind, size = "card" }: { kind: ServiceMockKind; si
       {kind === "figure" && <Figure />}
       {kind === "scale" && <Scale />}
       {kind === "proforma" && <Proforma />}
+      {kind === "app" && <MobileApp />}
     </div>
   );
 }
@@ -122,5 +123,26 @@ function Proforma() {
       </table>
       <footer><span>Toplam</span><strong>PDF teklif</strong><em>e-fatura</em></footer>
     </div>
+  );
+}
+
+function MobileApp() {
+  const screens = [
+    { title: "Anket", rows: ["Yaşınız", "Cinsiyet", "Ölçek 1–5"] },
+    { title: "Veri", rows: ["n = 240", "Eksik: 0", "Senkron ✓"] },
+    { title: "Rapor", rows: ["Ortalama", "Dağılım", "PDF"] },
+  ];
+  return (
+    <Window title="Mobil uygulama · prototip" badge="iOS / Android">
+      <div className={styles.phones}>
+        {screens.map((screen, index) => (
+          <div className={`${styles.phone} ${index === 1 ? styles.phoneOn : ""}`} key={screen.title}>
+            <i />
+            <b>{screen.title}</b>
+            {screen.rows.map((row) => <span key={row}>{row}</span>)}
+          </div>
+        ))}
+      </div>
+    </Window>
   );
 }
