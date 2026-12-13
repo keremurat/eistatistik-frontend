@@ -943,8 +943,8 @@ button:focus-visible,a:focus-visible { outline:3px solid #69b9dc; outline-offset
 @keyframes cd-in { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:none; } }
 @keyframes cd-in-prev { from { opacity:0; transform:translateX(-14px); } to { opacity:1; transform:none; } }
 .customer-shell .cd-service-visual { height:190px; padding:1rem 1rem 0; overflow:hidden; border-radius:12px; background:linear-gradient(180deg,#eef4f8,#f6f9fb); mask-image:linear-gradient(180deg,#000 80%,transparent); -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent); }
-.customer-shell .cd-service h3 { margin:1rem 0 .3rem; color:#132b46; font-size:1.05rem; font-weight:650; }
-.customer-shell .cd-service p { margin:0; color:#6b7280; font-size:.86rem; line-height:1.55; }
+.customer-shell .cd-service > h3 { margin:1rem 0 .3rem; color:#132b46; font-size:1.05rem; font-weight:650; }
+.customer-shell .cd-service > p { margin:0; color:#6b7280; font-size:.86rem; line-height:1.55; }
 .customer-shell .cd-service-link { width:max-content; margin-top:.8rem; display:inline-flex; align-items:center; gap:.35rem; color:#1775a9; font-size:.86rem; font-weight:650; }
 .customer-shell .cd-service-link:hover { text-decoration:underline; }
 .customer-shell .cd-service-foot { padding:.9rem 1.1rem 1rem; display:flex; align-items:center; justify-content:space-between; color:#8a97a3; font-size:.78rem; font-weight:600; }

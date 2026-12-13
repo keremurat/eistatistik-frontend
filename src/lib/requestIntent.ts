@@ -21,6 +21,7 @@ export const requestServiceForLanding: Record<string, RequestServiceId | undefin
   danismanlik: "mentoring",
   "graphical-abstract": "graphical-abstract",
   proforma: "proforma-invoice",
+  "akademik-mobil-uygulama": "academic-mobile-app",
 };
 
 const GENERAL = "genel";

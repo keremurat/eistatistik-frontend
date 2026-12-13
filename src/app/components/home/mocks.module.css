@@ -10,8 +10,8 @@
 .bar b{margin-left:.5em;overflow:hidden;color:#526b7e;font-size:1em;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 .bar em{margin-left:auto;padding:.2em .6em;border-radius:.5em;background:#eaf4f8;color:#1775a9;font-size:.9em;font-style:normal;font-weight:650;white-space:nowrap}
 .body{padding:1em 1.15em 1.1em}
-.caption{margin:0 0 .55em;color:#141b23;font-size:1em;font-weight:650}
-.caption sup{color:#8a97a3;font-weight:500}
+.mock .caption{margin:0 0 .55em;color:#141b23;font-size:1em;font-weight:650}
+.mock .caption sup{color:#8a97a3;font-weight:500}
 
 .table{width:100%;border-collapse:collapse;font-size:1em;font-variant-numeric:tabular-nums}
 .table th{padding:.35em .4em;border-top:1.5px solid #141b23;border-bottom:1px solid #141b23;color:#141b23;font-weight:650;text-align:right}
@@ -64,7 +64,7 @@
 .bars{width:100%;height:3.6em;display:flex;align-items:flex-end;justify-content:center;gap:.3em}
 .bars u{width:.9em;border-radius:.25em .25em 0 0;background:#1775a9}
 .bars u:last-child{background:#132b46}
-.finding{margin:.75em 0 0;padding:.6em .75em;border-left:.25em solid #1775a9;border-radius:0 .6em .6em 0;background:#f4f5f6;color:#3f556a;font-size:.95em}
+.mock .finding{margin:.75em 0 0;padding:.6em .75em;border-left:.25em solid #1775a9;border-radius:0 .6em .6em 0;background:#f4f5f6;color:#3f556a;font-size:.95em}
 
 .ring{position:relative;width:8.5em;height:8.5em;justify-self:center}
 .ring svg{width:100%;height:100%}
@@ -95,11 +95,35 @@
 .invoice footer strong{margin-left:auto;color:#132b46;font-size:1.45em;font-weight:700}
 .invoice footer em{padding:.25em .6em;border-radius:.5em;background:#eef8f2;color:#287a55;font-size:.85em;font-style:normal;font-weight:650}
 
-.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}
-.phone{min-height:11.5em;padding:1.4em .6em .7em;position:relative;display:grid;align-content:start;gap:.35em;border-radius:1.1em;background:#f4f8fb;box-shadow:inset 0 0 0 .18em #dce5ea}
-.phone i{position:absolute;top:.5em;left:50%;width:34%;height:.45em;border-radius:99px;background:#c9d6e2;transform:translateX(-50%)}
-.phone b{margin-bottom:.2em;color:#132b46;font-size:1.05em;font-weight:700}
-.phone span{padding:.35em .45em;border-radius:.5em;background:#fff;color:#3f556a;font-size:.85em;font-weight:600;box-shadow:0 0 0 1px rgba(19,43,70,.06)}
-.phoneOn{background:#132b46;box-shadow:none}
-.phoneOn i{background:rgba(255,255,255,.3)}.phoneOn b{color:#fff}
-.phoneOn span{background:rgba(255,255,255,.1);color:#c9d6e2;box-shadow:none}
+.devices{position:relative;height:25em;display:flex;justify-content:center;align-items:flex-start}
+.device{position:absolute;top:0;width:11.4em;padding:.45em;border-radius:2em;background:linear-gradient(150deg,#3a4554,#141b23 40%,#0d1117);box-shadow:inset 0 0 0 .1em rgba(255,255,255,.14),0 1.6em 3em -1.4em rgba(19,43,70,.55)}
+.deviceFront{left:calc(50% - 10.6em);z-index:2}
+.deviceBack{left:calc(50% - .4em);top:1.6em;z-index:1;opacity:.96}
+.screen{position:relative;height:22.5em;padding:2.1em .75em .8em;display:flex;flex-direction:column;gap:.5em;overflow:hidden;border-radius:1.6em;background:#f7f9fb}
+.screen::before{content:"";position:absolute;top:.45em;left:50%;width:34%;height:.95em;border-radius:99px;background:#0d1117;transform:translateX(-50%)}
+.status{position:absolute;top:.5em;left:1em;right:1em;display:flex;justify-content:space-between;align-items:center}
+.status b{color:#141b23;font-size:.7em;font-weight:700}
+.status i{width:1.3em;height:.55em;border-radius:.15em;box-shadow:inset 0 0 0 .1em #141b23}
+.appHead{display:grid;grid-template-columns:1em 1fr auto;align-items:center;gap:.3em}
+.appHead span{color:#1775a9;font-size:1.3em;line-height:1}
+.appHead b{color:#132b46;font-size:.95em;font-weight:700}
+.appHead em{color:#8a97a3;font-size:.8em;font-style:normal;font-weight:650}
+.appProgress{height:.35em;border-radius:99px;background:#e4ebef;overflow:hidden}
+.appProgress u{display:block;width:25%;height:100%;border-radius:99px;background:#1775a9}
+.mock .appQuestion{margin:.3em 0 .1em;color:#141b23;font-size:1em;font-weight:650;line-height:1.3}
+.appOptions{display:grid;gap:.32em}
+.appOptions span{padding:.42em .55em;display:flex;align-items:center;gap:.45em;border-radius:.7em;background:#fff;color:#3f556a;font-size:.78em;font-weight:600;box-shadow:0 0 0 1px rgba(19,43,70,.08)}
+.appOptions i{width:.85em;height:.85em;flex:none;border-radius:99px;box-shadow:inset 0 0 0 .12em #c3d3dc}
+.appOptions .appOptionOn{background:#eaf4f8;color:#1775a9;box-shadow:0 0 0 1.5px #1775a9}
+.appOptionOn i{box-shadow:inset 0 0 0 .3em #1775a9}
+.appButton{margin-top:auto;padding:.6em;border-radius:.8em;background:#132b46;color:#fff;font-size:.85em;font-weight:700;text-align:center}
+.mock .appTitle{margin:0;color:#132b46;font-size:1em;font-weight:700}
+.appStat{padding:.7em .75em;display:grid;gap:.1em;border-radius:.9em;background:#132b46;color:#fff}
+.appStat small{color:#9fb3c6;font-size:.72em}
+.appStat strong{font-size:1.9em;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.appStat span{color:#c9d6e2;font-size:.72em}
+.appBars{height:5.5em;padding:.5em;display:flex;align-items:flex-end;gap:.3em;border-radius:.9em;background:#fff;box-shadow:0 0 0 1px rgba(19,43,70,.08)}
+.appBars u{flex:1;border-radius:.25em .25em 0 0;background:#2f8cbf}
+.appBars u:last-child{background:#132b46}
+.appCaption{color:#8a97a3;font-size:.7em;font-weight:600}
+.appSync{margin-top:auto;padding:.45em .6em;border-radius:.7em;background:#eef8f2;color:#287a55;font-size:.74em;font-weight:650}

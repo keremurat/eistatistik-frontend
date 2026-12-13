@@ -42,6 +42,7 @@ const services = [
   { number: "04", title: "Graphical abstract", copy: "Yöntem ve bulgularınızı hedef derginin standartlarında tek bir görsel anlatıya dönüştürün.", href: "/hizmetler/graphical-abstract", visual: "figure" },
   { number: "05", title: "Geçerlilik ve güvenilirlik", copy: "Ölçek geliştirme ve uyarlama çalışmalarınız için faktör yapısı ve güvenirlik kanıtı.", href: "/hizmetler/gecerlilik-guvenilirlik", visual: "scale" },
   { number: "06", title: "Proforma fatura", copy: "Kurumsal başvuru ve proje bütçeleriniz için kapsamı netleşmiş proforma teklifi.", href: "/hizmetler/proforma", visual: "proforma" },
+  { number: "07", title: "Akademik mobil uygulama", copy: "Araştırmanıza özel veri toplama, takip veya eğitim uygulamasını iOS, Android ya da iki platform için birlikte planlayın; ihtiyaç analizinden mağaza yayınına kadar.", href: "/hizmetler/akademik-mobil-uygulama", visual: "app" },
 ] as const;
 
 const flowSteps = [
@@ -710,8 +711,8 @@ export function HomeLanding() {
             <div><h2>Hizmetler</h2><p>Hazır bir paket yerine çalışmanızın yöntemi, kapsamı ve teslim ihtiyacına göre şekillenen profesyonel destek.</p></div>
           </header>
           <div className={styles.serviceGrid}>
-            {services.map((service) => (
-              <article className={`${styles.serviceCard} ${styles.reveal}`} key={service.title}>
+            {services.map((service, index) => (
+              <article className={`${styles.serviceCard} ${index === services.length - 1 && services.length % 3 === 1 ? styles.serviceWide : ""} ${styles.reveal}`} key={service.title}>
                 <Link href={service.href} className={styles.serviceCardInner} aria-label={`${service.title} hizmetini inceleyin`}>
                   <span className={styles.serviceOpen} aria-hidden="true">İncele <Icon name="arrow" size={14} /></span>
                   <div className={styles.serviceMedia}><ServiceMock kind={service.visual} /></div>

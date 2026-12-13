@@ -127,22 +127,30 @@ function Proforma() {
 }
 
 function MobileApp() {
-  const screens = [
-    { title: "Anket", rows: ["Yaşınız", "Cinsiyet", "Ölçek 1–5"] },
-    { title: "Veri", rows: ["n = 240", "Eksik: 0", "Senkron ✓"] },
-    { title: "Rapor", rows: ["Ortalama", "Dağılım", "PDF"] },
-  ];
+  const options = ["Hiç katılmıyorum", "Katılmıyorum", "Kararsızım", "Katılıyorum", "Tamamen katılıyorum"];
+  const bars = [38, 52, 46, 70, 64, 88, 76];
   return (
-    <Window title="Mobil uygulama · prototip" badge="iOS / Android">
-      <div className={styles.phones}>
-        {screens.map((screen, index) => (
-          <div className={`${styles.phone} ${index === 1 ? styles.phoneOn : ""}`} key={screen.title}>
-            <i />
-            <b>{screen.title}</b>
-            {screen.rows.map((row) => <span key={row}>{row}</span>)}
-          </div>
-        ))}
+    <div className={styles.devices}>
+      <div className={`${styles.device} ${styles.deviceBack}`}>
+        <div className={styles.screen}>
+          <div className={styles.status}><b>09:41</b><i /></div>
+          <p className={styles.appTitle}>Çalışma paneli</p>
+          <div className={styles.appStat}><small>Katılımcı</small><strong>240</strong><span>Hedef 256 · %94</span></div>
+          <div className={styles.appBars} aria-hidden="true">{bars.map((height, index) => <u key={index} style={{ height: `${height}%` }} />)}</div>
+          <small className={styles.appCaption}>Son 7 gün · günlük yanıt</small>
+          <span className={styles.appSync}>● Veriler senkronize</span>
+        </div>
       </div>
-    </Window>
+      <div className={`${styles.device} ${styles.deviceFront}`}>
+        <div className={styles.screen}>
+          <div className={styles.status}><b>09:41</b><i /></div>
+          <div className={styles.appHead}><span>‹</span><b>Öz-bakım ölçeği</b><em>3/12</em></div>
+          <div className={styles.appProgress}><u /></div>
+          <p className={styles.appQuestion}>Günlük ilaç saatlerimi kendim takip edebiliyorum.</p>
+          <div className={styles.appOptions}>{options.map((option, index) => <span key={option} className={index === 3 ? styles.appOptionOn : undefined}><i />{option}</span>)}</div>
+          <span className={styles.appButton}>Devam</span>
+        </div>
+      </div>
+    </div>
   );
 }

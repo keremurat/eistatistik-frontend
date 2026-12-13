@@ -1360,10 +1360,11 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   ürün kompozisyonudur.
 - Navigasyon masaüstünde tam genişlikli beyaz üst bar, mobilde erişilebilir açılır paneldir. Menü düğmesi
   `aria-expanded` ve `aria-controls` taşır; Escape, dış tıklama ve bağlantı seçimi paneli kapatır.
-- **Hizmetler (`#hizmetler`)**: bölüm başlığı “Hizmetler”dir. Altı hizmet 3→2→1 kolonlu kompakt çerçeveli
+- **Hizmetler (`#hizmetler`)**: bölüm başlığı “Hizmetler”dir. Yedi hizmet 3→2→1 kolonlu kompakt çerçeveli
   kartlardır (6px açık çerçeve + beyaz iç kart). Kartın üstünde `ServiceMock` ile kodla çizilmiş gerçekçi mini
   arayüz bulunur (SPSS katsayı tablosu, G*Power hesabı, görüntülü görüşme, graphical abstract taslağı,
-  güvenilirlik/faktör yükleri, proforma belge). Mini arayüzler `em` tabanlıdır; kartta küçük, detay hero'sunda
+  güvenilirlik/faktör yükleri, proforma belge, iki telefonlu mobil uygulama: anket ekranı + çalışma paneli). Son satırda
+  tek kalan kart (`.serviceWide`, Akademik mobil uygulama) tam genişlikte yatay düzendedir. Mini arayüzler `em` tabanlıdır; kartta küçük, detay hero'sunda
   büyük ölçeklenir. Uydurma fiyat gösterilmez (proforma “Teklife özel”). Bütün hizmet adları ve bağlantıları
   üretim landing içeriğinden gelir. Kurum/logolar yalnızca repoda bulunan gerçek varlıklardır; hayali
   müşteri, sayı veya referans üretilmez.
@@ -1406,7 +1407,7 @@ Hiçbir tanıtım sayfası eski `LandingHeader` / `LandingFooter` / `public-page
 bileşenler kaldırıldı. Tüm sayfalar `HomeHeader` + `HomeFooter` + `HomeCta` ve `useLandingReveal` ile kurulur.
 
 - **Hizmet detayı** (`/hizmetler/{istatistiksel-analiz,power-analizi,danismanlik,graphical-abstract,
-  gecerlilik-guvenilirlik,proforma}`): tek şablon `components/home/ServiceDetail.tsx`, içerik
+  gecerlilik-guvenilirlik,proforma,akademik-mobil-uygulama}`): tek şablon `components/home/ServiceDetail.tsx`, içerik
   `components/home/serviceData.ts`, stil `service.module.css`. Akış: hero (konum yolu, mavi vurgulu
   h1, açıklama, lacivert birincil + beyaz ikincil buton, yeşil onaylı kanıt hapları; sağda çerçeveli
   `ServiceMock size="hero"` ya da YouTube videosu) → üç öne çıkan şeridi → kapsam kart grid(ler)i (2/3/4

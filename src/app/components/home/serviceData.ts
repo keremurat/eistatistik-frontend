@@ -417,6 +417,76 @@ export const serviceDetails = {
     ],
     cta: { title: "Başvuru sürecinize doğru belgeyle başlayın.", copy: "Proje bilgilerinizi iletin. Uzman ekibimiz kapsamı değerlendirip fiyat teklifinizi hazırlasın.", label: "Proforma talebi oluştur" },
   },
+  "akademik-mobil-uygulama": {
+    slug: "akademik-mobil-uygulama",
+    name: "Akademik Mobil Uygulama",
+    metaDescription: "Araştırmanıza özel iOS, Android veya cross-platform mobil uygulamayı ihtiyaç analizinden yayına kadar birlikte planlayın.",
+    visual: "app",
+    eyebrow: "Akademik mobil uygulama",
+    title: "Araştırmanız için",
+    accent: "kendi mobil uygulamanız.",
+    lead: "Veri toplama, takip veya eğitim amaçlı mobil uygulama ihtiyacınızı paylaşın; kapsam, teknik değerlendirme ve geliştirme planını araştırmanızın sorusuna göre birlikte oluşturalım.",
+    ctaLabel: "Mobil uygulama talebi oluştur",
+    proof: ["iOS, Android veya cross-platform", "İhtiyaç analizinden yayına", "Akademik dokümantasyon"],
+    highlights: [
+      ["01", "Araştırmaya özel kapsam", "Hazır şablon yerine çalışmanızın sorusuna göre planlanan uygulama"],
+      ["02", "Platform seçimi", "iOS, Android ya da tek kod tabanıyla iki platform birden"],
+      ["03", "Akademik çıktı", "Yöntem bölümünüze aktarılabilir dokümantasyon seçeneği"],
+    ],
+    scopes: [
+      {
+        kicker: "Kullanım alanları",
+        title: "Araştırmanızın ihtiyacı neyse, uygulama onun için.",
+        copy: "Uygulamanın amacı, kullanıcı kitlesi ve toplanacak veri ihtiyaç analizi aşamasında netleştirilir; geliştirme bu plana göre ilerler.",
+        items: [
+          { mark: "01", title: "Veri toplama", copy: "Anket ve ölçekleri katılımcının telefonuna taşıyın; yanıtlar tek merkezde düzenli biçimde toplansın.", tags: ["Anket ve ölçek formları", "Tekrarlı ölçümler", "Çevrim dışı yanıt"] },
+          { mark: "02", title: "Takip ve müdahale", copy: "Müdahale çalışmalarında katılımcıyı hatırlatmalar ve günlük kayıtlarla süreç boyunca izleyin.", tags: ["Hatırlatma bildirimleri", "Günlük ve kayıt ekranları", "İlerleme takibi"] },
+          { mark: "03", title: "Eğitim ve bilgilendirme", copy: "Araştırma kapsamındaki eğitim içeriğini katılımcıya düzenli, ölçülebilir bir akışla ulaştırın.", tags: ["Modüler içerik", "Tamamlanma takibi", "Bilgi testleri"] },
+        ],
+      },
+    ],
+    process: {
+      title: "Fikirden yayınlanabilir bir uygulamaya.",
+      copy: "Her aşamanın çıktısı çalışma alanınızda paylaşılır; bir sonraki adıma birlikte karar verilir.",
+      steps: [
+        ["İhtiyaç analizi", "Araştırma sorusu, hedef kullanıcı, toplanacak veri ve platform ihtiyacı birlikte netleştirilir."],
+        ["Kapsam ve tasarım", "Ekran akışı ve kapsam planı hazırlanır; teknik değerlendirme ile geliştirme süresi belirlenir."],
+        ["Geliştirme", "Uygulama seçilen platform için geliştirilir; ara sürümler çalışma alanınızdan incelenir."],
+        ["Teslim ve yayın", "Uygulama teslim edilir; seçtiğiniz pakete göre akademik dokümantasyon ve mağaza yayını eklenir."],
+      ],
+    },
+    toolkit: {
+      kicker: "Seçenekler",
+      title: "Platform ve paket, çalışmanıza göre.",
+      copy: "Talep aşamasında platformu ve teslim paketini seçersiniz; süre kapsamına göre 3 iş gününden 6 aya kadar planlanır.",
+      groups: [
+        { title: "Platform", items: ["iOS (iPhone / iPad)", "Android", "Cross-platform"] },
+        { title: "Teslim paketi", items: ["İhtiyaç analizi ve tasarım", "Mobil uygulama", "Uygulama + akademik dokümantasyon", "Uygulama + mağaza yayını", "Tam araştırma paketi"] },
+      ],
+    },
+    deliverables: {
+      title: "Kapsamı net, takip edilebilir bir teslim.",
+      copy: "Teslim içeriği seçtiğiniz pakete göre belirlenir ve sipariş çalışma alanınızda toplanır.",
+      items: [
+        { format: "PDF", title: "İhtiyaç analizi", copy: "Amaç, kullanıcı, veri ve platform kararlarının yazılı özeti." },
+        { format: "Plan", title: "Kapsam planı", copy: "Ekran akışı, modüller ve geliştirme adımlarının planı." },
+        { format: "Rapor", title: "Teknik değerlendirme", copy: "Seçilen platform ve kapsam için uygulanabilirlik ve süre değerlendirmesi." },
+        { format: "iOS · Android", title: "Uygulama ve yayın", copy: "Pakete göre teslim edilen uygulama, dokümantasyon ve mağaza yayını." },
+      ],
+    },
+    faqTitle: "Akademik mobil uygulama hakkında merak ettikleriniz.",
+    faqCopy: "Projeniz bu örneklerin dışındaysa fikrinizi paylaşın; kapsamı birlikte değerlendirelim.",
+    contactSubject: "Akademik Mobil Uygulama",
+    faqs: [
+      ["Hangi platformlar için uygulama geliştiriyorsunuz?", "Talebinizde iOS (iPhone/iPad), Android veya iki platformda birden çalışan cross-platform seçeneklerinden birini seçebilirsiniz. Platform kararı ihtiyaç analizinde kullanıcı kitlenize göre birlikte değerlendirilir."],
+      ["Hangi teslim paketleri var?", "İhtiyaç analizi ve tasarım, mobil uygulama, mobil uygulama ile akademik dokümantasyon, mobil uygulama ile mağaza yayını ve tam araştırma paketi seçenekleri bulunur. Paket, talep formunda seçilir."],
+      ["Teslim süresi ne kadar?", "Süre kapsamına göre değişir. Talep formunda 3 iş gününden 6 aya kadar uzanan seçeneklerden çalışmanıza uygun olanı seçebilirsiniz; kesin plan teknik değerlendirmeden sonra paylaşılır."],
+      ["Ücret nasıl belirleniyor?", "Ücret kapsam netleştikten sonra belirlenir. İhtiyaç analizi ve teknik değerlendirmenin ardından teklif çalışma alanınıza iletilir."],
+      ["Katılımcı verileri nasıl ele alınıyor?", "Hangi verinin toplanacağı, nerede saklanacağı ve katılımcı onamının nasıl alınacağı ihtiyaç analizi aşamasında sizinle birlikte netleştirilir ve kapsam planına yazılır."],
+      ["Sadece fikir aşamasındayım, yine de talep oluşturabilir miyim?", "Evet. İhtiyaç analizi ve tasarım paketi tam olarak bu aşama içindir; araştırma sorunuzdan yola çıkarak uygulamanın kapsamını birlikte çıkarırız."],
+    ],
+    cta: { title: "Araştırmanızı katılımcının cebine taşıyın.", copy: "Uygulama fikrinizi ve araştırma amacınızı paylaşın; kapsamı ve planı birlikte netleştirelim.", label: "Mobil uygulama talebi" },
+  },
 } satisfies Record<string, ServiceDetailData>;
 
 export type ServiceSlug = keyof typeof serviceDetails;

@@ -749,3 +749,15 @@
 .insights .insightMore{margin-top:1.8rem}
 @media(max-width:1000px){.insights .insightFeaturedInner{grid-template-columns:1fr;gap:1rem}.insights .insightFeatured .insightCover{min-height:180px}.insights .insightGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.insights .insightGrid{grid-template-columns:1fr}}
+
+/* Tek kalan son hizmet kartı tam genişlikte, yatay düzende (Akademik mobil uygulama). */
+.services .serviceWide{grid-column:1 / -1}
+.services .serviceWide>.serviceCardInner{flex-direction:row;align-items:stretch}
+.services .serviceWide .serviceMedia{flex:0 0 46%;height:300px;padding:2.6rem 1.4rem 0;justify-content:center;mask-image:linear-gradient(180deg,#000 86%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent)}
+.services .serviceWide .serviceMedia>*{max-width:340px}
+.services .serviceWide .serviceBody{justify-content:center;padding:2rem 2.4rem}
+.services .serviceWide .serviceBody h3{font-size:1.45rem}
+.services .serviceWide .serviceBody p{max-width:520px;font-size:.95rem}
+@media(max-width:1024px){.services .serviceWide>.serviceCardInner{flex-direction:column}.services .serviceWide .serviceMedia{flex:none;height:280px}.services .serviceWide .serviceBody{padding:1.1rem 1.25rem 1.25rem}}
+.services .serviceWide .serviceMedia{height:330px;padding-top:1.6rem}
+.services .serviceWide .serviceMedia>div{font-size:11px}
