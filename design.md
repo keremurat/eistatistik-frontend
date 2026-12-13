@@ -168,6 +168,25 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 - Renkli/PNG dosya ikonları (Excel, SPSS, PDF…) yalnızca dosya-tipi göstermek için
   `/icons/*.png` + `next/image` ile kullanılır (bkz. `FileTypeIcon` / `RequestFileIcon`).
 
+
+### 2.1 Kabuk ikon seti — tek kaynak `components/MenuIcon.tsx`
+
+Üst bar bağlantıları (`CustomerNavIcon` bu sete eşlenir), açılır menü satırları, profil menüsü, bildirim ve favori
+menüleri, yönetici kenar menüsü ve üst bar ikon butonları **yalnızca** `MenuIcon` setini kullanır (24px çizgi ailesi).
+256'lık dolgulu ikon ailesi kabukta kullanılmaz. Aynı kavram her yerde aynı ikondur:
+
+| Kavram | İkon | Kavram | İkon |
+|---|---|---|---|
+| Anasayfa / Genel bakış | `home` | Siparişler (tüm yerlerde) | `orders` (pano) |
+| Hizmetler / Yeni analiz talebi | `layers` | Eğitimler | `education` |
+| Görüşmeler | `video` | Takvim / Randevu | `calendar` |
+| İşlerim / Görevler | `tasks` | Yönetim | `manage` (dörtlü ızgara) |
+| Dashboard | `dashboard` | Ayarlar | `settings` (dişli) |
+| Plan/özellik ayarları | `sliders` | Kullanıcılar / Rol | `users` / `role` |
+| Bildirim | `bell` | Favori | `star` / `starFilled` |
+| Çıkış | `logout` | Profil | `user` |
+
+Yeni bir menü öğesi eklenirken önce bu tablodaki kavram aranır; aynı kavrama ikinci bir çizim eklenmez.
 ---
 
 ## 3. Uygulama iskeleti (her sayfada aynı)

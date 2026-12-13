@@ -59,3 +59,5 @@
 .customer-shell .more-action.favorite-toggle.on { color:#b66d2e; }
 .customer-shell .more-action.favorite-toggle.on:hover { background:#fff8ef; color:#9a5a22; }
 .customer-shell .analyst-work-row .order-actions { justify-content:flex-end; gap:.25rem; }
+/* Profil düğmesindeki kullanıcı ikonu kabuk setinden (`MenuIcon user`). */
+.customer-shell .profile-button .avatar-user { display:grid; place-items:center; line-height:0; }

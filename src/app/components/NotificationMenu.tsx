@@ -1,21 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { MenuIcon } from "./MenuIcon";
 import { useEffect, useRef, useState } from "react";
 import { useFeature } from "@/lib/features";
 
 type NotificationIconName = "bell" | "file" | "calendar" | "message" | "card";
 
 function NotificationMenuIcon({ name, size = 17 }: { name: NotificationIconName; size?: number }) {
-  const paths: Record<NotificationIconName, React.ReactNode> = {
-    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
-    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></>,
-    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
-    message: <path d="M21 12a8 8 0 0 1-9 8 9 9 0 0 1-4-.9L3 21l1.9-5A9 9 0 1 1 21 12Z" />,
-    card: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /></>,
-  };
-
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+  return <MenuIcon name={name} size={size} />;
 }
 
 type NotificationItem = {

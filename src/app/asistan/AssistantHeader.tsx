@@ -21,7 +21,7 @@ const managementItems: { label: string; icon: MenuIconName; permission: string; 
   { label: "Eğitim içerikleri", icon: "education", permission: "egitim.yonetim", href: "/asistan/yonetim/egitim-listesi" },
   { label: "Kullanıcılar", icon: "users", permission: "kullanici.listele", href: "/asistan/yonetim/kullanicilar" },
   { label: "Duyurular", icon: "message", permission: "diger.duyuru", href: "/asistan/yonetim/duyurular" },
-  { label: "Görev listesi", icon: "manage", permission: "pano.listele", href: "/asistan/yonetim/gorev-listesi" },
+  { label: "Görev listesi", icon: "tasks", permission: "pano.listele", href: "/asistan/yonetim/gorev-listesi" },
 ];
 
 function AssistantManagementMenu() {

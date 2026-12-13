@@ -61,11 +61,11 @@ const managementGroups: ManagementGroup[] = [
   { label: "Kullanıcılar ve Yetkiler", items: [
     { label: "Kullanıcılar", href: "/admin/kullanici-yonetimi", icon: "users", permission: "kullanici.listele" },
     { label: "Rol Yönetimi", href: "/admin/rol-yonetimi", icon: "role", permission: "diger.rol" },
-    { label: "Özellik Bayrakları", href: "/admin/ozellikler", icon: "settings", permission: "diger.rol" },
+    { label: "Özellik Bayrakları", href: "/admin/ozellikler", icon: "sliders", permission: "diger.rol" },
   ] },
   { label: "Satış ve Abonelik", items: [
     { label: "Abonelikler", href: "/admin/abonelikler", icon: "card", permission: "diger.dashboard" },
-    { label: "Plan Ayarları", href: "/admin/plan-ayarlari", icon: "settings", permission: "diger.dashboard" },
+    { label: "Plan Ayarları", href: "/admin/plan-ayarlari", icon: "sliders", permission: "diger.dashboard" },
     { label: "İndirim Kodları", href: "/admin/indirim-kodlari", icon: "tag", permission: "kupon.listele" },
   ] },
   { label: "İletişim", items: [
@@ -77,7 +77,7 @@ const managementGroups: ManagementGroup[] = [
   ] },
   { label: "Görevler ve Randevular", items: [
     { label: "Görev Listesi (Kart)", href: "/admin/gorev-isleri/gorev-listesi-kart", icon: "orders", permission: "pano.listele" },
-    { label: "Görev Listesi", href: "/admin/gorev-isleri/gorev-listesi", icon: "manage", permission: "pano.listele" },
+    { label: "Görev Listesi", href: "/admin/gorev-isleri/gorev-listesi", icon: "tasks", permission: "pano.listele" },
     { label: "Görev Arşivi", href: "/admin/gorev-isleri/arsiv", icon: "inbox", permission: "pano.listele" },
     { label: "Randevular", href: "/admin/randevular", icon: "calendar", permission: "diger.takvim" },
   ] },
@@ -121,7 +121,7 @@ const editorMenus: typeof adminMenus = [
     { label: "Kullanıcılar", href: "/editor/kullanici-yonetimi", icon: "users", permission: "kullanici.listele" },
     { label: "İndirim kodları", href: "/editor/indirim-kodlari", icon: "tag", permission: "kupon.listele" },
     { label: "Duyurular", href: "/editor/duyurular", icon: "message", permission: "diger.duyuru" },
-    { label: "Görevler", href: "#", icon: "manage", permission: "pano.listele", subItems: [
+    { label: "Görevler", href: "#", icon: "tasks", permission: "pano.listele", subItems: [
       { label: "Görev panosu", href: "/editor/gorev-isleri/gorev-listesi-kart", permission: "pano.listele" },
       { label: "Görev listesi", href: "/editor/gorev-isleri/gorev-listesi", permission: "pano.listele" },
       { label: "Görev arşivi", href: "/editor/gorev-isleri/arsiv", permission: "pano.listele" },
