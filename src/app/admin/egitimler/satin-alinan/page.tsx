@@ -100,7 +100,7 @@ function EducationMenu({ code, student, basePath, onAction }: { code: string; st
         <Link className="ctx-item" role="menuitem" href={`/admin/kullanici?arama=${encodeURIComponent(student)}`} onClick={() => setOpen(false)}><MenuIcon name="user"/>Müşteri Görüntüle</Link>
         <Link className="ctx-item" role="menuitem" href={detailHref} onClick={() => setOpen(false)}><MenuIcon name="eye"/>Görüntüle</Link>
         <div className="ctx-separator" role="separator"/>
-        <button className="ctx-item" role="menuitem" onClick={() => act("İptal Et")}><MenuIcon name="x"/>İptal Et</button>
+        <button className="ctx-item ctx-danger" role="menuitem" onClick={() => act("İptal Et")}><MenuIcon name="x"/>İptal Et</button>
         <button className="ctx-item ctx-danger" role="menuitem" onClick={() => act("Sil")}><MenuIcon name="trash"/>Sil</button>
         <div className="ctx-separator" role="separator"/>
         <button className="ctx-item" role="menuitem" onClick={() => act("Arşivle")}><MenuIcon name="archive"/>Arşivle</button>

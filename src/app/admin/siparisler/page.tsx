@@ -351,7 +351,7 @@ function ConfirmModal({ cfg, onConfirm, onClose }: { cfg: ConfirmCfg; onConfirm:
         </p>
         <div className="dm-confirm-actions">
           <button className="dm-confirm-cancel" onClick={onClose}>Vazgeç</button>
-          <button className={isDel ? "dm-confirm-danger" : "dm-confirm-primary"} onClick={() => { onConfirm(); onClose(); }}>
+          <button className="dm-confirm-danger" onClick={() => { onConfirm(); onClose(); }}>
             {isDel ? "Evet, Sil" : "Evet, İptal Et"}
           </button>
         </div>
@@ -448,7 +448,7 @@ function OrderContextMenu({ detailHref, isFavorite, isMessageClosed, onFavoriteT
           <Link className="ctx-item" role="menuitem" href={detailHref} onClick={close}>
             <CtxIcon name="truck" />Teslim Et
           </Link>
-          <button className="ctx-item" role="menuitem" onClick={() => act(onCancelRequest)}>
+          <button className="ctx-item ctx-danger" role="menuitem" onClick={() => act(onCancelRequest)}>
             <CtxIcon name="x" />İptal Et
           </button>
 

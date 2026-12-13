@@ -57,6 +57,10 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
    `<img>` ile ikon getirme.
 6. Yeni bir kalıp gerçekten gerekliyse: önce bu belgeye ekle, sonra kodla. Belge ile kod
    birbirini yansıtmalı.
+7. **İptal butonları kırmızıdır.** Siparişi, randevuyu, eğitimi, aboneliği vb. iptal eden ya da silen her
+   aksiyon her rolde kırmızı (`#c85a51`, hover `#a5372e`, açık zemin `#fff3f2`) görünür: tetikleyici buton
+   çerçeveli (`.delivery-cancel-btn`, `.fav-delete`), son onay dolu (`.dm-confirm-danger`, `.fav-delete-confirm`),
+   bağlam menüsü satırı `.ctx-item.ctx-danger`. Pencereyi kapatan "Vazgeç" butonları kırmızı değildir.
 
 ---
 

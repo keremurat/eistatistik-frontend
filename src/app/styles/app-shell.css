@@ -1023,7 +1023,7 @@
 .customer-shell .order-detail .form-field :is(input,textarea):focus,.customer-shell .order-detail :is(.notes-input,.meeting-textarea,.delivery-video-input):focus { outline:0; border-color:#1775a9; box-shadow:0 0 0 3px #eaf4f8; }
 .customer-shell .order-detail :is(.cs-trigger,.analyst-dropdown-btn,.date-range-btn) { min-height:44px; border-color:#e5e7eb; border-radius:12px; background:#fbfcfc; color:#132b46; font-size:.86rem; font-weight:500; }
 .customer-shell .order-detail :is(.delivery-submit-btn,.analyst-save-btn,.pricing-save-btn,.meeting-save-btn,.appointment-save-btn,.notes-add-btn,.notes-form-save,.settings-save,.upload-drop-btn) { min-height:42px; border:0; border-radius:12px; background:#132b46; color:#fff; font-size:.86rem; font-weight:650; }
-.customer-shell .order-detail :is(.delivery-cancel-btn,.notes-form-cancel,.delivery-video-add) { min-height:42px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; color:#526b7e; font-size:.86rem; font-weight:650; }
+.customer-shell .order-detail :is(.notes-form-cancel,.delivery-video-add) { min-height:42px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; color:#526b7e; font-size:.86rem; font-weight:650; }
 .customer-shell .order-detail .context-action { min-height:38px; border-color:#e5e7eb; border-radius:12px; color:#132b46; font-size:.82rem; font-weight:650; }
 .customer-shell .order-detail .context-action:hover { border-color:#9fc5d8; background:#eaf4f8; }
 .customer-shell .order-detail :is(.upload-zone,.delivery-drop-zone) { border-color:#c5d3dc; border-radius:12px; background:#f8fafb; }
@@ -1351,3 +1351,12 @@
 .customer-shell .order-detail .message-guidance :is(p,span,small),.customer-shell .order-detail .response-expectation { font-size:.8rem; }
 .customer-shell .order-detail .message-guidance a { font-size:.8rem; font-weight:650; }
 .customer-shell .order-detail .receipt-upload button { min-height:36px; border-radius:10px; font-size:.78rem; }
+
+/* İptal / yıkıcı aksiyonlar (design.md §0 "İptal butonları"): her rolde kırmızı. Tetikleyici çerçeveli, onay dolu. */
+.customer-shell .delivery-cancel-btn { min-height:42px; border:1px solid #f2c0bc; border-radius:12px; background:#fff; color:#c85a51; font-size:.86rem; font-weight:650; }
+.customer-shell .delivery-cancel-btn:hover { border-color:#e0a49f; background:#fff3f2; color:#a5372e; }
+.customer-shell .fav-delete { border-color:#f2c0bc; color:#c85a51; }
+.customer-shell .fav-delete.fav-delete-confirm { border-color:#c85a51; background:#c85a51; color:#fff; }
+.customer-shell .fav-delete.fav-delete-confirm:hover { border-color:#a5372e; background:#a5372e; }
+.dm-confirm-danger { font-size:.8rem; font-weight:650; }
+.dm-confirm-danger:hover { background:#a5372e; }

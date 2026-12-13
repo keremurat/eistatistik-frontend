@@ -159,7 +159,7 @@ export function AppointmentEditor({
               <>
                 <p>Bu işlem geri alınamaz.</p>
                 <button className="user-cancel" type="button" onClick={() => setConfirming(false)}>Vazgeç</button>
-                <button className="fav-delete" type="button" onClick={onCancel}>Evet, iptal et</button>
+                <button className="fav-delete fav-delete-confirm" type="button" onClick={onCancel}>Evet, iptal et</button>
               </>
             ) : <button className="fav-delete" type="button" onClick={() => setConfirming(true)}>Randevuyu iptal et</button>)}
             <button className="fav-save" type="submit">{submitLabel}</button>
