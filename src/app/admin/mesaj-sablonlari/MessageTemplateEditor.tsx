@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { MESSAGE_VARIABLES, MessageTemplate, previewMessage } from "./messageTemplateData";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -60,6 +61,7 @@ export function MessageTemplateEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href="/admin/mesaj-sablonlari"><Icon name="back" size={16} />Mesaj şablonlarına dön</Link>
+      <FormPageTitle create="Yeni mesaj şablonu" edit="Mesaj şablonunu düzenle" />
       <form className="stype-layout" onSubmit={handleSubmit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

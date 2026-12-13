@@ -10,11 +10,11 @@ import { ProfileMenu } from "../../components/ProfileMenu";
 import { FavoritesMenu } from "../../components/FavoritesMenu";
 import { MeetingsBoard, meetingTabs, type BoardMeeting } from "../../components/MeetingsBoard";
 
-const TODAY = "2026-08-04";
+const TODAY = "2026-08-03";
 const work = (code: string) => `/analizor/islerim/${code}?section=appointments`;
 
 const meetings: BoardMeeting[] = [
-  { id: 1, date: "2026-08-04", time: "14:30", duration: "45 dk.", title: "Analiz öncesi değerlendirme", person: "Kerem Murat", order: "SA260803014", note: "Veri seti, araştırma soruları ve analiz planı görüşülecek.", href: work("SA260803014") },
+  { id: 1, date: "2026-08-03", time: "14:30", duration: "45 dk.", title: "Analiz öncesi değerlendirme", person: "Kerem Murat", order: "SA260803014", note: "Veri seti, araştırma soruları ve analiz planı görüşülecek.", href: work("SA260803014") },
   { id: 2, date: "2026-08-07", time: "11:00", duration: "30 dk.", title: "Ek analiz değerlendirmesi", person: "Barış Ünal", order: "EA260729004", note: "Ek analiz kapsamı ve teslim planı netleştirilecek.", href: work("EA260729004") },
   { id: 3, date: "2026-08-12", time: "15:30", duration: "45 dk.", title: "Yöntem ve kapsam görüşmesi", person: "Ada Duman", order: "SA260801009", note: "Regresyon modeli ve raporlama kapsamı değerlendirilecek.", href: work("SA260801009") },
   { id: 4, date: "2026-08-18", time: "10:00", duration: "30 dk.", title: "Sonuç sunumu", person: "Sena Lale", order: "PA260802006", note: "Power analizi sonuçları müşteriye sunulacak.", href: work("PA260802006") },

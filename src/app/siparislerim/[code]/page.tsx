@@ -410,7 +410,7 @@ function Messages() {
       {[...sentMessages].reverse().map((sentMessage, index) => <article className="customer-message sent" key={`${sentMessage}-${index}`}><div><strong>Siz <small>Şimdi</small></strong><p>{sentMessage}</p><span className="message-delivery"><Icon name="check" size={12} />Gönderildi</span></div></article>)}
       <div className="system-note"><Icon name="upload" size={13} />orneklem_verileri.xlsx dosyası Sipariş Kalemleri’ne eklendi <time>09:35</time></div>
       <article className="customer-message"><div><strong>Siz <small>09:34</small></strong><p>Merhaba, güncel Excel dosyasını Sipariş Kalemleri bölümüne ekledim.</p></div></article>
-      <article className="expert-message"><span>NY</span><div><strong>Dr. Naci Yılmaz <small>09:21</small></strong><p>Merhaba Kerem Bey, dosyanızı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
+      <article className="expert-message"><span>NY</span><div><strong>Naci Yılmaz <small>09:21</small></strong><p>Merhaba Kerem Bey, dosyanızı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
       <div className="thread-day"><span>24 Temmuz 2026</span></div>
       <details className="system-event offer-event">
         <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
@@ -430,7 +430,7 @@ function Deliveries({ onPayment }: { onPayment: () => void }) {
 }
 
 function Appointments() {
-  return <section className="detail-panel panel-direct appointments-panel" aria-label="Görüşmeler"><PanelHeading eyebrow="GÖRÜŞMELER" title="Planlanan görüşmeler" description="Siparişiniz için uzmanınızla planlanan çevrim içi görüşmeler." /><div className="appointment-list"><article className="appointment-card"><div className="appointment-date"><strong>30</strong><span>TEM</span></div><div><span>11:00 · 30 dakika · Google Meet</span><h3>Analiz öncesi değerlendirme</h3><p>Dr. Naci Yılmaz ile çevrim içi görüşme</p></div><button>Takvime ekle</button></article></div></section>;
+  return <section className="detail-panel panel-direct appointments-panel" aria-label="Görüşmeler"><PanelHeading eyebrow="GÖRÜŞMELER" title="Planlanan görüşmeler" description="Siparişiniz için uzmanınızla planlanan çevrim içi görüşmeler." /><div className="appointment-list"><article className="appointment-card"><div className="appointment-date"><strong>30</strong><span>TEM</span></div><div><span>11:00 · 30 dakika · Google Meet</span><h3>Analiz öncesi değerlendirme</h3><p>Naci Yılmaz ile çevrim içi görüşme</p></div><button>Takvime ekle</button></article></div></section>;
 }
 
 function ExtraAnalysis() {

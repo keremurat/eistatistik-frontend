@@ -6,6 +6,7 @@ import { DatePicker } from "../../../components/DatePicker";
 import { SystemDropdown } from "../../../components/SystemDropdown";
 import { Egitim, EgitimDurum, EgitimTur, EsnekKota, Sertifika, mockCustomers } from "./data";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
+import { FormPageTitle } from "../../../components/FormPageTitle";
 
 const MODULES = ["MODÜL 1", "MODÜL 2", "MODÜL 3", "MODÜL 4", "MODÜL 5", "MODÜL 6", "MODÜL 7", "MODÜL 8", "MODÜL 12", "MODÜL 14", "MODÜL 15", "MENTÖRLÜK", "ÖZEL"];
 
@@ -110,6 +111,7 @@ export function EducationEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href={basePath}><Icon name="back" size={16} />Eğitim listesine dön</Link>
+      <FormPageTitle create="Yeni eğitim" edit="Eğitimi düzenle" />
       <form className="stype-layout" onSubmit={handleSubmit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

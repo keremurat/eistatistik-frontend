@@ -51,7 +51,7 @@ const stats: DashStat[] = [
 ];
 
 const agenda: DashAgendaItem[] = [
-  { time: "14:30", sub: "45 dk.", tone: "blue", type: "Görüşme", title: "Ek analiz değerlendirmesi", copy: "Yüksek lisans tezi veri analizi · SA260723002", meta: ["Google Meet", "Naci Murat"], action: "Görüşmeye katıl", href: "/gorusmelerim?tab=today", primary: true },
+  { time: "14:30", sub: "45 dk.", tone: "blue", type: "Görüşme", title: "Ek analiz değerlendirmesi", copy: "Yüksek lisans tezi veri analizi · SA260723002", meta: ["Google Meet", "Naci Yılmaz"], action: "Görüşmeye katıl", href: "/gorusmelerim?tab=today", primary: true },
   { time: "Bugün", sub: "23:59", tone: "amber", type: "Onay bekliyor", title: "Ücret teklifini inceleyin", copy: "Güç analizi danışmanlığı · DS260723008", action: "Teklifi incele", href: o("DS260723008", "payment") },
   { time: "Yeni", sub: "09:18", tone: "neutral", type: "Uzman mesajı", title: "Veri dosyanız incelendi", copy: "Regresyon analizi ve raporlama · SA260721001", action: "Mesajı aç", href: o("SA260721001", "messages") },
 ];

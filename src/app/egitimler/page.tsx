@@ -4,7 +4,7 @@ import { EducationIcon, EducationShell } from "./EducationShell";
 export default function MyEducationPage() {
   return <EducationShell>
     <header className="education-heading">
-      <div><div className="orders-title"><h1>Eğitimlerim</h1><span className="orders-count">2 eğitim</span></div><p>Satın aldığınız eğitimlere devam edin ve ilerlemenizi takip edin.</p></div>
+      <div><div className="orders-title"><h1>Eğitimlerim</h1><span className="orders-count">2 eğitim</span></div></div>
       <Link className="education-primary" href="/egitimler/katalog"><EducationIcon name="book" size={17} />Eğitim kataloğunu aç</Link>
     </header>
     <nav className="education-view-tabs" aria-label="Eğitim görünümü">

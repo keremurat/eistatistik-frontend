@@ -26,7 +26,7 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 
 // Analizör takvimi (design.md §7.6.2.2 "Takvim"): gerçek tarihlerle ay / hafta / gün görünümü. Oklar görünüme göre
 // bir ay, bir hafta ya da bir gün gezinir; ay hücresinde gün numarasının yanında o günün kayıt sayısı yazar.
-const TODAY = "2026-08-04";
+const TODAY = "2026-08-03";
 const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const WEEKDAY_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const WEEKDAY_LONG = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
@@ -34,10 +34,10 @@ const hours = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "1
 const MAX_IN_CELL = 2;
 
 const events: ScheduleEvent[] = [
-  { id: 1, date: "2026-08-04", time: "09:30", title: "Veri seti kontrolü", meta: "SA260803014 · Kerem Murat", type: "task", orderCode: "SA260803014" },
-  { id: 2, date: "2026-08-04", time: "14:30", title: "Analiz öncesi görüşme", meta: "Kerem Murat · Google Meet", type: "meeting", orderCode: "SA260803014" },
-  { id: 3, date: "2026-08-04", time: "17:00", title: "Analiz raporu teslimi", meta: "SA260803014", type: "delivery", orderCode: "SA260803014" },
-  { id: 11, date: "2026-08-04", time: "16:00", title: "Müşteri dosyasını incele", meta: "EA260729004 · Ada Duman", type: "task", orderCode: "EA260729004" },
+  { id: 1, date: "2026-08-03", time: "09:30", title: "Veri seti kontrolü", meta: "SA260803014 · Kerem Murat", type: "task", orderCode: "SA260803014" },
+  { id: 2, date: "2026-08-03", time: "14:30", title: "Analiz öncesi görüşme", meta: "Kerem Murat · Google Meet", type: "meeting", orderCode: "SA260803014" },
+  { id: 3, date: "2026-08-03", time: "17:00", title: "Analiz raporu teslimi", meta: "SA260803014", type: "delivery", orderCode: "SA260803014" },
+  { id: 11, date: "2026-08-03", time: "16:00", title: "Müşteri dosyasını incele", meta: "EA260729004 · Ada Duman", type: "task", orderCode: "EA260729004" },
   { id: 4, date: "2026-08-05", time: "17:00", title: "Regresyon raporu teslimi", meta: "SA260801009 · Barış Ünal", type: "delivery", orderCode: "SA260801009" },
   { id: 5, date: "2026-08-07", time: "11:00", title: "Ek analiz değerlendirmesi", meta: "Barış Ünal · Google Meet", type: "meeting", orderCode: "SA260801009" },
   { id: 6, date: "2026-08-10", time: "10:00", title: "Sonuç tablolarını kontrol et", meta: "SA260801009", type: "task", orderCode: "SA260801009" },

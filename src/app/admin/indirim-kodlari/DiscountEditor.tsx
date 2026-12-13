@@ -6,6 +6,7 @@ import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { formatTutar, IndirimKodu } from "./data";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const TYPES = [
   { value: "percentage", label: "Yüzde" },
@@ -73,6 +74,7 @@ export function DiscountEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href={basePath}><Icon name="back" size={16} />İndirim kodlarına dön</Link>
+      <FormPageTitle create="Yeni indirim kodu" edit="İndirim kodunu düzenle" />
       <form className="stype-layout" onSubmit={handleSubmit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

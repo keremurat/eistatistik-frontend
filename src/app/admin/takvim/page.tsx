@@ -23,7 +23,7 @@ interface CalEvent {
 const USERS = [
   "eistatistik ANALİZÖR", "KEREM MURAT", "MEHMET MEŞE", "KAAN KARAKAYA",
   "YASİN YILDIRIM", "SÜMEYYE İNAN", "RABİA AKTAŞ", "ESRA ÖZTÜRK",
-  "eistatistik Genel Analizör", "E YÖNETİM", "ALİİHSAN ŞÜKÜR", "FATİH AKAR", "NACİ MURAT",
+  "eistatistik Genel Analizör", "E YÖNETİM", "ALİİHSAN ŞÜKÜR", "FATİH AKAR", "NACİ YILMAZ",
 ];
 
 const DAYS   = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
@@ -34,12 +34,12 @@ const HOURS  = ["08","09","10","11","12","13","14","15","16","17","18","19"];
 // ── Mock veri (Ağustos 2026) ──────────────────────────────────────────────────
 const ALL_EVENTS: CalEvent[] = [
   // Jul 27
-  { id:1,  dateStr:"2026-07-27", time:"16:51", code:"SA260716006", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:1,  dateStr:"2026-07-27", time:"16:51", code:"SA260716006", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   // Jul 31
   { id:2,  dateStr:"2026-07-31", time:"09:00", code:"SA260711005", isEk:true,  type:"sa", atanan:"SÜMEYYE İNAN" },
   // Aug 3
   { id:3,  dateStr:"2026-08-03", time:"09:00", code:"SA260725002", isEk:true,  type:"sa", atanan:"MEHMET MEŞE" },
-  { id:4,  dateStr:"2026-08-03", time:"09:00", code:"SA260729013", isEk:true,  type:"sa", atanan:"NACİ MURAT" },
+  { id:4,  dateStr:"2026-08-03", time:"09:00", code:"SA260729013", isEk:true,  type:"sa", atanan:"NACİ YILMAZ" },
   { id:5,  dateStr:"2026-08-03", time:"09:43", code:"SA260730002", isEk:true,  type:"sa", atanan:"KEREM MURAT" },
   { id:6,  dateStr:"2026-08-03", time:"10:24", code:"SA260617010", isEk:false, type:"sa", atanan:"ALİİHSAN ŞÜKÜR" },
   { id:7,  dateStr:"2026-08-03", time:"11:45", code:"SA260721006", isEk:false, type:"sa", atanan:"SÜMEYYE İNAN" },
@@ -48,7 +48,7 @@ const ALL_EVENTS: CalEvent[] = [
   { id:10, dateStr:"2026-08-03", time:"16:21", code:"SA260713005", isEk:false, type:"sa", atanan:"ESRA ÖZTÜRK" },
   { id:11, dateStr:"2026-08-03", time:"16:43", code:"SA260713020", isEk:false, type:"sa", atanan:"RABİA AKTAŞ" },
   // Aug 4
-  { id:12, dateStr:"2026-08-04", time:"09:00", code:"SA260728012", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:12, dateStr:"2026-08-04", time:"09:00", code:"SA260728012", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   { id:13, dateStr:"2026-08-04", time:"10:47", code:"SA260731002", isEk:false, type:"sa", atanan:"KEREM MURAT" },
   { id:14, dateStr:"2026-08-04", time:"11:17", code:"SA260723009", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
   { id:15, dateStr:"2026-08-04", time:"11:25", code:"SA260723020", isEk:false, type:"sa", atanan:"SÜMEYYE İNAN" },
@@ -58,7 +58,7 @@ const ALL_EVENTS: CalEvent[] = [
   { id:18, dateStr:"2026-08-05", time:"10:47", code:"SA260723011", isEk:false, type:"sa", atanan:"FATİH AKAR" },
   { id:19, dateStr:"2026-08-05", time:"10:50", code:"PA260727004", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
   { id:20, dateStr:"2026-08-05", time:"12:11", code:"SA260729009", isEk:false, type:"sa", atanan:"KEREM MURAT" },
-  { id:21, dateStr:"2026-08-05", time:"13:23", code:"SA260724005", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:21, dateStr:"2026-08-05", time:"13:23", code:"SA260724005", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   { id:22, dateStr:"2026-08-05", time:"14:13", code:"SA260730003", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
   { id:23, dateStr:"2026-08-05", time:"15:10", code:"SA260725003", isEk:false, type:"sa", atanan:"SÜMEYYE İNAN" },
   // Aug 6
@@ -67,7 +67,7 @@ const ALL_EVENTS: CalEvent[] = [
   { id:26, dateStr:"2026-08-06", time:"09:00", code:"SA260730007", isEk:false, type:"sa", atanan:"ALİİHSAN ŞÜKÜR" },
   { id:27, dateStr:"2026-08-06", time:"09:00", code:"SA260731015", isEk:false, type:"sa", atanan:"KEREM MURAT" },
   { id:28, dateStr:"2026-08-06", time:"09:00", code:"SA260801002", isEk:true,  type:"sa", atanan:"FATİH AKAR" },
-  { id:29, dateStr:"2026-08-06", time:"11:03", code:"SA260728003", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:29, dateStr:"2026-08-06", time:"11:03", code:"SA260728003", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   { id:30, dateStr:"2026-08-06", time:"11:27", code:"SA260727017", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
   { id:31, dateStr:"2026-08-06", time:"11:39", code:"SA260612011", isEk:false, type:"sa", atanan:"SÜMEYYE İNAN" },
   { id:32, dateStr:"2026-08-06", time:"14:37", code:"PA260731006", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
@@ -76,14 +76,14 @@ const ALL_EVENTS: CalEvent[] = [
   { id:34, dateStr:"2026-08-07", time:"09:00", code:"SA260725014", isEk:false, type:"sa", atanan:"KEREM MURAT" },
   { id:35, dateStr:"2026-08-07", time:"11:38", code:"SA260801005", isEk:false, type:"sa", atanan:"RABİA AKTAŞ" },
   { id:36, dateStr:"2026-08-07", time:"12:04", code:"SA260729003", isEk:false, type:"sa", atanan:"ALİİHSAN ŞÜKÜR" },
-  { id:37, dateStr:"2026-08-07", time:"12:19", code:"SA260718006", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:37, dateStr:"2026-08-07", time:"12:19", code:"SA260718006", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   { id:38, dateStr:"2026-08-07", time:"15:54", code:"SA260719004", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
   { id:39, dateStr:"2026-08-07", time:"16:58", code:"SA260720012", isEk:false, type:"sa", atanan:"SÜMEYYE İNAN" },
   // Aug 10
   { id:40, dateStr:"2026-08-10", time:"09:00", code:"SA260716021", isEk:true,  type:"sa", atanan:"KEREM MURAT" },
   { id:41, dateStr:"2026-08-10", time:"14:20", code:"SA260730004", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
   // Aug 11
-  { id:42, dateStr:"2026-08-11", time:"09:00", code:"SA260730008", isEk:true,  type:"sa", atanan:"NACİ MURAT" },
+  { id:42, dateStr:"2026-08-11", time:"09:00", code:"SA260730008", isEk:true,  type:"sa", atanan:"NACİ YILMAZ" },
   { id:43, dateStr:"2026-08-11", time:"09:00", code:"SA260731011", isEk:true,  type:"sa", atanan:"SÜMEYYE İNAN" },
   { id:44, dateStr:"2026-08-11", time:"09:00", code:"SA260731013", isEk:true,  type:"sa", atanan:"eistatistik ANALİZÖR" },
   { id:45, dateStr:"2026-08-11", time:"09:00", code:"SA260731014", isEk:true,  type:"sa", atanan:"KEREM MURAT" },
@@ -92,20 +92,20 @@ const ALL_EVENTS: CalEvent[] = [
   { id:48, dateStr:"2026-08-11", time:"11:18", code:"PA260723005", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
   { id:49, dateStr:"2026-08-11", time:"13:37", code:"SA260722003", isEk:false, type:"sa", atanan:"FATİH AKAR" },
   { id:50, dateStr:"2026-08-11", time:"15:54", code:"SA260731003", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
-  { id:51, dateStr:"2026-08-11", time:"16:43", code:"SA260721013", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:51, dateStr:"2026-08-11", time:"16:43", code:"SA260721013", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   // Aug 12
   { id:52, dateStr:"2026-08-12", time:"09:00", code:"SA260731011", isEk:true,  type:"sa", atanan:"SÜMEYYE İNAN" },
   { id:53, dateStr:"2026-08-12", time:"12:11", code:"PA260724006", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
   // Aug 13
   { id:54, dateStr:"2026-08-13", time:"09:00", code:"SA260724003", isEk:false, type:"sa", atanan:"KEREM MURAT" },
   { id:55, dateStr:"2026-08-13", time:"09:00", code:"SA260724008", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
-  { id:56, dateStr:"2026-08-13", time:"09:00", code:"SA260724013", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:56, dateStr:"2026-08-13", time:"09:00", code:"SA260724013", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   // Aug 17
   { id:57, dateStr:"2026-08-17", time:"09:00", code:"SA260810001", isEk:false, type:"sa", atanan:"SÜMEYYE İNAN" },
   { id:58, dateStr:"2026-08-17", time:"10:30", code:"SA260810002", isEk:true,  type:"sa", atanan:"KEREM MURAT" },
   { id:59, dateStr:"2026-08-17", time:"13:15", code:"PA260810003", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
   // Aug 18
-  { id:60, dateStr:"2026-08-18", time:"09:00", code:"SA260811001", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:60, dateStr:"2026-08-18", time:"09:00", code:"SA260811001", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   { id:61, dateStr:"2026-08-18", time:"11:00", code:"SA260811004", isEk:false, type:"sa", atanan:"MEHMET MEŞE" },
   { id:62, dateStr:"2026-08-18", time:"14:00", code:"PA260811002", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
   // Aug 19
@@ -118,7 +118,7 @@ const ALL_EVENTS: CalEvent[] = [
   { id:67, dateStr:"2026-08-21", time:"09:00", code:"SA260814005", isEk:false, type:"sa", atanan:"KEREM MURAT" },
   { id:68, dateStr:"2026-08-21", time:"14:30", code:"SA260814008", isEk:false, type:"sa", atanan:"SÜMEYYE İNAN" },
   // Aug 24
-  { id:69, dateStr:"2026-08-24", time:"09:00", code:"SA260817001", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:69, dateStr:"2026-08-24", time:"09:00", code:"SA260817001", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   { id:70, dateStr:"2026-08-24", time:"11:30", code:"SA260817002", isEk:true,  type:"sa", atanan:"FATİH AKAR" },
   { id:71, dateStr:"2026-08-24", time:"15:00", code:"PA260817006", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
   // Aug 25
@@ -128,7 +128,7 @@ const ALL_EVENTS: CalEvent[] = [
   { id:74, dateStr:"2026-08-26", time:"10:00", code:"SA260819004", isEk:false, type:"sa", atanan:"KEREM MURAT" },
   { id:75, dateStr:"2026-08-26", time:"14:00", code:"SA260819007", isEk:true,  type:"sa", atanan:"RABİA AKTAŞ" },
   // Aug 27
-  { id:76, dateStr:"2026-08-27", time:"09:00", code:"SA260820005", isEk:false, type:"sa", atanan:"NACİ MURAT" },
+  { id:76, dateStr:"2026-08-27", time:"09:00", code:"SA260820005", isEk:false, type:"sa", atanan:"NACİ YILMAZ" },
   { id:77, dateStr:"2026-08-27", time:"13:45", code:"PA260820008", isEk:false, type:"pa", atanan:"ESRA ÖZTÜRK" },
   // Aug 28
   { id:78, dateStr:"2026-08-28", time:"09:00", code:"SA260821002", isEk:false, type:"sa", atanan:"eistatistik ANALİZÖR" },
@@ -139,7 +139,7 @@ const ALL_EVENTS: CalEvent[] = [
   // Sep 1
   { id:82, dateStr:"2026-09-01", time:"09:00", code:"SA260825001", isEk:false, type:"sa", atanan:"KEREM MURAT" },
   // Sep 2
-  { id:83, dateStr:"2026-09-02", time:"10:00", code:"SA260826003", isEk:true,  type:"sa", atanan:"NACİ MURAT" },
+  { id:83, dateStr:"2026-09-02", time:"10:00", code:"SA260826003", isEk:true,  type:"sa", atanan:"NACİ YILMAZ" },
 ];
 
 // ── Yardımcı fonksiyonlar ─────────────────────────────────────────────────────

@@ -92,7 +92,7 @@ const PREFIX_LABELS: Record<string, string> = {
 };
 
 const customers  = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "TOLGA UYSAL", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR", "ALİ VURAL", "SELİN DOĞAN"];
-const analysts   = ["Yasin Yılmaz", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar", "—"];
+const analysts   = ["Yasin Yıldırım", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar", "—"];
 const deliveries = ["2 iş günü", "4 iş günü", "7 iş günü", "14 iş günü", "30 iş günü"];
 const remainings = ["6 gün", "Süre bitti.", "—", "3 gün", "12 gün", "1 gün"];
 const prefixes   = ["SA", "PA", "DS", "PR"];

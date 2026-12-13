@@ -10,7 +10,7 @@ const DIRECTIONS = ["Gelen", "Giden"];
 
 const USERS = [
   "KEREM MURAT",
-  "NACİ MURAT",
+  "NACİ YILMAZ",
   "SÜMEYYE İNAN",
   "MEHMET MEŞE",
   "ALİHSAN ŞÜKÜR",

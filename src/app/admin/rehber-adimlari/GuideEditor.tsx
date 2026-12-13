@@ -5,6 +5,7 @@ import { FormEvent, useRef, useState } from "react";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { GuideDirection, GuideStep, GuideStepType } from "./guideData";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const TOOLS = [
   { label: "B", before: "**", after: "**", title: "Kalın" },
@@ -142,6 +143,7 @@ export function GuideEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href={basePath}><Icon name="back" size={16} />Rehber adımlarına dön</Link>
+      <FormPageTitle create="Yeni rehber adımı" edit="Rehber adımını düzenle" />
       <form className="stype-layout" onSubmit={submit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

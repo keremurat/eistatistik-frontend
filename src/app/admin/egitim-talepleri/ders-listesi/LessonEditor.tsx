@@ -6,6 +6,7 @@ import { FormEvent, useRef, useState } from "react";
 import { SystemDropdown } from "../../../components/SystemDropdown";
 import { Ders, LessonFile, MODULE_OPTIONS } from "./data";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
+import { FormPageTitle } from "../../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -93,6 +94,7 @@ export function LessonEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href={basePath}><Icon name="back" size={16} />Ders listesine dön</Link>
+      <FormPageTitle create="Yeni ders" edit="Dersi düzenle" />
       <form className="stype-layout" onSubmit={handleSubmit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

@@ -186,7 +186,7 @@ function EducationMessages() {
     <div className="messages-thread">
       <div className="thread-day"><span>Bugün</span></div>
       {[...sentMessages].reverse().map((sentMessage, index) => <article className="customer-message sent" key={`${sentMessage}-${index}`}><div><strong>Siz <small>Şimdi</small></strong><p>{sentMessage}</p><span className="message-delivery"><EducationIcon name="check" size={12} />Gönderildi</span></div></article>)}
-      <article className="expert-message"><span>NY</span><div><strong>Dr. Naci Yılmaz <small>09:21</small></strong><p>Merhaba Kerem Bey, eğitiminizle ilgili tüm sorularınızı bu alan üzerinden bize iletebilirsiniz.</p></div></article>
+      <article className="expert-message"><span>NY</span><div><strong>Naci Yılmaz <small>09:21</small></strong><p>Merhaba Kerem Bey, eğitiminizle ilgili tüm sorularınızı bu alan üzerinden bize iletebilirsiniz.</p></div></article>
       <div className="thread-day"><span>23 Temmuz 2026</span></div>
       <details className="system-event" open>
         <summary><span className="system-event-marker"><EducationIcon name="check" size={14} /></span><div><small>Sistem hareketi</small><strong>Eğitim kaydı oluşturuldu</strong><time>23:09</time></div><i>Ayrıntılar</i></summary>

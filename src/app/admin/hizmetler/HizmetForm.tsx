@@ -7,6 +7,7 @@ import { AdminShell } from "../AdminShell";
 import { useToast } from "../../components/ToastProvider";
 import { Hizmet, readHizmetler, slugify, writeHizmetler } from "./data";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -84,6 +85,7 @@ export function HizmetForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
     <AdminShell>
       <div className="fav-page stype-page">
         <Link className="fav-back" href="/admin/hizmetler"><Icon name="back" size={16} />Hizmetlere dön</Link>
+      <FormPageTitle create="Yeni hizmet" edit="Hizmeti düzenle" />
         <form className="stype-layout" onSubmit={save}>
           <div className="stype-stack">
             <section className="fav-card stype-section">

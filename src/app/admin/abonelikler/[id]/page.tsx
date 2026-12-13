@@ -6,6 +6,7 @@ import { AdminShell } from "../../AdminShell";
 import { ABONELIKLER, formatUcret } from "../data";
 import { KULLANICILAR } from "../../kullanici-yonetimi/data";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
+import { FormPageTitle } from "../../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -48,6 +49,7 @@ export default function AbonelikDetailPage() {
       ) : (
         <div className="fav-page stype-page">
           <Link className="fav-back" href="/admin/abonelikler"><Icon name="back" size={16} />Aboneliklere dön</Link>
+      <FormPageTitle create="Abonelik detayı" edit="Abonelik detayı" />
           <div className="stype-layout">
             <section className="fav-card stype-section">
               <header><span className="fav-mark"><Icon name="card" /></span><h2>{item.musteri}</h2></header>

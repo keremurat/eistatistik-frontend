@@ -133,7 +133,7 @@ const timelineSteps = [
 
 const assigneeOptions = [
   { value: "KEREM MURAT", label: "Kerem Murat" },
-  { value: "NACİ MURAT", label: "Naci Murat" },
+  { value: "NACİ YILMAZ", label: "Naci Yılmaz" },
   { value: "SÜMEYYE İNAN", label: "Sümeyye İnan" },
   { value: "MEHMET MEŞE", label: "Mehmet Meşe" },
   { value: "ALİHSAN ŞÜKÜR", label: "Alihsan Şükür" },
@@ -616,7 +616,7 @@ function MessagesSection() {
         ))}
         <div className="system-note"><Icon name="upload" size={13} />orneklem_verileri.xlsx dosyası eklendi <time>09:35</time></div>
         <article className="customer-message"><div><strong>ECE GÜNER <small>09:34</small></strong><p>Merhaba, güncel Excel dosyasını Sipariş Kalemleri bölümüne ekledim.</p></div></article>
-        <article className="expert-message"><span>NY</span><div><strong>Yasin Yılmaz <small>09:21</small></strong><p>Merhaba, dosyayı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
+        <article className="expert-message"><span>NY</span><div><strong>Yasin Yıldırım <small>09:21</small></strong><p>Merhaba, dosyayı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
         <div className="thread-day"><span>31 Temmuz 2026</span></div>
         {priceVisible && <details className="system-event offer-event" open>
           <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>

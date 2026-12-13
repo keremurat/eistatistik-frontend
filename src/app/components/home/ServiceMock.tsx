@@ -70,7 +70,7 @@ function Mentor() {
   return (
     <Window title="Görüntülü görüşme" badge="● 24:18">
       <div className={styles.call}>
-        <div className={styles.tileMain}><span>NM</span><small><i />Naci Murat</small></div>
+        <div className={styles.tileMain}><span>NM</span><small><i />Naci Yılmaz</small></div>
         <div className={styles.tileSide}>
           <div className={styles.tileSelf}><span>SİZ</span></div>
           <div className={styles.note}><b>Paylaşılan</b>Bulgular_v3.docx</div>

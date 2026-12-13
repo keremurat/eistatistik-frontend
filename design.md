@@ -147,6 +147,19 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
 
 ---
 
+### 1.1 Başlık ve birincil buton ölçeği — `styles/scale.css`
+
+Giriş yapılmış ekranlarda aynı tür başlık ve birincil buton her rolde aynı boyuttadır (dosya en son yüklenir):
+- **Sayfa başlığı** (`--title-page`, 1440px'te ~30.6px, 500): liste, katalog, takvim, görüşmeler, yönetim listeleri ve
+  ekleme/düzenleme sayfaları. Form sayfaları geri bağlantısının altında `FormPageTitle` ile "Yeni …" / "… düzenle" başlığı taşır.
+- **Detay kartı başlığı** (`--title-detail`, ~19.8px, 550): sipariş detayı (müşteri ve personel), ayarlar.
+- **Anasayfa selamlaması** (`cd-head h1`) ayrı ve daha büyüktür; landing sayfaları bu ölçeğin dışındadır.
+- **Birincil buton**: 42px yükseklik, 12px köşe, `.9rem/650` (`orders-create`, `fav-save`, `settings-save`, `btn-save`,
+  `request-submit-button`). Sayfaya özel başlık/buton boyutu yazılmaz.
+
+**Demo verisi:** analizör adları her ekranda aynıdır (Naci Yılmaz, Yasin Yıldırım); bir rolün ekranları aynı "bugün"ü
+kullanır (müşteri 24 Temmuz, analizör/yönetici/editör 3 Ağustos, asistan anasayfası 7 Ağustos).
+
 ## 2. İkon sistemi (ZORUNLU kalıp)
 
 Her sayfa kendi içinde tipli bir `Icon` bileşeni tanımlar. Kural:

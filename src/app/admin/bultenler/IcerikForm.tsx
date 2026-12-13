@@ -10,6 +10,7 @@ import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
 import { Icerik, IcerikTuru, bultenOptions, readBultenler, readIcerikler, writeIcerikler } from "./data";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -104,6 +105,7 @@ export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
     <AdminShell>
       <div className="fav-page stype-page">
         <Link className="fav-back" href="/admin/icerikler"><Icon name="back" size={16} />İçeriklere dön</Link>
+      <FormPageTitle create="Yeni bülten içeriği" edit="Bülten içeriğini düzenle" />
         <form className="stype-layout" onSubmit={save}>
           <div className="stype-stack">
             <section className="fav-card stype-section">

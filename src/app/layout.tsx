@@ -9,6 +9,7 @@ import "./styles/analyst.css";
 import "./styles/admin.css";
 import "./styles/public-pages.css";
 import "./styles/dropdowns.css";
+import "./styles/scale.css";
 import { ToastProvider } from "./components/ToastProvider";
 import { AppBreadcrumbs } from "./components/AppBreadcrumbs";
 import { IamxChatbot } from "./components/IamxChatbot";

@@ -24,7 +24,7 @@ type Analyst = { id: string; name: string; role: string; activeOrders: number };
 
 const initialAnalysts: Analyst[] = [
   { id: "general", name: "eistatistik Genel Analizör", role: "Genel analizör", activeOrders: 31 },
-  { id: "naci", name: "Naci Murat", role: "Kıdemli analizör", activeOrders: 18 },
+  { id: "naci", name: "Naci Yılmaz", role: "Kıdemli analizör", activeOrders: 18 },
   { id: "rabia", name: "Rabia Aktaş", role: "Analizör", activeOrders: 16 },
   { id: "fatih", name: "Fatih Akar", role: "Analizör", activeOrders: 12 },
   { id: "alihsan", name: "Aliihsan Şükür", role: "Analizör", activeOrders: 9 },

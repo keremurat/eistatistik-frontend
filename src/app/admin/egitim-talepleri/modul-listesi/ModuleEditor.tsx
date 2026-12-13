@@ -5,6 +5,7 @@ import { FormEvent, useRef, useState } from "react";
 import { lessons } from "../ders-listesi/data";
 import { Modul } from "./data";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
+import { FormPageTitle } from "../../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -68,6 +69,7 @@ export function ModuleEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href={basePath}><Icon name="back" size={16} />Modül listesine dön</Link>
+      <FormPageTitle create="Yeni modül" edit="Modülü düzenle" />
       <form className="stype-layout" onSubmit={handleSubmit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

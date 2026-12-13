@@ -24,7 +24,7 @@ export function NewEducationContent({ basePath = "/admin/egitimler" }: { basePat
   const filtered = useMemo(() => courses.filter(course => [course.title, course.description].some(value => value.toLocaleLowerCase("tr").includes(query.toLocaleLowerCase("tr")))), [query]);
 
   return <div className="education-page admin-education-catalog">
-    <header className="education-heading"><div><div className="orders-title"><h1>Yeni Eğitim Satın Al</h1><span className="orders-count">{courses.length} eğitim</span></div><p>Müşteri eğitim kataloğundaki programları aynı akışla inceleyin ve panelden ayrılmadan kayıt oluşturun.</p></div><Link className="education-secondary" href={`${basePath}/satin-alinan`}>Satın alınan eğitimlere dön</Link></header>
+    <header className="education-heading"><div><div className="orders-title"><h1>Yeni Eğitim Satın Al</h1><span className="orders-count">{courses.length} eğitim</span></div></div><Link className="education-secondary" href={`${basePath}/satin-alinan`}>Satın alınan eğitimlere dön</Link></header>
     <nav className="education-view-tabs" aria-label="Eğitim yönetimi görünümü"><Link href={`${basePath}/satin-alinan`}>Satın alınan eğitimler</Link><Link className="active" href={`${basePath}/yeni`}>Yeni eğitim satın al</Link></nav>
     <section className="training-type-switch">
       <button className={type === "self" ? "active" : ""} onClick={() => setType("self")}><span><EducationIcon name="play"/></span><div><strong>Kendi hızında eğitimler</strong><small>Dilediğiniz zaman başlayan, kayıt süresi boyunca erişilebilen eğitimler.</small></div><i>{courses.length} eğitim</i></button>

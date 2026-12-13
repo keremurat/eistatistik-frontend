@@ -24,14 +24,14 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-const analysts = ["Tümü", "Esra Öztürk", "Emre Dündar", "Gizem Şahin", "Fatih Akar", "Ertuğrul Gümüşsu", "Aliihsan Şükür", "Mehmet Meşe", "Naci Murat", "Rabia Aktaş", "eistatistik Genel Analizör"];
+const analysts = ["Tümü", "Esra Öztürk", "Emre Dündar", "Gizem Şahin", "Fatih Akar", "Ertuğrul Gümüşsu", "Aliihsan Şükür", "Mehmet Meşe", "Naci Yılmaz", "Rabia Aktaş", "eistatistik Genel Analizör"];
 const services = ["Tümü", "İstatistiksel veri analizi", "Power analizi", "Proforma fatura", "Online mentörlük", "Geçerlilik ve güvenilirlik analizi", "İstatistiksel danışmanlık", "Graphical Abstract"];
 const monthLabels = ["Eyl 25", "Eki", "Kas", "Ara", "Oca 26", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu"];
 
 const analystPerformance = [
   { label: "eistatistik Genel Analizör", values: [2549, 2507] },
   { label: "Rabia Aktaş", values: [1466, 1447] },
-  { label: "Naci Murat", values: [1294, 1272] },
+  { label: "Naci Yılmaz", values: [1294, 1272] },
   { label: "Mehmet Meşe", values: [487, 478] },
   { label: "Aliihsan Şükür", values: [424, 418] },
   { label: "Ertuğrul Gümüşsu", values: [365, 365] },

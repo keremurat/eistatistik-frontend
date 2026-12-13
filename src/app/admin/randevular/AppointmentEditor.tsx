@@ -7,6 +7,7 @@ import { SystemDropdown } from "../../components/SystemDropdown";
 import { TimePicker } from "../../components/TimePicker";
 import { Appointment, AppointmentStatus, assigneeOptions, customerOptions, parseAppointmentDate } from "./appointmentData";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const STATUS_OPTIONS = [
   { value: "planlandi", label: "Planlandı" },
@@ -107,6 +108,7 @@ export function AppointmentEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href={basePath}><Icon name="back" size={16} />Randevulara dön</Link>
+      <FormPageTitle create="Yeni randevu" edit="Randevuyu düzenle" />
       <form className="stype-layout" onSubmit={submit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

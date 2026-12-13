@@ -41,23 +41,23 @@ const INIT_PANOLAR: Pano[] = [
 
 let _nextId = 100;
 const INIT_GOREVLER: Gorev[] = [
-  { id: 1,  baslik: "EĞİTİM",                   pano: "yapilacaklar", etiket: "Hatırlatma", tarih: "03.07.2026 15:26", aciklama: "Hocam müsait olduğunuzda (en kısa sürede) MODÜL 17 ve 18 eğitimleri offline olarak sisteme yükleyebilir misiniz?", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 1,  baslik: "EĞİTİM",                   pano: "yapilacaklar", etiket: "Hatırlatma", tarih: "03.07.2026 15:26", aciklama: "Hocam müsait olduğunuzda (en kısa sürede) MODÜL 17 ve 18 eğitimleri offline olarak sisteme yükleyebilir misiniz?", atanan: "NACİ YILMAZ", yapilanlar: [] },
   { id: 2,  baslik: "BİLGİLENDİRME",            pano: "yapilacaklar", etiket: "Acil",       tarih: "13.07.2026 13:30", siparisKodu: "SA251007010", musteriAdi: "PELİN UYSAL", musteriTel: "555 957 52 88", aciklama: "Ek analiz ödemeyini yapınca yazışması kapandı, geldiğinde bakabilir misiniz? ***TESLİMAT TARİHİ 4 AĞUSTOS SALI", atanan: "MEHMET MEŞE", yapilanlar: [] },
   { id: 3,  baslik: "Teslimat",                  pano: "yapilacaklar", etiket: "Acil",       tarih: "21.07.2026 16:57", siparisKodu: "SA260708001", musteriAdi: "KAAN NALBANT",   musteriTel: "555 830 01 23", aciklama: "Teslimat tarihi 31 Temmuz cuma ***pazartesi online görüşme ile birlikte teslim edilecek.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
   { id: 4,  baslik: "Rapor Güncelleme",          pano: "yapilacaklar", etiket: "Önemli",         tarih: "28.07.2026 11:10", siparisKodu: "SA260715003", musteriAdi: "EREN SAYGIN", musteriTel: "555 006 99 17", aciklama: "Müşteri raporda tablo düzenlemesi istiyor, geri bildirim beklenecek.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
   { id: 5,  baslik: "HATIRLATMA",                pano: "yapiliyor",    etiket: "Arama Talebi",   tarih: "08.06.2026 16:45", musteriAdi: "OZAN RONA",             musteriTel: "555 850 29 88", aciklama: "DÜZCE ÜNİ. Tıbbi Biyokimya Eylül başında webinar için aranacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 6,  baslik: "Ek Analiz Ücreti Verilecek", pano: "yapiliyor",   etiket: "Önemli",         tarih: "31.07.2026 09:28", siparisKodu: "SA260301001", musteriAdi: "TOLGA UYSAL",            musteriTel: "555 981 40 77", aciklama: "", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 6,  baslik: "Ek Analiz Ücreti Verilecek", pano: "yapiliyor",   etiket: "Önemli",         tarih: "31.07.2026 09:28", siparisKodu: "SA260301001", musteriAdi: "TOLGA UYSAL",            musteriTel: "555 981 40 77", aciklama: "", atanan: "NACİ YILMAZ", yapilanlar: [] },
   { id: 7,  baslik: "BORA RONA",             pano: "yapildi",      etiket: "Hatırlatma", tarih: "01.08.2026 18:00", siparisKodu: "TR260731004", musteriAdi: "BORA RONA",          musteriTel: "555 392 05 83", aciklama: "Ücret belirlendiği halde müşteri ödeme yapmadı. Siparişinin ücretlendirildiği hatırlatılacak!", atanan: "eistatistik ANALİZÖR", yapilanlar: [] },
   { id: 8,  baslik: "Eğitim",                    pano: "yapildi",      etiket: "Acil",       tarih: "01.08.2026 12:38", siparisKodu: "TR260716007", musteriAdi: "OĞUZ KARACA",      musteriTel: "555 770 31 76", aciklama: "Tekrar aradım, tel kullanılmamakta, ödeme yapmadı. Sistemden yazmıştım dönüş yok, iptal ediyorum.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
   { id: 9,  baslik: "Eğitim",                    pano: "yapildi",      etiket: "Acil",       tarih: "01.08.2026 12:43", siparisKodu: "TR260723004", musteriAdi: "MERT HIZIR",        musteriTel: "555 354 81 05", aciklama: "Henüz düşünme aşamasındayım dedi. Salı günü tekrar arayacağım, netleşmiş olacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 10, baslik: "Bilgilendirme",              pano: "yapildi",      etiket: "Düşük Öncelikli", tarih: "28.07.2026 10:15", siparisKodu: "SA260722001", musteriAdi: "NEHİR ÖZKAN", musteriTel: "555 764 99 54", aciklama: "Analiz tamamlandı, müşteriye bildirim gönderildi.", atanan: "NACİ MURAT", yapilanlar: [] },
+  { id: 10, baslik: "Bilgilendirme",              pano: "yapildi",      etiket: "Düşük Öncelikli", tarih: "28.07.2026 10:15", siparisKodu: "SA260722001", musteriAdi: "NEHİR ÖZKAN", musteriTel: "555 764 99 54", aciklama: "Analiz tamamlandı, müşteriye bildirim gönderildi.", atanan: "NACİ YILMAZ", yapilanlar: [] },
 ];
 
 // ── Atanabilir kullanıcılar (Admin + Analistler) ─────────────────────────────
 interface AtanabilirKullanici { value: string; label: string; rol: "Admin" | "Analist" | "Asistan"; }
 const ATANABILIR: AtanabilirKullanici[] = [
   { value: "KEREM MURAT",           label: "Kerem Murat",           rol: "Admin"    },
-  { value: "NACİ MURAT",            label: "Naci Murat",            rol: "Analist"  },
+  { value: "NACİ YILMAZ",            label: "Naci Yılmaz",            rol: "Analist"  },
   { value: "SÜMEYYE İNAN",          label: "Sümeyye İnan",          rol: "Analist"  },
   { value: "MEHMET MEŞE",           label: "Mehmet Meşe",           rol: "Analist"  },
   { value: "ALİHSAN ŞÜKÜR",         label: "Alihsan Şükür",         rol: "Analist"  },

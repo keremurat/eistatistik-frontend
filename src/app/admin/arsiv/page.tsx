@@ -61,7 +61,7 @@ const PREFIX_LABELS: Record<string, string> = {
 };
 
 const customers = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "TOLGA UYSAL", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR"];
-const analysts  = ["Yasin Yılmaz", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar"];
+const analysts  = ["Yasin Yıldırım", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar"];
 const fees      = ["1.200 ₺", "850 ₺", "2.400 ₺", "650 ₺", "3.100 ₺", "1.750 ₺", "500 ₺", "4.200 ₺"];
 const prefixes  = ["SA", "PA", "DS", "PR"];
 
@@ -100,9 +100,9 @@ const tabs: { key: TabKey; label: string }[] = [
 const ACTIVITY_ROWS: ActivityRow[] = [
   { v: 1, time: "15/01/2026 09:12", actor: "BÜŞRA NUR GÖR(customer)", code: "—",          title: "Hemşirelik tez analizi", status: "{}",          ilkUcret: "0", sonUcret: "0", odemeDurumu: "false", odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "2", musteriId: "8",  analizorId: "6050", parentId: "—", kuponId: "—", kuponZamani: "—" },
   { v: 2, time: "15/01/2026 09:12", actor: "BÜŞRA NUR GÖR(customer)", code: "SA260115005", title: "—",                     status: "—",           ilkUcret: "—", sonUcret: "—", odemeDurumu: "—",     odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",  analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 3, time: "15/01/2026 10:44", actor: "Yasin Yılmaz(analyst)",   code: "—",          title: "—",                     status: "{working}",   ilkUcret: "—", sonUcret: "1200", odemeDurumu: "—",  odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",  analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
+  { v: 3, time: "15/01/2026 10:44", actor: "Yasin Yıldırım(analyst)",   code: "—",          title: "—",                     status: "{working}",   ilkUcret: "—", sonUcret: "1200", odemeDurumu: "—",  odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",  analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
   { v: 4, time: "17/01/2026 14:20", actor: "BÜŞRA NUR GÖR(customer)", code: "—",          title: "—",                     status: "—",           ilkUcret: "—", sonUcret: "—",   odemeDurumu: "true", odemeZamani: "17.01.2026 14:20", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",  analizorId: "—", parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 5, time: "19/01/2026 11:00", actor: "Yasin Yılmaz(analyst)",   code: "—",          title: "—",                     status: "{delivered}", ilkUcret: "—", sonUcret: "—",   odemeDurumu: "—",   odemeZamani: "—", teslimatZamani: "19.01.2026 11:00", teslimatTipi: "2", musteriId: "—", analizorId: "—", parentId: "—", kuponId: "—", kuponZamani: "—" },
+  { v: 5, time: "19/01/2026 11:00", actor: "Yasin Yıldırım(analyst)",   code: "—",          title: "—",                     status: "{delivered}", ilkUcret: "—", sonUcret: "—",   odemeDurumu: "—",   odemeZamani: "—", teslimatZamani: "19.01.2026 11:00", teslimatTipi: "2", musteriId: "—", analizorId: "—", parentId: "—", kuponId: "—", kuponZamani: "—" },
 ];
 
 // ── Modal: Aktivite Günlüğü ───────────────────────────────────────

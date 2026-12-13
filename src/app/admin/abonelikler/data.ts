@@ -17,7 +17,7 @@ export const ABONELIKLER: Abonelik[] = [
   { id: 3, musteri: "Nehir Ekinci", durum: "Pasif", baslangic: "20.11.2025", bitis: "20.11.2026", ucret: 1800, odeme: "Bekliyor" },
   { id: 4, musteri: "Umut Ünal", durum: "Aktif", baslangic: "08.03.2026", bitis: "08.03.2027", ucret: 3600, odeme: "Ödendi" },
   { id: 5, musteri: "Bora Yalçın", durum: "İptal", baslangic: "14.09.2025", bitis: "14.09.2026", ucret: 1800, odeme: "Başarısız" },
-  { id: 6, musteri: "Naci Murat", durum: "Aktif", baslangic: "01.02.2026", bitis: "01.02.2027", ucret: 2400, odeme: "Ödendi" },
+  { id: 6, musteri: "Naci Yılmaz", durum: "Aktif", baslangic: "01.02.2026", bitis: "01.02.2027", ucret: 2400, odeme: "Ödendi" },
   { id: 7, musteri: "Rabia Aktaş", durum: "Pasif", baslangic: "17.12.2025", bitis: "17.12.2026", ucret: 1800, odeme: "Bekliyor" },
   { id: 8, musteri: "Fatih Akar", durum: "Aktif", baslangic: "25.01.2026", bitis: "25.01.2027", ucret: 3600, odeme: "Ödendi" },
   { id: 9, musteri: "Arda Duman", durum: "Aktif", baslangic: "09.02.2026", bitis: "09.02.2027", ucret: 2400, odeme: "Ödendi" },

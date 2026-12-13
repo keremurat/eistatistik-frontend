@@ -24,7 +24,7 @@ export const customerOptions = [
 ];
 
 export const assigneeOptions = [
-  { value: "naci-murat", label: "Naci Murat" },
+  { value: "naci-murat", label: "Naci Yılmaz" },
   { value: "rabia-aktas", label: "Rabia Aktaş" },
   { value: "fatih-akar", label: "Fatih Akar" },
   { value: "aliihsan-sukur", label: "Aliihsan Şükür" },
@@ -32,7 +32,7 @@ export const assigneeOptions = [
 ];
 
 export const defaultAppointments: Appointment[] = [
-  { id: "RDV-2401", title: "Tez veri analizi kapsam görüşmesi", customerId: "kerem-murat", customer: "Kerem Murat", assigneeId: "naci-murat", assignee: "Naci Murat", start: "2026-07-28T14:30:00", end: "2026-07-28T15:00:00", description: "Analiz kapsamı ve teslimat planı görüşüldü.", status: "tamamlandi" },
+  { id: "RDV-2401", title: "Tez veri analizi kapsam görüşmesi", customerId: "kerem-murat", customer: "Kerem Murat", assigneeId: "naci-murat", assignee: "Naci Yılmaz", start: "2026-07-28T14:30:00", end: "2026-07-28T15:00:00", description: "Analiz kapsamı ve teslimat planı görüşüldü.", status: "tamamlandi" },
   { id: "RDV-2402", title: "Power analizi ön değerlendirme", customerId: "yesim-yaptirmis", customer: "Gaye Coşkun", assigneeId: "rabia-aktas", assignee: "Rabia Aktaş", start: "2026-07-24T11:00:00", end: "2026-07-24T11:30:00", description: "Örneklem ve etki büyüklüğü bilgileri değerlendirildi.", status: "tamamlandi" },
   { id: "RDV-2403", title: "Online mentörlük görüşmesi", customerId: "ayse-kaya", customer: "Nehir Ekinci", assigneeId: "fatih-akar", assignee: "Fatih Akar", start: "2026-07-18T16:00:00", end: "2026-07-18T17:00:00", description: "Araştırma yöntemi ve raporlama planı ele alındı.", status: "tamamlandi" },
   { id: "RDV-2404", title: "Graphical Abstract içerik toplantısı", customerId: "mehmet-arslan", customer: "Umut Ünal", assigneeId: "aliihsan-sukur", assignee: "Aliihsan Şükür", start: "2026-07-11T10:00:00", end: "2026-07-11T10:45:00", description: "Görsel anlatı ve teslim dosyaları değerlendirildi.", status: "tamamlandi" },

@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { ServiceOption, ServiceStatus, ServiceType } from "./serviceTypeData";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -104,6 +105,7 @@ export function ServiceTypeEditor({
   return (
     <div className="fav-page stype-page">
       <Link className="fav-back" href="/admin/siparis-turleri"><Icon name="back" size={16} />Sipariş türlerine dön</Link>
+      <FormPageTitle create="Yeni sipariş türü" edit="Sipariş türünü düzenle" />
       <form className="stype-layout" onSubmit={handleSubmit}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

@@ -10,6 +10,7 @@ import { TimePicker } from "../../components/TimePicker";
 import { useToast } from "../../components/ToastProvider";
 import { Duyuru, DuyuruDurum, readAnnouncements, writeAnnouncements } from "./data";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const TOOLS: { label: string; title: string; wrap: [string, string] }[] = [
   { label: "B", title: "Kalın", wrap: ["**", "**"] },
@@ -122,6 +123,7 @@ export function DuyuruForm({ mode, initial = {}, basePath = "/admin/duyurular", 
   const content = (
     <div className="fav-page stype-page">
       <Link className="fav-back" href={basePath}><Icon name="back" size={16} />Duyuru listesine dön</Link>
+      <FormPageTitle create="Yeni duyuru" edit="Duyuruyu düzenle" />
       <form className="stype-layout" onSubmit={save}>
         <div className="stype-stack">
           <section className="fav-card stype-section">

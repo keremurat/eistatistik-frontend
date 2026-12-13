@@ -1,0 +1,30 @@
+/*
+ * Tek başlık ve buton ölçeği (design.md §1.1). Giriş yapılmış ekranlarda aynı türdeki başlık ve birincil buton
+ * her rolde aynı boyuttadır. Bu dosya en son yüklenir; eski sayfaya özel boyutların üzerine yazar.
+ */
+:root {
+  --title-page: clamp(1.7rem, 2vw, 2rem);      /* liste, katalog, takvim, görüşmeler, form sayfaları */
+  --title-detail: clamp(1.1rem, 1.35vw, 1.3rem); /* sipariş / eğitim / ayarlar detay kartı */
+}
+
+/* Sayfa başlığı */
+.customer-shell :is(.orders-hero, .fav-head:not(.cd-head), .analyst-calendar-hero, .education-heading, .favorite-category-create-header, .guide-create-header, .ur-page-header) h1,
+.customer-shell .admin-dash :is(.orders-hero, .favorite-category-create-header, .guide-create-header, .education-heading, .ur-page-header) h1,
+.customer-shell .fav-form-title {
+  margin:0; color:var(--navy); font-size:var(--title-page); font-weight:500; line-height:1.2; letter-spacing:-.03em;
+}
+.customer-shell .fav-form-title { margin:.35rem 0 .1rem; }
+.customer-shell .course-detail-intro h1 { font-size:clamp(1.85rem, 2.2vw, 2.2rem); font-weight:500; letter-spacing:-.03em; }
+
+/* Detay kartı başlığı: müşteri ve personel sipariş detayı, ayarlar. */
+.customer-shell .detail-hero .detail-title h1,
+.customer-shell .order-detail .admin-detail-hero .detail-title h1,
+.customer-shell .settings-main > header h1 {
+  font-size:var(--title-detail); font-weight:550; line-height:1.35; letter-spacing:-.02em;
+}
+
+/* Birincil buton: her rolde aynı yükseklik, köşe ve yazı. */
+.customer-shell :is(.orders-create, .fav-save, .settings-save, .btn-save, .request-submit-button) {
+  min-height:42px; border-radius:12px; font-size:.9rem; font-weight:650;
+}
+.customer-shell .settings-scroll .settings-save { min-height:42px; }

@@ -20,7 +20,7 @@ export default function EducationCatalogPage() {
 
   return <EducationShell>
     <header className="education-heading">
-      <div><div className="orders-title"><h1>Eğitim Kataloğu</h1><span className="orders-count">{courses.length} eğitim</span></div><p>İhtiyacınıza uygun programı inceleyin; satın almadan önce tüm içeriği görün.</p></div>
+      <div><div className="orders-title"><h1>Eğitim Kataloğu</h1><span className="orders-count">{courses.length} eğitim</span></div></div>
       <Link className="education-secondary" href="/egitimler">Eğitimlerime dön</Link>
     </header>
     <nav className="education-view-tabs"><Link href="/egitimler">Eğitimlerim</Link><Link className="active" href="/egitimler/katalog">Eğitim kataloğu</Link></nav>

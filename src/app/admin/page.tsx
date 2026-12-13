@@ -40,7 +40,7 @@ const taskGroups: { key: string; title: string; tone: string; items: Task[] }[] 
     title: "Yapılıyor",
     tone: "#1775a9",
     items: [
-      { title: "Ek analiz ücreti", meta: "Tolga Uysal · Naci Murat" },
+      { title: "Ek analiz ücreti", meta: "Tolga Uysal · Naci Yılmaz" },
       { title: "Hatırlatma araması", meta: "Ozan Rona · Sümeyye İnan" },
     ],
   },
@@ -49,7 +49,7 @@ const taskGroups: { key: string; title: string; tone: string; items: Task[] }[] 
     title: "Tamamlananlar",
     tone: "#22a89a",
     items: [
-      { title: "Sipariş teslimi", meta: "Sena Rona · Naci Murat" },
+      { title: "Sipariş teslimi", meta: "Sena Rona · Naci Yılmaz" },
       { title: "Rapor teslim", meta: "Ece Merter" },
       { title: "IDP ek analiz teslim", meta: "Doruk Coşkun" },
     ],
@@ -68,7 +68,7 @@ const statGroups: StatGroup[] = [
     href: "/admin/siparisler",
     items: [
       { code: "SA260731014", title: "Doktora tezi analizi", who: "Rabia Aktaş", when: "Bugün 16:00", urgent: true },
-      { code: "DS260731008", title: "Araştırma planı danışmanlığı", who: "Naci Murat", when: "Bugün 15:30", urgent: true },
+      { code: "DS260731008", title: "Araştırma planı danışmanlığı", who: "Naci Yılmaz", when: "Bugün 15:30", urgent: true },
       { code: "PA260731003", title: "Örneklem büyüklüğü hesabı", who: "Mehmet Meşe", when: "Bugün 14:00", urgent: true },
       { code: "SA260801004", title: "Makale veri analizi", who: "Fatih Akar", when: "1 Ağustos 11:00" },
       { code: "SA260803011", title: "Geçerlilik analizi", who: "Ertuğrul Gümüşsu", when: "3 Ağustos 10:00" },
@@ -84,7 +84,7 @@ const statGroups: StatGroup[] = [
       { code: "SA260720001", title: "Anket analizi", who: "Esra Öztürk", when: "24 Temmuz", urgent: true },
       { code: "SA260718002", title: "Ek analiz teslim", who: "Rabia Aktaş", when: "28 Temmuz", urgent: true },
       { code: "SA260715003", title: "İlave istatistik raporu", who: "Aliihsan Şükür", when: "29 Temmuz", urgent: true },
-      { code: "DS260710006", title: "Tez danışmanlığı", who: "Naci Murat", when: "30 Temmuz", urgent: true },
+      { code: "DS260710006", title: "Tez danışmanlığı", who: "Naci Yılmaz", when: "30 Temmuz", urgent: true },
     ],
   },
   {
@@ -120,7 +120,7 @@ const statGroups: StatGroup[] = [
     href: "/admin/siparisler",
     items: [
       { code: "SA260728001", title: "IDP ek tablo", who: "Rabia Aktaş", when: "Doruk Coşkun" },
-      { code: "SA260722003", title: "Ek grafik", who: "Naci Murat", when: "Melis Duman" },
+      { code: "SA260722003", title: "Ek grafik", who: "Naci Yılmaz", when: "Melis Duman" },
     ],
   },
   {
@@ -130,8 +130,8 @@ const statGroups: StatGroup[] = [
     hint: "Ücretli",
     href: "/admin/siparisler",
     items: [
-      { code: "SA260301001", title: "Ek analiz ücreti", who: "Naci Murat", when: "9.600 TL · Tolga Uysal" },
-      { code: "SA260801001", title: "Ek model", who: "Naci Murat", when: "Sinan Bilgin" },
+      { code: "SA260301001", title: "Ek analiz ücreti", who: "Naci Yılmaz", when: "9.600 TL · Tolga Uysal" },
+      { code: "SA260801001", title: "Ek model", who: "Naci Yılmaz", when: "Sinan Bilgin" },
     ],
   },
   {

@@ -9,6 +9,7 @@ import { TimePicker } from "../../components/TimePicker";
 import { useToast } from "../../components/ToastProvider";
 import { Bulten, readBultenler, writeBultenler } from "./data";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { FormPageTitle } from "../../components/FormPageTitle";
 
 const ICONS = {
   back: "back",
@@ -78,6 +79,7 @@ export function BultenForm({ mode, initial = {}, basePath = "/admin/bultenler" }
     <AdminShell>
       <div className="fav-page stype-page">
         <Link className="fav-back" href={basePath}><Icon name="back" size={16} />Bültenlere dön</Link>
+      <FormPageTitle create="Yeni bülten" edit="Bülteni düzenle" />
         <form className="stype-layout" onSubmit={save}>
           <div className="stype-stack">
             <section className="fav-card stype-section">
