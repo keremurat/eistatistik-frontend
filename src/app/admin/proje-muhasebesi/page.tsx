@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { AdminShell } from "../AdminShell";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const DIRECTIONS = ["Gelen", "Giden"];
 
@@ -21,9 +22,9 @@ const USERS = [
 ];
 
 const ICONS = {
-  currency: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm40-68a28,28,0,0,1-28,28h-4v8a8,8,0,0,1-16,0v-8H104a8,8,0,0,1,0-16h36a12,12,0,0,0,0-24H116a28,28,0,0,1,0-56h4V72a8,8,0,0,1,16,0v8h16a8,8,0,0,1,0,16H116a12,12,0,0,0,0,24h24A28,28,0,0,1,168,148Z",
-  clipboard: "M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM128,32a32,32,0,0,0-32,32,8,8,0,0,0,8,8h48a8,8,0,0,0,8-8A32,32,0,0,0,128,32Zm72,184V48H176v8a24,24,0,0,1-24,24H104A24,24,0,0,1,80,56V48H56V216Z",
-} as const;
+  currency: "currency",
+  clipboard: "orders",
+} as const satisfies Record<string, MenuIconName>;
 
 type FormState = {
   projeAdi: string;
@@ -38,9 +39,7 @@ const EMPTY: FormState = { projeAdi: "", islemTipi: "", birim: "", tutar: "", ku
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

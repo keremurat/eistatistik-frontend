@@ -5,18 +5,17 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { Bulten, Icerik, readBultenler, readIcerikler, writeIcerikler } from "../data";
+import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  news: "M216,40H40A16,16,0,0,0,24,56V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,56H216V80H40ZM216,192H40V96H216Zm-16-24a8,8,0,0,1-8,8H152a8,8,0,0,1,0-16h40A8,8,0,0,1,200,168Z",
-  caret: "M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z",
-} as const;
+  back: "back",
+  news: "news",
+  caret: "chevronRight",
+} as const satisfies Record<string, MenuIconName>;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

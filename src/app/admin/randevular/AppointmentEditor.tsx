@@ -6,6 +6,7 @@ import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { TimePicker } from "../../components/TimePicker";
 import { Appointment, AppointmentStatus, assigneeOptions, customerOptions, parseAppointmentDate } from "./appointmentData";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const STATUS_OPTIONS = [
   { value: "planlandi", label: "Planlandı" },
@@ -14,11 +15,11 @@ const STATUS_OPTIONS = [
 ];
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  calendar: "M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM48,48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48ZM208,208H48V96H208V208Z",
-  video: "M164,72V184a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V72a8,8,0,0,1,8-8H156A8,8,0,0,1,164,72Zm68.16,1.83a8,8,0,0,0-8.16,0l-40,24A8,8,0,0,0,180,104v48a8,8,0,0,0,4,6.93l40,24a8,8,0,0,0,12-6.93V80A8,8,0,0,0,232.16,73.83Z",
-  refresh: "M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h28.69L189.23,72.57a80,80,0,1,0,1.67,114.78,8,8,0,0,1,11,11.64,96,96,0,1,1-2-137.4L224,84.69V56a8,8,0,0,1,16,0Z",
-} as const;
+  back: "back",
+  calendar: "calendar",
+  video: "video",
+  refresh: "refresh",
+} as const satisfies Record<string, MenuIconName>;
 
 export type AppointmentDraft = {
   title: string;
@@ -34,9 +35,7 @@ export type AppointmentDraft = {
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { MESSAGE_VARIABLES, MessageTemplate, previewMessage } from "./messageTemplateData";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  envelope: "M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z",
-} as const;
+  back: "back",
+  envelope: "mail",
+} as const satisfies Record<string, MenuIconName>;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

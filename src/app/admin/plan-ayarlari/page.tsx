@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AdminShell } from "../AdminShell";
 import { useToast } from "../../components/ToastProvider";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const STORAGE_KEY = "eistatistik.plan-settings.v1";
 const ACTIVE_SUBSCRIBERS = 42;
@@ -17,15 +18,13 @@ const DEFAULT = {
 type Settings = typeof DEFAULT;
 
 const ICONS = {
-  card: "M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM32,64H224v32H32ZM224,192H32V112H224v80Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Z",
-  chart: "M224,200H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,8,8H224a8,8,0,0,0,0-16ZM80,176V120a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm48,0V88a8,8,0,0,1,16,0v88a8,8,0,0,1-16,0Zm48,0V56a8,8,0,0,1,16,0v120a8,8,0,0,1-16,0Z",
-} as const;
+  card: "card",
+  chart: "chart",
+} as const satisfies Record<string, MenuIconName>;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

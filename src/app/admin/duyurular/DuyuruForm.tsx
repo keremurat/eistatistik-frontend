@@ -9,6 +9,7 @@ import { SystemDropdown } from "../../components/SystemDropdown";
 import { TimePicker } from "../../components/TimePicker";
 import { useToast } from "../../components/ToastProvider";
 import { Duyuru, DuyuruDurum, readAnnouncements, writeAnnouncements } from "./data";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const TOOLS: { label: string; title: string; wrap: [string, string] }[] = [
   { label: "B", title: "Kalın", wrap: ["**", "**"] },
@@ -23,9 +24,9 @@ const TOOLS: { label: string; title: string; wrap: [string, string] }[] = [
 ];
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  megaphone: "M248,120a48.05,48.05,0,0,0-40-47.32V72a8,8,0,0,0-8-8H160.2a4,4,0,0,1-3.2-1.6l-23.48-31.3A16,16,0,0,0,120.45,24H72A16,16,0,0,0,56,40V80H32a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16H56v8a32,32,0,0,0,32,32h8a8,8,0,0,0,8-8V176h16.45a16,16,0,0,0,13.07-6.79l23.48-31.3a4,4,0,0,1,3.2-1.6H200a8,8,0,0,0,8-8v-.68A48.05,48.05,0,0,0,248,120ZM72,40h48.45l16.8,22.4A8,8,0,0,0,143.73,66H72ZM88,192H88a16,16,0,0,1-16-16v-8h16Zm120-72H143.73a8,8,0,0,0-6.48,3.31L113.45,160H32V96H200Zm32-8a32,32,0,0,1-16,27.71V92.29A32,32,0,0,1,240,112Z",
-} as const;
+  back: "back",
+  megaphone: "megaphone",
+} as const satisfies Record<string, MenuIconName>;
 
 type Props = {
   mode: "ekle" | "duzenle";
@@ -36,9 +37,7 @@ type Props = {
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

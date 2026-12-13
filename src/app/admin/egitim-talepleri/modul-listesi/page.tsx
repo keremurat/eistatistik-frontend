@@ -5,28 +5,23 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { Modul, readModules } from "./data";
+import { MenuIcon } from "../../../components/MenuIcon";
 
 function PlusIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z" />
-    </svg>
+    <MenuIcon name="plus" size={16} />
   );
 }
 
 function Caret() {
   return (
-    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z" />
-    </svg>
+    <MenuIcon name="chevronRight" size={16} />
   );
 }
 
 function Stack() {
   return (
-    <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64ZM32,192V104H224v88Z" />
-    </svg>
+    <MenuIcon name="layers" size={18} />
   );
 }
 
@@ -60,7 +55,7 @@ export default function ModulListesiPage() {
 
         <section className="fav-card" aria-label="Modül listesi">
           <label className="fav-search">
-            <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" /></svg>
+            <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Modül adı, adres veya açıklama ara" aria-label="Modüllerde ara" />
           </label>
 

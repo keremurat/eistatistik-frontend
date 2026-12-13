@@ -8,6 +8,7 @@ import { SystemDropdown } from "../../../components/SystemDropdown";
 import { useToast } from "../../../components/ToastProvider";
 import { Kullanici, KullaniciDurum, KullaniciRol, readUsers, writeUsers } from "../data";
 import { useFeature } from "@/lib/features";
+import { MenuIcon } from "../../../components/MenuIcon";
 
 type Section = "ozet" | "siparisler" | "egitimler" | "aktivite" | "cari" | "duzenle";
 
@@ -98,7 +99,7 @@ export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetim
 
   return (
     <div className="fav-page">
-      <Link className="fav-back" href={basePath}><svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z" /></svg>Kullanıcı listesine dön</Link>
+      <Link className="fav-back" href={basePath}><MenuIcon name="back" size={16} />Kullanıcı listesine dön</Link>
       <header className="fav-head">
         <div>
           <h1>{user.adSoyad}</h1>

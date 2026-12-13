@@ -5,28 +5,23 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
 import { listRoles, type RoleRecord } from "@/lib/api/roles";
+import { MenuIcon } from "../../components/MenuIcon";
 
 function PlusIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z" />
-    </svg>
+    <MenuIcon name="plus" size={16} />
   );
 }
 
 function Caret() {
   return (
-    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z" />
-    </svg>
+    <MenuIcon name="chevronRight" size={16} />
   );
 }
 
 function Shield() {
   return (
-    <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.38,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.3-13.66,67.32-40.34,89.06A128.4,128.4,0,0,1,128,223.62a128.27,128.27,0,0,1-39.67-22.56C61.65,179.32,48,149.3,48,112V56H208Z" />
-    </svg>
+    <MenuIcon name="role" size={18} />
   );
 }
 
@@ -60,7 +55,7 @@ export default function RolYonetimiPage() {
 
         <section className="fav-card" aria-label="Rol listesi">
           <label className="fav-search">
-            <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" /></svg>
+            <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rol adı veya açıklama ara" aria-label="Rollerde ara" />
           </label>
 

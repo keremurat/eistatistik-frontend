@@ -5,17 +5,16 @@ import { useParams } from "next/navigation";
 import { AdminShell } from "../../AdminShell";
 import { ABONELIKLER, formatUcret } from "../data";
 import { KULLANICILAR } from "../../kullanici-yonetimi/data";
+import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  card: "M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM32,64H224v32H32ZM224,192H32V112H224v80Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Z",
-} as const;
+  back: "back",
+  card: "card",
+} as const satisfies Record<string, MenuIconName>;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

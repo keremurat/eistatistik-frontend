@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { formatTutar, IndirimKodu } from "./data";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const TYPES = [
   { value: "percentage", label: "Yüzde" },
@@ -12,17 +13,15 @@ const TYPES = [
 ];
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  tag: "M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96.62,96L48,132.69V48h84.69L240,155.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z",
-} as const;
+  back: "back",
+  tag: "tag",
+} as const satisfies Record<string, MenuIconName>;
 
 export type DiscountDraft = Omit<IndirimKodu, "id">;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

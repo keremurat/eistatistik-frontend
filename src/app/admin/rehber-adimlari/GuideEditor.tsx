@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { GuideDirection, GuideStep, GuideStepType } from "./guideData";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const TOOLS = [
   { label: "B", before: "**", after: "**", title: "Kalın" },
@@ -29,10 +30,10 @@ const DIRECTIONS = [
 ];
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  map: "M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.18,99.58,32.25a8,8,0,0,0-5.16,0L28.92,54.25A8,8,0,0,0,24,62V200a8,8,0,0,0,11.06,7.37l61.13-22.36,61.35,30.93a8.06,8.06,0,0,0,5.16,0l65.5-22a8,8,0,0,0,5.8-7.69V56A8,8,0,0,0,228.92,49.69ZM96,48.81l48,24.2V207.19l-48-24.2ZM40,66.25l40-13.48V178.64L40,192.12Zm176,123.5-40,13.48V78.36l40-13.48Z",
-  image: "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z",
-} as const;
+  back: "back",
+  map: "map",
+  image: "image",
+} as const satisfies Record<string, MenuIconName>;
 
 export type GuideDraft = {
   title: string;
@@ -48,9 +49,7 @@ export type GuideDraft = {
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

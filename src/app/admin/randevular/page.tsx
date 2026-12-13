@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
 import { Appointment, readAppointments } from "./appointmentData";
+import { MenuIcon } from "../../components/MenuIcon";
 
 type Tab = "upcoming" | "past";
 
 function PlusIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z" />
-    </svg>
+    <MenuIcon name="plus" size={16} />
   );
 }
 
@@ -19,17 +18,13 @@ const MEET_URL = "https://meet.google.com/";
 
 function MeetIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M164,72V184a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V72a8,8,0,0,1,8-8H156A8,8,0,0,1,164,72Zm68.16,1.83a8,8,0,0,0-8.16,0l-40,24A8,8,0,0,0,180,104v48a8,8,0,0,0,4,6.93l40,24a8,8,0,0,0,12-6.93V80A8,8,0,0,0,232.16,73.83Z" />
-    </svg>
+    <MenuIcon name="video" size={12} />
   );
 }
 
 function Caret() {
   return (
-    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z" />
-    </svg>
+    <MenuIcon name="chevronRight" size={16} />
   );
 }
 
@@ -84,7 +79,7 @@ export default function AppointmentsPage() {
 
         <section className="fav-card" aria-label="Randevu listesi">
           <label className="fav-search">
-            <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" /></svg>
+            <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Başlık, müşteri, kişi veya ID ara" aria-label="Randevularda ara" />
           </label>
           <div className="role-heads" role="tablist" aria-label="Randevu durumu">

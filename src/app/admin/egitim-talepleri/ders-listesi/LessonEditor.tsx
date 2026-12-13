@@ -5,20 +5,19 @@ import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { SystemDropdown } from "../../../components/SystemDropdown";
 import { Ders, LessonFile, MODULE_OPTIONS } from "./data";
+import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
 
 const ICONS = {
-  back: "M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z",
-  play: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm36.44-94.66-48-32A8,8,0,0,0,104,88v80a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32Z",
-  file: "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z",
-} as const;
+  back: "back",
+  play: "play",
+  file: "file",
+} as const satisfies Record<string, MenuIconName>;
 
 export type LessonDraft = Omit<Ders, "id">;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 

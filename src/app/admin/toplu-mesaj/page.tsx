@@ -5,11 +5,12 @@ import { AdminShell } from "../AdminShell";
 import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
+import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
 const ICONS = {
-  funnel: "M230.6,49.53A15.81,15.81,0,0,0,216,40H40A16,16,0,0,0,28.19,66.76l.08.09L96,139.17V216a16,16,0,0,0,24.87,13.32l32-21.33A16,16,0,0,0,160,194.66V139.17l67.74-72.32.08-.09A15.8,15.8,0,0,0,230.6,49.53ZM146.18,130.58A8,8,0,0,0,144,136v58.66L112,216V136a8,8,0,0,0-2.16-5.47L40,48H216Z",
-  send: "M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0,.07L118.42,153l45.77-45.77a8,8,0,0,0-11.31-11.31L107.1,141.68,28.08,98.2l.07,0,.14,0L216,40Z",
-} as const;
+  funnel: "funnel",
+  send: "send",
+} as const satisfies Record<string, MenuIconName>;
 
 const ORDER_TYPES = [
   { value: "graphical-abstract", label: "Graphical Abstract" },
@@ -56,9 +57,7 @@ const ORDERS = [
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
+    <MenuIcon name={ICONS[name]} size={size} />
   );
 }
 
