@@ -611,20 +611,22 @@
 .services .serviceCard:hover{transform:translateY(-3px);border-color:transparent;box-shadow:0 0 0 1px rgba(72,156,234,.25),0 22px 44px -28px rgba(19,43,70,.32)}
 .services .serviceCard::before,.services .serviceCard::after{content:none}
 .services .serviceCard>.serviceCardInner{align-self:stretch;width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;font-size:inherit;font-weight:inherit;overflow:hidden;border-radius:19px;background:#fff;color:inherit}
-.services .serviceMedia{min-width:0;position:relative;height:208px;padding:1.1rem 1.1rem 0;display:flex;align-items:flex-start;overflow:hidden;background:linear-gradient(180deg,#eef4f8,#f6f9fb);mask-image:linear-gradient(180deg,#000 82%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent)}
+.services .serviceMedia{min-width:0;position:relative;height:208px;padding:3rem 1.1rem 0;display:flex;align-items:flex-start;overflow:hidden;background:linear-gradient(180deg,#eef4f8,#f6f9fb);mask-image:linear-gradient(180deg,#000 82%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent)}
 .services .serviceMedia > *{width:100%;min-width:0;flex:1 1 auto;transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .services .serviceCard:hover .serviceMedia > *{transform:translateY(-4px)}
-.serviceBody{padding:1.1rem 1.25rem 1.25rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
+.serviceBody{padding:1rem 1.25rem 1.1rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
 .serviceBody small{color:#1775a9;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .services .serviceBody h3{max-width:none;margin:0;color:#141b23;font-size:1.15rem;font-weight:650;line-height:1.25;letter-spacing:-.02em}
 .services .serviceBody p{max-width:none;margin:0;color:var(--muted);font-weight:500;font-size:.86rem;line-height:1.55}
-.serviceMore{margin-top:auto;padding-top:.6rem;display:inline-flex;align-items:center;gap:.4rem;color:#1775a9;font-size:.84rem;font-weight:650}
-.serviceMore svg{transition:transform .22s ease}
-.services .serviceCard:hover .serviceMore svg{transform:translateX(3px)}
+.services .serviceCard>.serviceCardInner{position:relative}
+.serviceOpen{position:absolute;top:.75rem;right:.75rem;z-index:2;display:inline-flex;align-items:center;gap:.3rem;padding:.38rem .7rem;border-radius:9px;background:#fff;color:#1775a9;font-size:.78rem;font-weight:650;box-shadow:0 0 0 1px rgba(19,43,70,.08),0 6px 16px -10px rgba(19,43,70,.45);transition:background-color .2s ease,color .2s ease}
+.serviceOpen svg{transition:transform .2s ease}
+.services .serviceCard:hover .serviceOpen{background:#1775a9;color:#fff}
+.services .serviceCard:hover .serviceOpen svg{transform:translateX(2px)}
 .services .sectionHead h2{font-size:clamp(2.3rem,4vw,3.6rem)}
 @media(max-width:1024px){.services .serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.services .serviceGrid{grid-template-columns:1fr}.services .serviceMedia{height:196px}}
-@media(prefers-reduced-motion:reduce){.services .serviceCard,.services .serviceMedia > *{transition:none}.services .serviceCard:hover,.services .serviceCard:hover .serviceMedia > *{transform:none}}
+@media(prefers-reduced-motion:reduce){.serviceOpen,.serviceOpen svg,.services .serviceCard,.services .serviceMedia > *{transition:none}.services .serviceCard:hover,.services .serviceCard:hover .serviceMedia > *{transform:none}}
 
 /* Karşılaştırma: İstabot landing tablosunun eistatistik uyarlaması */
 .comparison .centerHead{margin-bottom:2.6rem}

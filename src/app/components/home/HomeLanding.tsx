@@ -700,12 +700,12 @@ export function HomeLanding() {
             {services.map((service) => (
               <article className={`${styles.serviceCard} ${styles.reveal}`} key={service.title}>
                 <Link href={service.href} className={styles.serviceCardInner} aria-label={`${service.title} hizmetini inceleyin`}>
+                  <span className={styles.serviceOpen} aria-hidden="true">İncele <Icon name="arrow" size={14} /></span>
                   <div className={styles.serviceMedia}><ServiceMock kind={service.visual} /></div>
                   <div className={styles.serviceBody}>
                     <small>{service.tag}</small>
                     <h3>{service.title}</h3>
                     <p>{service.copy}</p>
-                    <span className={styles.serviceMore}>Hizmeti inceleyin <Icon name="arrow" size={16} /></span>
                   </div>
                 </Link>
               </article>
