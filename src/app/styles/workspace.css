@@ -1008,3 +1008,8 @@ button:focus-visible,a:focus-visible { outline:3px solid #69b9dc; outline-offset
 /* Hizmet kataloğu kartları: eski PNG illüstrasyonları yerine landing ile aynı `ServiceMock` ürün önizlemesi. */
 .service-illustration.service-mock-visual { height:150px; margin:0 0 .85rem; padding:.85rem .85rem 0; display:block; overflow:hidden; border-radius:10px; background:linear-gradient(180deg,#eef4f8,#f6f9fb); mask-image:linear-gradient(180deg,#000 78%,transparent); -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent); }
 .service-card:hover .service-mock-visual { background:linear-gradient(180deg,#e7f0f6,#f3f7fa); }
+
+/* Yazışma paneli: yazma kutusunun üst boşluğu panelin dışına taşmasın (margin collapse); kutu panelin içinde
+   her yönden eşit boşlukla durur. */
+.messages-panel { display:flow-root; }
+.messages-panel > .message-composer { margin:1rem 1rem 0; }
