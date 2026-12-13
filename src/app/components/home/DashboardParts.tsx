@@ -2,6 +2,13 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { useFeature } from "@/lib/features";
+
+/** Fiyatla ilgili satırlar (`price: true`) yalnızca `price_visibility` bayrağı açık rollerde gösterilir (design.md §0.8). */
+function usePriceFilter<T extends { price?: boolean }>(items: T[]): T[] {
+  const priceVisible = useFeature("price_visibility");
+  return priceVisible ? items : items.filter(item => !item.price);
+}
 
 // Rol anasayfalarının ortak parçaları (design.md §7.6.2.2 "Rol anasayfaları"). Müşteri anasayfasında kurulan
 // `cd-*` dili; her rol yalnızca kendi verisini ve bağlantılarını verir. Her kart ve satır, ilgili listenin
@@ -58,10 +65,11 @@ export function DashStats({ items, label }: { items: DashStat[]; label: string }
   </section>;
 }
 
-export type DashAgendaItem = { time: string; sub: string; tone: DashTone; type: string; title: string; copy: string; meta?: string[]; action: string; href: string; primary?: boolean };
+export type DashAgendaItem = { price?: boolean; time: string; sub: string; tone: DashTone; type: string; title: string; copy: string; meta?: string[]; action: string; href: string; primary?: boolean };
 
 /** "Bugün" akışı: saat kolonu, sol renk çizgili gövde, tür çipi ve doğrudan aksiyon. */
-export function DashAgenda({ id, title = "Bugün", badge, items }: { id: string; title?: string; badge: string; items: DashAgendaItem[] }) {
+export function DashAgenda({ id, title = "Bugün", badge, items: allItems }: { id: string; title?: string; badge: string; items: DashAgendaItem[] }) {
+  const items = usePriceFilter(allItems);
   return <section className="fav-card cd-today" aria-labelledby={id}>
     <header className="cd-card-head"><h2 id={id}>{title}</h2><span className="fav-count">{badge}</span></header>
     <ol className="cd-agenda">
@@ -79,10 +87,11 @@ export function DashAgenda({ id, title = "Bugün", badge, items }: { id: string;
   </section>;
 }
 
-export type DashWorkItem = { code: string; name: string; status: string; tone: DashTone; next: string; progress?: number; href: string; icon?: DashIconName };
+export type DashWorkItem = { price?: boolean; code: string; name: string; status: string; tone: DashTone; next: string; progress?: number; href: string; icon?: DashIconName };
 
 /** İş / sipariş satırları: kimlik, durum çipi + sonraki adım, ilerleme. */
-export function DashWorkList({ id, title, link, items }: { id: string; title: string; link?: { label: string; href: string }; items: DashWorkItem[] }) {
+export function DashWorkList({ id, title, link, items: allItems }: { id: string; title: string; link?: { label: string; href: string }; items: DashWorkItem[] }) {
+  const items = usePriceFilter(allItems);
   return <section className="fav-card cd-analyses" aria-labelledby={id}>
     <header className="cd-card-head"><h2 id={id}>{title}</h2>{link && <Link className="cd-text-link" href={link.href}>{link.label} <DashIcon name="arrow" size={15} /></Link>}</header>
     <ul className="fav-list cd-analysis-list">
@@ -101,13 +110,14 @@ export function DashWorkList({ id, title, link, items }: { id: string; title: st
   </section>;
 }
 
-export type DashUpdate = { id: string; icon: DashIconName; title: string; code?: string; context: string; when: string; href: string; unread?: boolean };
+export type DashUpdate = { price?: boolean; id: string; icon: DashIconName; title: string; code?: string; context: string; when: string; href: string; unread?: boolean };
 
 /**
  * Son güncellemeler: önce ne olduğu, altında ilgili sipariş numarası ve bağlam. Satır, olayın gerçekleştiği yere
  * (ör. siparişin dosyalar ya da yazışma bölümüne) doğrudan gider.
  */
-export function DashUpdates({ id = "cd-updates-title", items, className = "" }: { id?: string; items: DashUpdate[]; className?: string }) {
+export function DashUpdates({ id = "cd-updates-title", items: allItems, className = "" }: { id?: string; items: DashUpdate[]; className?: string }) {
+  const items = usePriceFilter(allItems);
   const [readAll, setReadAll] = useState(false);
   const unread = readAll ? 0 : items.filter(item => item.unread).length;
   return <section className={`fav-card cd-updates ${className}`.trim()} aria-labelledby={id}>

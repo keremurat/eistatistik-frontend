@@ -214,7 +214,10 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
   const { isFav, toggle: toggleFavorite } = useFavorites();
   const favorite = isFav(orderCode);
   const favoritesOn = useFeature("favorites");
-  const visibleSidebarItems = audience === "analizor" ? analystSidebarItems : audience === "admin" ? adminSidebarItems : staffSidebarItems;
+  // Fiyat bilgisi bayrağı (design.md §0.8): kapalı rollerde ücret/ödeme bölümleri ve tutarlar gösterilmez.
+  const priceVisible = useFeature("price_visibility");
+  const roleSidebarItems = audience === "analizor" ? analystSidebarItems : audience === "admin" ? adminSidebarItems : staffSidebarItems;
+  const visibleSidebarItems = priceVisible ? roleSidebarItems : roleSidebarItems.filter((item) => item.key !== "pricing" && item.key !== "payment");
   const backHref = audience === "analizor" ? "/analizor/islerim" : audience === "asistan" ? "/asistan/siparisler" : audience === "editor" ? "/editor/siparisler" : "/admin/siparisler";
 
   useEffect(() => {
@@ -245,7 +248,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
           </div>
           <div className="admin-hero-actions">
             {favoritesOn && <button className={`admin-action-btn favorite-action${favorite ? " selected" : ""}`} aria-pressed={favorite} onClick={() => { toggleFavorite({ id: orderCode, label: orderTitle, code: orderCode, sub: audience === "analizor" ? "İşlerim" : "Sipariş", href: pathname }); toast.success(favorite ? "Sipariş favorilerden çıkarıldı." : "Sipariş favorilere eklendi."); }}><Icon name="star" size={15} />{favorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}</button>}
-            <button className="admin-action-btn" onClick={() => setActionModal("discount")}><Icon name="percent" size={15} />İndirim Kodu Tanımla</button>
+            {priceVisible && <button className="admin-action-btn" onClick={() => setActionModal("discount")}><Icon name="percent" size={15} />İndirim Kodu Tanımla</button>}
             <button className="admin-action-btn accent" onClick={() => setActionModal("assignment")}><Icon name="assign" size={15} />Görev Ata</button>
           </div>
         </header>
@@ -264,11 +267,11 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
           </aside>
 
           <section className="detail-content">
-            {section === "overview"  && <OverviewSection onSection={setSection} />}
+            {section === "overview"  && <OverviewSection onSection={setSection} priceVisible={priceVisible} sections={visibleSidebarItems.map((item) => item.key)} />}
             {audience === "admin" && section === "settings" && <SpecialSettingsSection orderTitle={orderTitle} />}
             {section === "items"     && <FilesSection />}
-            {audience !== "analizor" && section === "pricing" && <PricingSection price={servicePrice} onSave={setServicePrice} />}
-            {audience !== "analizor" && section === "payment" && <PaymentSection method={paymentMethod} onMethod={setPaymentMethod} price={servicePrice} />}
+            {audience !== "analizor" && priceVisible && section === "pricing" && <PricingSection price={servicePrice} onSave={setServicePrice} />}
+            {audience !== "analizor" && priceVisible && section === "payment" && <PaymentSection method={paymentMethod} onMethod={setPaymentMethod} price={servicePrice} />}
             {section === "messages"  && <MessagesSection />}
             {section === "results"   && <AnalysisResultsSection />}
             {audience !== "analizor" && section === "analyst" && <AnalystSection />}
@@ -284,7 +287,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
 }
 
 /* ─── Sipariş Ayrıntıları ─────────────────────────────────────── */
-function OverviewSection({ onSection }: { onSection: (s: AdminSection) => void }) {
+function OverviewSection({ onSection, priceVisible, sections }: { onSection: (s: AdminSection) => void; priceVisible: boolean; sections: AdminSection[] }) {
   const orderFiles = [
     { name: "Çalışma Planı.docx", size: "0.02 MB" },
     { name: "Makale 1.pdf",        size: "1.36 MB" },
@@ -309,7 +312,7 @@ function OverviewSection({ onSection }: { onSection: (s: AdminSection) => void }
           <div><dt>Müşteri Adı Soyadı</dt><dd className="order-detail-customer">ECE GÜNER</dd></div>
           <div><dt>Sipariş Tarihi</dt><dd>31.07.2026</dd></div>
           <div><dt>Teslimat Tarihi</dt><dd>06.08.2026</dd></div>
-          <div><dt>Ücretlendirme</dt><dd className="order-detail-paid"><MaskedNum>7.700,00 TL (Ödendi)</MaskedNum></dd></div>
+          {priceVisible && <div><dt>Ücretlendirme</dt><dd className="order-detail-paid"><MaskedNum>7.700,00 TL (Ödendi)</MaskedNum></dd></div>}
           <div><dt>Teslimat Şekli</dt><dd>Power analizi için tek bir teslimat şekli bulunmaktadır</dd></div>
           <div><dt>Teslimat Süresi</dt><dd><MaskedNum>4 iş günü analiz süresi ve 5. iş günü sonu teslimat</MaskedNum></dd></div>
         </dl>
@@ -335,12 +338,12 @@ function OverviewSection({ onSection }: { onSection: (s: AdminSection) => void }
         <PanelHeading eyebrow="BAĞLANTI" title="İlgili Sipariş" />
         <div className="order-detail-table-scroll">
           <table className="admin-table">
-            <thead><tr><th>ID</th><th>Sipariş Kodu</th><th>Başlık</th><th>Ücret</th><th>Oluşturulma</th><th>Durum</th></tr></thead>
+            <thead><tr><th>ID</th><th>Sipariş Kodu</th><th>Başlık</th>{priceVisible && <th>Ücret</th>}<th>Oluşturulma</th><th>Durum</th></tr></thead>
             <tbody><tr>
               <td>26737</td>
               <td><strong className="order-detail-code">PA260731006</strong></td>
               <td>Yetişkinlerde Oral Hijyen Davranışları, Algılanan Engeller ve Motivasyon</td>
-              <td className="order-detail-numeric"><MaskedNum>7.700,00 TL</MaskedNum></td>
+              {priceVisible && <td className="order-detail-numeric"><MaskedNum>7.700,00 TL</MaskedNum></td>}
               <td>31.07.2026</td>
               <td><span className="t-status active">Yapılıyor</span></td>
             </tr></tbody>
@@ -351,7 +354,7 @@ function OverviewSection({ onSection }: { onSection: (s: AdminSection) => void }
       <section className="detail-panel">
         <PanelHeading eyebrow="HIZLI ERİŞİM" title="Bölümlere Git" />
         <div className="order-detail-quick-links">
-          {(["items","pricing","payment","messages","results","analyst"] as AdminSection[]).map((key) => {
+          {(["items","pricing","payment","messages","results","analyst"] as AdminSection[]).filter((key) => sections.includes(key)).map((key) => {
             const item = sidebarItems.find((s) => s.key === key)!;
             return <button key={key} className="context-action" onClick={() => onSection(key)}><Icon name={item.icon} size={15} />{item.label}<Icon name="arrow" size={14} /></button>;
           })}
@@ -590,6 +593,7 @@ function AdminPaymentApprovalModal({ price, onClose, onAccept }: { price: string
 
 /* ─── Yazışma ─────────────────────────────────────────────────── */
 function MessagesSection() {
+  const priceVisible = useFeature("price_visibility");
   const toast = useToast();
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<string[]>([]);
@@ -610,10 +614,10 @@ function MessagesSection() {
         <article className="customer-message"><div><strong>ECE GÜNER <small>09:34</small></strong><p>Merhaba, güncel Excel dosyasını Sipariş Kalemleri bölümüne ekledim.</p></div></article>
         <article className="expert-message"><span>NY</span><div><strong>Yasin Yılmaz <small>09:21</small></strong><p>Merhaba, dosyayı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
         <div className="thread-day"><span>31 Temmuz 2026</span></div>
-        <details className="system-event offer-event" open>
+        {priceVisible && <details className="system-event offer-event" open>
           <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
           <dl><div><dt>Teklif tutarı</dt><dd><MaskedNum>7.700,00 TL</MaskedNum></dd></div><div><dt>Durum</dt><dd>Ödeme bekleniyor</dd></div></dl>
-        </details>
+        </details>}
         <details className="system-event">
           <summary><span className="system-event-marker"><Icon name="check" size={14} /></span><div><small>Sistem hareketi</small><strong>Sipariş oluşturuldu</strong><time>31.07.2026 14:34</time></div><i>Ayrıntılar</i></summary>
           <dl><div><dt>Hizmet</dt><dd>Power analizi</dd></div><div><dt>Teslimat süresi</dt><dd><MaskedNum>4 iş günü</MaskedNum></dd></div></dl>

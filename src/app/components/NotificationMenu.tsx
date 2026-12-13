@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useFeature } from "@/lib/features";
 
 type NotificationIconName = "bell" | "file" | "calendar" | "message" | "card";
 
@@ -24,6 +25,8 @@ type NotificationItem = {
   /** İlgili sipariş numarası; varsa başlığın altında ilk sırada gösterilir. */
   code?: string;
   meta: string;
+  /** Fiyat/ödeme bildirimi: yalnızca `price_visibility` açık rollerde gösterilir. */
+  price?: boolean;
   /** Olayın gerçekleştiği yer: liste sekmesi (`?tab=`) ya da sipariş bölümü (`?section=`). */
   href: string;
   read: boolean;
@@ -46,7 +49,7 @@ const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
       { id: "musteri-dosya", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", meta: "Regresyon analizi · 18 dakika önce", href: `${customerOrder}?section=deliveries`, read: false },
       { id: "musteri-gorusme", icon: "calendar", title: "Görüşmeniz planlandı", code: "SA260723002", meta: "24 Temmuz, 14:30 · Google Meet", href: "/gorusmelerim?tab=upcoming", read: false },
       { id: "musteri-mesaj", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", meta: "Yüksek lisans tezi analizi · Dün", href: `${customerOrder}?section=messages`, read: true },
-      { id: "musteri-teklif", icon: "card", title: "Ücret teklifiniz hazır", code: "DS260723008", meta: "Güç analizi danışmanlığı · Dün", href: `${customerOrder}?section=payment`, read: true },
+      { id: "musteri-teklif", price: true, icon: "card", title: "Ücret teklifiniz hazır", code: "DS260723008", meta: "Güç analizi danışmanlığı · Dün", href: `${customerOrder}?section=payment`, read: true },
     ],
   },
   analizor: {
@@ -63,7 +66,7 @@ const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
     items: [
       { id: "asistan-teslim", icon: "bell", title: "Teslim süresi geçen siparişler var", meta: "10 sipariş kontrol bekliyor", href: "/asistan/siparisler?tab=action", read: false },
       { id: "asistan-yanit", icon: "message", title: "Müşteri yeni yanıt gönderdi", code: "SA260803014", meta: "Kerem Murat · 12 dakika önce", href: "/asistan/siparisler/SA260803014?section=messages", read: false },
-      { id: "asistan-odeme", icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/asistan/siparisler/DS260731008?section=payment", read: true },
+      { id: "asistan-odeme", price: true, icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/asistan/siparisler/DS260731008?section=payment", read: true },
       { id: "asistan-takvim", icon: "calendar", title: "Bugünün iş planı hazır", meta: "14 açık görev", href: "/asistan/yonetim/gorev-listesi", read: true },
     ],
   },
@@ -71,7 +74,7 @@ const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
     allHref: "/admin",
     items: [
       { id: "admin-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260731014", meta: "İstatistiksel veri analizi · 5 dakika önce", href: adminOrder, read: false },
-      { id: "admin-odeme", icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", meta: "Dekont kontrolü gerekli · 14 dakika önce", href: `${adminOrder}?section=payment`, read: false },
+      { id: "admin-odeme", price: true, icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", meta: "Dekont kontrolü gerekli · 14 dakika önce", href: `${adminOrder}?section=payment`, read: false },
       { id: "admin-kullanici", icon: "bell", title: "Yeni kullanıcı kaydı", meta: "Müşteri hesabı · 1 saat önce", href: "/admin/kullanici-yonetimi", read: true },
       { id: "admin-takvim", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", meta: "Analizör görüşmesi · Dün", href: `${adminOrder}?section=appointments`, read: true },
     ],
@@ -80,7 +83,7 @@ const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
     allHref: "/editor",
     items: [
       { id: "editor-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260807003", meta: "İstatistiksel veri analizi · 5 dakika önce", href: "/editor/siparisler/SA260807003", read: false },
-      { id: "editor-odeme", icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/editor/siparisler/DS260731008?section=payment", read: false },
+      { id: "editor-odeme", price: true, icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/editor/siparisler/DS260731008?section=payment", read: false },
       { id: "editor-teslim", icon: "file", title: "Analizör teslimat dosyası ekledi", code: "SA260801009", meta: "Regresyon analizi · Dün", href: "/editor/siparisler/SA260801009?section=delivery", read: true },
     ],
   },
@@ -96,8 +99,9 @@ export function NotificationMenu({ role = "musteri" }: { role?: NotificationRole
     admin: [],
   });
   const menuRef = useRef<HTMLDivElement>(null);
+  const priceVisible = useFeature("price_visibility");
   const config = notificationConfigs[role];
-  const notifications = config.items.map((notification) => ({
+  const notifications = config.items.filter((notification) => priceVisible || !notification.price).map((notification) => ({
     ...notification,
     read: notification.read || readIdsByRole[role].includes(notification.id),
   }));

@@ -10,6 +10,7 @@ import { use, useEffect, useRef, useState } from "react";
 import { pickParam, useParamState, type PageSearchParams } from "../../../lib/queryState";
 import { copyText } from "../../utils/clipboard";
 import { useToast } from "../../components/ToastProvider";
+import { useFeature } from "@/lib/features";
 
 type Section = "overview" | "files" | "payment" | "messages" | "deliveries" | "appointments" | "extra";
 type IconName = "arrow" | "back" | "bell" | "book" | "calendar" | "card" | "check" | "clock" | "copy" | "download" | "file" | "home" | "invoice" | "message" | "plus" | "search" | "spark" | "upload" | "video";
@@ -156,6 +157,7 @@ function PanelHeading({ eyebrow, title, description }: { eyebrow: string; title:
 }
 
 function Overview({ onPayment }: { onPayment: () => void }) {
+  const priceVisible = useFeature("price_visibility");
   const steps = [
     ["Talep oluşturuldu", "23 Tem · 23:11", "done"], ["Teklif hazırlandı", "24 Tem · 09:18", "current"],
     ["Ödeme", "Bekleniyor", ""], ["Analiz", "Sırada", ""], ["Teslim", "Planlandı", ""],
@@ -163,12 +165,12 @@ function Overview({ onPayment }: { onPayment: () => void }) {
   return <div className="detail-stack">
     <section className="overview-status">
       <div><p className="eyebrow light">SONRAKİ ADIM</p><h2>Teklifinizi inceleyip ödemeyi tamamlayın</h2><p>Ödemeniz onaylandığında analiz süreci otomatik olarak başlayacak.</p></div>
-      <button onClick={onPayment}>5.000 TL öde <Icon name="arrow" size={16} /></button>
+      <button onClick={onPayment}>{priceVisible ? "5.000 TL öde" : "Ödemeye git"} <Icon name="arrow" size={16} /></button>
     </section>
     <section className="detail-panel"><PanelHeading eyebrow="SÜREÇ" title="Sipariş durumu" /><div className="detail-timeline">{steps.map(([title,date,state]) => <div className={state} key={title}><span>{state === "done" ? <Icon name="check" size={14} /> : ""}</span><strong>{title}</strong><small>{date}</small></div>)}</div></section>
     <section className="detail-panel"><PanelHeading eyebrow="AYRINTILAR" title="Sipariş bilgileri" /><dl className="detail-facts">
       <div><dt>Sipariş tarihi</dt><dd>23 Temmuz 2026</dd></div><div><dt>Seçilen teslimat</dt><dd>12 saat</dd></div>
-      <div><dt>Planlanan teslim</dt><dd>Ödeme sonrası belirlenir</dd></div><div><dt>Toplam ücret</dt><dd>5.000 TL</dd></div>
+      <div><dt>Planlanan teslim</dt><dd>Ödeme sonrası belirlenir</dd></div>{priceVisible && <div><dt>Toplam ücret</dt><dd>5.000 TL</dd></div>}
       <div><dt>Ödeme durumu</dt><dd className="warning">Ödeme bekleniyor</dd></div><div><dt>Teslimat yöntemi</dt><dd>Rapor dosyası + videolu anlatım</dd></div>
     </dl></section>
     <section className="detail-panel"><PanelHeading eyebrow="İLK DOSYALAR" title="Talep sırasında yüklenen dosyalar" /><div className="initial-file"><FileTypeIcon filename="orneklem_verileri.xlsx" /><div><strong>orneklem_verileri.xlsx</strong><small>1,8 MB · 23 Temmuz 2026</small></div><button><Icon name="download" size={17} />İndir</button></div></section>
@@ -237,6 +239,7 @@ function Files() {
 }
 
 function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: (value: "transfer" | "card") => void }) {
+  const priceVisible = useFeature("price_visibility");
   const toast = useToast();
   const [discountOpen, setDiscountOpen] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
@@ -288,7 +291,7 @@ function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: 
   </section><aside className="payment-summary">
     <p className="eyebrow">ÖDEME ÖZETİ</p>
     <h2>Güç analizi danışmanlığı</h2>
-    <dl className="payment-price-lines"><div><dt>Hizmet bedeli</dt><dd>5.000 TL</dd></div><div><dt>İndirim</dt><dd className={discountState === "success" ? "discounted" : ""}>{discountState === "success" ? "−500 TL" : "0 TL"}</dd></div></dl>
+    {priceVisible && <><dl className="payment-price-lines"><div><dt>Hizmet bedeli</dt><dd>5.000 TL</dd></div><div><dt>İndirim</dt><dd className={discountState === "success" ? "discounted" : ""}>{discountState === "success" ? "−500 TL" : "0 TL"}</dd></div></dl>
     <div className={`discount-entry summary-discount ${discountOpen ? "open" : ""}`}>
       <button className="discount-trigger" onClick={() => setDiscountOpen(value => !value)} aria-expanded={discountOpen}>
         <span>%</span><strong>İndirim kodu gir</strong><i>{discountOpen ? "−" : "+"}</i>
@@ -298,7 +301,7 @@ function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: 
         <button onClick={applyDiscount} disabled={!discountCode.trim()}>Uygula</button>
       </div>}
     </div>
-    <dl className="payment-total"><div className="total"><dt>Toplam</dt><dd>{discountState === "success" ? "4.500 TL" : "5.000 TL"}</dd></div></dl>
+    <dl className="payment-total"><div className="total"><dt>Toplam</dt><dd>{discountState === "success" ? "4.500 TL" : "5.000 TL"}</dd></div></dl></>}
     <p>Fatura bilgilerinizi ödeme öncesinde Fatura bölümünden düzenleyebilirsiniz.</p>
   </aside>
   {cardAgreementOpen && <PaymentAgreementModal context="card" onClose={() => setCardAgreementOpen(false)} onAccept={() => { setCardAgreementAccepted(true); setCardAgreementOpen(false); }} />}
@@ -356,6 +359,7 @@ function PaymentAgreementModal({ context, onClose, onAccept }: { context: "card"
 }
 
 function Messages() {
+  const priceVisible = useFeature("price_visibility");
   const toast = useToast();
   const [message, setMessage] = useState("");
   const [sentMessages, setSentMessages] = useState<string[]>([]);
@@ -389,7 +393,7 @@ function Messages() {
       <div className="thread-day"><span>24 Temmuz 2026</span></div>
       <details className="system-event offer-event">
         <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
-        <dl><div><dt>Teklif tutarı</dt><dd>5.000 TL</dd></div><div><dt>Durum</dt><dd>Onayınız ve ödemeniz bekleniyor</dd></div></dl>
+        <dl>{priceVisible && <div><dt>Teklif tutarı</dt><dd>5.000 TL</dd></div>}<div><dt>Durum</dt><dd>Onayınız ve ödemeniz bekleniyor</dd></div></dl>
       </details>
       <div className="thread-day"><span>23 Temmuz 2026</span></div>
       <details className="system-event" open>

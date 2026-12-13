@@ -203,6 +203,7 @@ const ACTIVITY_ROWS: ActivityRow[] = [
 
 // ── Modal: Aktivite Günlüğü ────────────────────────────────────────
 function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () => void }) {
+  const priceVisible = useFeature("price_visibility");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -225,8 +226,9 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
               <thead>
                 <tr>
                   <th>Versiyon</th><th>İşlem Zamanı</th><th>İşlemi Yapan Kullanıcı</th>
-                  <th>Kod</th><th>Başlık</th><th>Durum</th><th>İlk Ücret</th><th>Son Ücret</th>
-                  <th>Ödeme Durumu</th><th>Ödeme Zamanı</th><th>Teslimat Zamanı</th>
+                  <th>Kod</th><th>Başlık</th><th>Durum</th>
+                  {priceVisible && <><th>İlk Ücret</th><th>Son Ücret</th><th>Ödeme Durumu</th><th>Ödeme Zamanı</th></>}
+                  <th>Teslimat Zamanı</th>
                   <th>Teslimat Tipi</th><th>Müşteri ID</th><th>Analizör ID</th>
                   <th>Parent ID</th><th>Kupon ID</th><th>Kupon Zamanı</th>
                 </tr>
@@ -240,10 +242,12 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
                     <td className={row.code !== "—" ? "dm-order-code" : undefined}>{row.code}</td>
                     <td>{row.title}</td>
                     <td><code className="dm-status-code">{row.status}</code></td>
-                    <td className="dm-cell-center">{row.ilkUcret}</td>
-                    <td className="dm-cell-center">{row.sonUcret}</td>
-                    <td>{row.odemeDurumu}</td>
-                    <td>{row.odemeZamani}</td>
+                    {priceVisible && <>
+                      <td className="dm-cell-center">{row.ilkUcret}</td>
+                      <td className="dm-cell-center">{row.sonUcret}</td>
+                      <td>{row.odemeDurumu}</td>
+                      <td>{row.odemeZamani}</td>
+                    </>}
                     <td>{row.teslimatZamani}</td>
                     <td className="dm-cell-center">{row.teslimatTipi}</td>
                     <td className="dm-cell-center">{row.musteriId}</td>

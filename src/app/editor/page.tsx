@@ -17,18 +17,18 @@ const stats: DashStat[] = [
 const agenda: DashAgendaItem[] = [
   { time: "09:30", sub: "7 sipariş", tone: "red", type: "Teslim kontrolü", title: "Teslim süresi geçen siparişleri inceleyin", copy: "En eski gecikme · SA260720001 · 24 Temmuz", action: "Siparişleri aç", href: `${orders}?tab=action`, primary: true },
   { time: "11:00", sub: "İçerik", tone: "amber", type: "İçerik yönetimi", title: "Eğitim içeriklerini kontrol edin", copy: "Güncellenmesi beklenen içerikler bulunuyor", action: "İçerikleri aç", href: "/editor/egitim-talepleri/egitim-listesi" },
-  { time: "14:30", sub: "49 talep", tone: "blue", type: "Ek analiz", title: "Yeni ek analiz taleplerini sınıflandırın", copy: "Ücret belirlenmesi bekleyenler önce", action: "Talepleri aç", href: `${orders}?tab=active` },
+  { time: "14:30", sub: "49 talep", tone: "blue", type: "Ek analiz", title: "Yeni ek analiz taleplerini sınıflandırın", copy: "Kapsam değerlendirmesi bekleyenler önce", action: "Talepleri aç", href: `${orders}?tab=active` },
 ];
 
 const watchlist: DashWorkItem[] = [
   { code: "SA260720001 · Esra Öztürk", name: "Anket analizi", status: "Teslim tarihi geçti", tone: "red", next: "24 Temmuz · analizöre hatırlatın", href: order("SA260720001", "analyst") },
-  { code: "TA260731002 · Tolga Uysal", name: "Yeni analiz talebi", status: "Ücretlendirme bekliyor", tone: "amber", next: "Teklif hazırlanmadı", href: order("TA260731002", "pricing") },
+  { price: true, code: "TA260731002 · Tolga Uysal", name: "Yeni analiz talebi", status: "Ücretlendirme bekliyor", tone: "amber", next: "Teklif hazırlanmadı", href: order("TA260731002", "pricing") },
   { code: "SA260801009 · Barış Ünal", name: "Regresyon analizi ve yorumlama", status: "Teslime hazır", tone: "green", next: "Analizör raporu eklendi", href: order("SA260801009", "delivery") },
 ];
 
 const updates: DashUpdate[] = [
   { id: "order", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260807003", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: order("SA260807003"), unread: true },
-  { id: "payment", icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", context: "Dekont kontrolü bekliyor", when: "40 dakika önce", href: order("DS260731008", "payment"), unread: true },
+  { id: "payment", price: true, icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", context: "Dekont kontrolü bekliyor", when: "40 dakika önce", href: order("DS260731008", "payment"), unread: true },
   { id: "delivery", icon: "upload", title: "Analizör teslimat dosyası ekledi", code: "SA260801009", context: "Regresyon analizi", when: "Dün", href: order("SA260801009", "delivery") },
 ];
 

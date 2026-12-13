@@ -67,6 +67,10 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
    Mevcut bayraklar: `favorites` (Favoriler; müşteri için kullanılmaz) ve `price_visibility` (Fiyat bilgisi;
    varsayılan yalnız müşteri + yönetici, yönetici kilitli açık). Bayrak yetki değildir; yalnızca arayüzü gizler.
    Şimdilik yapılandırma tarayıcıda tutulur; kalıcılık ve hassas verinin kapalı rollere gönderilmemesi backend işidir.
+   `price_visibility` kapalı rolde gizlenenler: sipariş detayında `Güncel Ücret Belirle` ve `Ödeme` bölümleri, ücret
+   satırı/kolonu, `İndirim Kodu Tanımla`, yazışmadaki "Ücret teklifi" hareketi, sipariş aktivite günlüğündeki ücret ve
+   ödeme kolonları, kullanıcı detayındaki `Cari` sekmesi ve ödeme istatistikleri, anasayfa ve bildirimlerde
+   `price: true` işaretli satırlar. Süreç adımı adları ("Ücret belirlendi") tutar içermediği için kalır.
 ---
 
 ## 1. Tasarım token'ları

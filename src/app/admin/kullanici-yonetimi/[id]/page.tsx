@@ -7,6 +7,7 @@ import { AdminShell } from "../../AdminShell";
 import { SystemDropdown } from "../../../components/SystemDropdown";
 import { useToast } from "../../../components/ToastProvider";
 import { Kullanici, KullaniciDurum, KullaniciRol, readUsers, writeUsers } from "../data";
+import { useFeature } from "@/lib/features";
 
 type Section = "ozet" | "siparisler" | "egitimler" | "aktivite" | "cari" | "duzenle";
 
@@ -50,6 +51,7 @@ export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetim
   const toast = useToast();
   const [user, setUser] = useState<Kullanici | null | undefined>(undefined);
   const [section, setSection] = useState<Section>("ozet");
+  const priceVisible = useFeature("price_visibility");
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -85,6 +87,8 @@ export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetim
     router.push(basePath);
   }
 
+  // Fiyat bilgisi bayrağı kapalı rollerde (design.md §0.8) cari hesap ve tutarlar gösterilmez.
+  const visibleSections = SECTIONS.filter((item) => priceVisible || item.key !== "cari");
   const counts: Partial<Record<Section, number>> = {
     siparisler: user.siparisler.length,
     egitimler: user.egitimTalepleri.length,
@@ -104,7 +108,7 @@ export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetim
       </header>
 
       <div className="role-heads" role="tablist" aria-label="Kullanıcı bölümleri">
-        {SECTIONS.map((item) => (
+        {visibleSections.map((item) => (
           <button key={item.key} type="button" role="tab" aria-selected={section === item.key} className={section === item.key ? "on" : ""} onClick={() => setSection(item.key)}>
             {item.label}
             {counts[item.key] !== undefined && <span>{counts[item.key]}</span>}
@@ -112,17 +116,17 @@ export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetim
         ))}
       </div>
 
-      {section === "ozet" && <Summary user={user} />}
-      {section === "siparisler" && <Orders user={user} />}
+      {section === "ozet" && <Summary user={user} priceVisible={priceVisible} />}
+      {section === "siparisler" && <Orders user={user} priceVisible={priceVisible} />}
       {section === "egitimler" && <Courses user={user} />}
       {section === "aktivite" && <Activity user={user} />}
-      {section === "cari" && <Ledger user={user} />}
+      {section === "cari" && priceVisible && <Ledger user={user} />}
       {section === "duzenle" && <Editor key={user.id} user={user} onSave={save} onDelete={remove} />}
     </div>
   );
 }
 
-function Summary({ user }: { user: Kullanici }) {
+function Summary({ user, priceVisible }: { user: Kullanici; priceVisible: boolean }) {
   const paid = user.cariHareketler.filter((item) => item.tur === "odeme").map((item) => item.tutar);
   const total = paid.reduce((sum, value) => sum + value, 0);
   const average = user.siparisler.length ? Math.round(total / user.siparisler.length) : 0;
@@ -138,6 +142,7 @@ function Summary({ user }: { user: Kullanici }) {
     ["İl / İlçe", user.il ? `${user.il}${user.ilce ? ` / ${user.ilce}` : ""}` : ""],
     ["Adres", user.adres],
   ].filter((item) => item[1]);
+  const moneyStats = new Set(["Minimum ödeme", "Maksimum ödeme", "Toplam ödeme", "Ortalama ücret"]);
   const stats = [
     ["Toplam sipariş", `${user.siparisler.length} adet`],
     ["Minimum ödeme", paid.length ? money(Math.min(...paid)) : "—"],
@@ -147,7 +152,7 @@ function Summary({ user }: { user: Kullanici }) {
     ["Aktivite", `${user.aktivite.length} kayıt`],
     ["Ortalama ücret", average ? money(average) : "0 TL"],
     ["Kayıt tarihi", user.kayitTarihi],
-  ];
+  ].filter(([label]) => priceVisible || !moneyStats.has(label));
 
   return (
     <div className="stype-stack">
@@ -167,7 +172,7 @@ function Summary({ user }: { user: Kullanici }) {
   );
 }
 
-function Orders({ user }: { user: Kullanici }) {
+function Orders({ user, priceVisible }: { user: Kullanici; priceVisible: boolean }) {
   return (
     <section className="fav-card stype-section">
       <header><h2>Siparişler</h2></header>
@@ -175,7 +180,7 @@ function Orders({ user }: { user: Kullanici }) {
         <div className="user-row" key={order.kod}>
           <span><strong>{order.hizmet}</strong><small>{order.kod} · {order.tarih}</small></span>
           <span className={`user-chip ${order.durum}`}>{ORDER_LABEL[order.durum]}</span>
-          <strong className="user-money">{money(order.tutar)}</strong>
+          {priceVisible && <strong className="user-money">{money(order.tutar)}</strong>}
         </div>
       ))}
     </section>
