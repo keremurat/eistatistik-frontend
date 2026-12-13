@@ -1137,6 +1137,9 @@ Kurallar `app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır:
 - **Yeni analiz talebi (personel):** `/admin|editor/yeni-analiz-talebi` eski 5 adımlı sihirbazı kullanmaz.
   Müşterinin `ServiceSelectionContent` (katalog) ve `NewRequestContent` (tek sayfa form) bileşenleri
   personel kabuğunda yeniden kullanılır; `?service=` yoksa katalog, varsa form gösterilir (§8.9).
+- **Hizmet kataloğu görselleri:** `ServiceSelectionContent` kartları eski `/service-illustrations/*.png`
+  çizimlerini kullanmaz; landing ve müşteri anasayfası karuseliyle aynı `ServiceMock` ürün önizlemesini
+  `.service-illustration.service-mock-visual` kutusunda (150px, açık mavi degrade, alt kenarda maske) gösterir.
 - **Eski müşteri raporu:** `/admin/kullanici` yeni ekran değildir; `?arama=` adına göre
   `/admin/kullanici-yonetimi/[id]` detayına, eşleşme yoksa kullanıcı listesine yönlendirir.
 

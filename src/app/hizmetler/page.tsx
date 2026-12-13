@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ServiceMock, type ServiceMockKind } from "../components/home/ServiceMock";
 import { BrandLogo } from "../components/BrandLogo";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 import { NotificationMenu } from "../components/NotificationMenu";
@@ -20,12 +21,12 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 }
 
 const services = [
-  { id:"statistical-analysis", image:"/service-illustrations/statistical-analysis-v2.png", eyebrow:"ANALİZ VE ARAŞTIRMA", title:"İstatistiksel veri analizi", description:"Tez, makale veya araştırmanızdaki veriler analiz edilir; sonuçlar akademik standartlara uygun şekilde raporlanır.", fit:"Tez, makale ve bilimsel araştırmalar için", outputs:["Analiz raporu","Sonuç tabloları","Videolu anlatım"] },
-  { id:"power-analysis", image:"/service-illustrations/power-analysis-v2.png", eyebrow:"ARAŞTIRMA PLANLAMA", title:"Power ve örneklem analizi", description:"Araştırmanız için gerekli örneklem büyüklüğü veya mevcut çalışmanızın istatistiksel gücü hesaplanır.", fit:"Araştırma planlama ve etik kurul başvuruları için", outputs:["Power raporu","Örneklem hesabı","Yöntem açıklaması"] },
-  { id:"mentoring", image:"/service-illustrations/mentoring-v2.png", eyebrow:"DANIŞMANLIK", title:"Online mentörlük", description:"Analiz yöntemi, bulguların yorumlanması veya akademik süreçle ilgili uzmanla birebir çevrim içi çalışın.", fit:"Sürecini uzmanla birlikte yürütmek isteyenler için", outputs:["Birebir görüşme","Yol haritası","Görüşme notları"] },
-  { id:"graphical-abstract", image:"/service-illustrations/graphical-abstract-v2.png", eyebrow:"AKADEMİK SUNUM", title:"Graphical abstract", description:"Çalışmanızın yöntemini ve temel bulgularını dergi standartlarına uygun tek bir görsel anlatıma dönüştürün.", fit:"Makale gönderimi ve akademik sunumlar için", outputs:["Yayın kalitesinde görsel","Revizyon","Kaynak dosya"] },
-  { id:"proforma-invoice", image:"/service-illustrations/proforma-invoice-v2.png", eyebrow:"FİNANSAL BELGE", title:"Proforma fatura", description:"Kurum, proje veya bütçe onayı süreçleriniz için hizmet kapsamını ve ücret bilgisini içeren proforma fatura talep edin.", fit:"Kurum ödemesi ve bütçe onayı gereken siparişler için", outputs:["Kurumsal proforma","Hizmet dökümü","PDF belge"] },
-  { id:"academic-mobile-app", image:"/service-illustrations/academic-mobile-app-v2.png", eyebrow:"DİJİTAL ÜRÜN", title:"Akademik mobil uygulama", description:"Akademik çalışmalarınıza yönelik mobil uygulama ihtiyacınızı paylaşın; kapsam ve geliştirme planı birlikte oluşturulsun.", fit:"Araştırma ve akademik projeler için özel mobil çözüm", outputs:["İhtiyaç analizi","Kapsam planı","Teknik değerlendirme"] },
+  { id:"statistical-analysis", mock:"analysis" as ServiceMockKind, eyebrow:"ANALİZ VE ARAŞTIRMA", title:"İstatistiksel veri analizi", description:"Tez, makale veya araştırmanızdaki veriler analiz edilir; sonuçlar akademik standartlara uygun şekilde raporlanır.", fit:"Tez, makale ve bilimsel araştırmalar için", outputs:["Analiz raporu","Sonuç tabloları","Videolu anlatım"] },
+  { id:"power-analysis", mock:"power" as ServiceMockKind, eyebrow:"ARAŞTIRMA PLANLAMA", title:"Power ve örneklem analizi", description:"Araştırmanız için gerekli örneklem büyüklüğü veya mevcut çalışmanızın istatistiksel gücü hesaplanır.", fit:"Araştırma planlama ve etik kurul başvuruları için", outputs:["Power raporu","Örneklem hesabı","Yöntem açıklaması"] },
+  { id:"mentoring", mock:"mentor" as ServiceMockKind, eyebrow:"DANIŞMANLIK", title:"Online mentörlük", description:"Analiz yöntemi, bulguların yorumlanması veya akademik süreçle ilgili uzmanla birebir çevrim içi çalışın.", fit:"Sürecini uzmanla birlikte yürütmek isteyenler için", outputs:["Birebir görüşme","Yol haritası","Görüşme notları"] },
+  { id:"graphical-abstract", mock:"figure" as ServiceMockKind, eyebrow:"AKADEMİK SUNUM", title:"Graphical abstract", description:"Çalışmanızın yöntemini ve temel bulgularını dergi standartlarına uygun tek bir görsel anlatıma dönüştürün.", fit:"Makale gönderimi ve akademik sunumlar için", outputs:["Yayın kalitesinde görsel","Revizyon","Kaynak dosya"] },
+  { id:"proforma-invoice", mock:"proforma" as ServiceMockKind, eyebrow:"FİNANSAL BELGE", title:"Proforma fatura", description:"Kurum, proje veya bütçe onayı süreçleriniz için hizmet kapsamını ve ücret bilgisini içeren proforma fatura talep edin.", fit:"Kurum ödemesi ve bütçe onayı gereken siparişler için", outputs:["Kurumsal proforma","Hizmet dökümü","PDF belge"] },
+  { id:"academic-mobile-app", mock:"app" as ServiceMockKind, eyebrow:"DİJİTAL ÜRÜN", title:"Akademik mobil uygulama", description:"Akademik çalışmalarınıza yönelik mobil uygulama ihtiyacınızı paylaşın; kapsam ve geliştirme planı birlikte oluşturulsun.", fit:"Araştırma ve akademik projeler için özel mobil çözüm", outputs:["İhtiyaç analizi","Kapsam planı","Teknik değerlendirme"] },
 ];
 
 export default function ServicesPage() {
@@ -55,7 +56,7 @@ export function ServiceSelectionContent({ requestHref = "/yeni-analiz-talebi" }:
             {services.map((service) => (
               <article className="service-card" key={service.id}>
                 <Link className="service-select-overlay" href={`${requestHref}?service=${service.id}`} aria-label={`${service.title} hizmetini seç`} />
-                <div className="service-illustration"><Image src={service.image} alt="" fill sizes="(max-width:760px) 100vw, 33vw" /></div>
+                <div className="service-illustration service-mock-visual" aria-hidden="true"><ServiceMock kind={service.mock} /></div>
                 <p className="eyebrow">{service.eyebrow}</p><h2>{service.title}</h2><p className="service-description">{service.description}</p>
                 <div className="service-fit">{service.fit}</div>
                 <ul>{service.outputs.map((output) => <li key={output}><Icon name="check" size={13} />{output}</li>)}</ul>
