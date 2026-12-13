@@ -946,12 +946,26 @@ export function HomeHeader() {
 export function HomeFooter() {
   return (
       <footer className={styles.footer} id="iletisim">
-        <div className={styles.footerMain}>
-          <div><Image src="/Beyaz e-istatistik.png" alt="eistatistik" width={230} height={54} /><p>İstatistiğe ihtiyaç duyan herkes için uzman analiz ve danışmanlık platformu.</p></div>
-          <nav aria-label="Footer bağlantıları"><Link href="/#hizmetler">Hizmetler</Link><Link href="/#surec">Nasıl çalışır?</Link><Link href="/#calisma-bicimleri">Çalışma biçimleri</Link><Link href="/#yorumlar">Yorumlar</Link><Link href="/#sss">SSS</Link><Link href="/blog">Blog</Link></nav>
-          <address><a href="mailto:info@eistatistik.com">info@eistatistik.com</a><a href="tel:+908508851256">0 (850) 885 12 56</a><span>Teknopark, Atakum / Samsun</span></address>
+        <div className={styles.footerFrame}>
+          <div className={styles.footerCard}>
+            <div className={styles.footerMain}>
+              <div className={styles.footerBrand}>
+                <Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} />
+                <p>İstatistiğe ihtiyaç duyan herkes için uzman analiz ve danışmanlık platformu.</p>
+                <Link href="/giris" className={styles.footerCta}>Talep oluştur <Icon name="arrow" size={16} /></Link>
+              </div>
+              <nav aria-label="Footer bağlantıları">
+                <h2>Keşfet</h2>
+                <Link href="/#hizmetler">Hizmetler</Link><Link href="/#surec">Nasıl çalışır?</Link><Link href="/#calisma-bicimleri">Çalışma biçimleri</Link><Link href="/#yorumlar">Yorumlar</Link><Link href="/#sss">SSS</Link><Link href="/blog">Blog</Link>
+              </nav>
+              <address>
+                <h2>İletişim</h2>
+                <a href="mailto:info@eistatistik.com">info@eistatistik.com</a><a href="tel:+908508851256">0 (850) 885 12 56</a><span>Teknopark, Atakum / Samsun</span>
+              </address>
+            </div>
+            <div className={styles.footerBottom}><span>© 2026 eistatistik</span><div><a href="/legal/kvkk-aydinlatma-metni.txt" target="_blank" rel="noopener noreferrer">KVKK Aydınlatma Metni</a><a href="/legal/uyelik-sozlesmesi.txt" target="_blank" rel="noopener noreferrer">Üyelik Sözleşmesi</a></div></div>
+          </div>
         </div>
-        <div className={styles.footerBottom}><span>© 2026 eistatistik</span><div><a href="/legal/kvkk-aydinlatma-metni.txt" target="_blank" rel="noopener noreferrer">KVKK Aydınlatma Metni</a><a href="/legal/uyelik-sozlesmesi.txt" target="_blank" rel="noopener noreferrer">Üyelik Sözleşmesi</a></div></div>
       </footer>
   );
 }
