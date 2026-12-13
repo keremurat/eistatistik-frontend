@@ -77,7 +77,7 @@ export default function AppointmentsPage() {
         <header className="fav-head">
           <div>
             <h1>Randevular <span>{appointments.length}</span></h1>
-            <p>Yaklaşan ve geçmiş görüşmeler. Satıra girince randevu açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/randevular/ekle"><PlusIcon />Yeni randevu</Link>
         </header>

@@ -85,7 +85,7 @@ export default function AnalizorDegistirPage() {
         <header className="fav-head">
           <div>
             <h1>Sipariş Analizör Değiştir</h1>
-            <p>Aktif siparişlerin tamamını bir analizörden diğerine aktarın.</p>
+            
           </div>
         </header>
 

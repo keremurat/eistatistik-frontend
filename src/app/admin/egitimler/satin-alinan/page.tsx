@@ -142,7 +142,7 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
   return <>
     <div className="admin-education-page">
       <header className="orders-hero admin-education-hero">
-        <div><div className="orders-title"><h1>Satın Alınan Eğitimler</h1><span className="orders-count">{counts.all} kayıt</span></div><p>Kayıtları, ödeme durumlarını ve kursiyer erişimlerini tek yerden yönetin.</p></div>
+        <div><div className="orders-title"><h1>Satın Alınan Eğitimler</h1><span className="orders-count">{counts.all} kayıt</span></div></div>
         <Link className="orders-create" href={`${basePath}/yeni`}>Yeni eğitim kaydı</Link>
       </header>
 

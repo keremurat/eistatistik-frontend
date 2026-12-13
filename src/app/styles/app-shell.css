@@ -1448,3 +1448,43 @@
 .customer-shell .order-detail .admin-file-info strong { font-size:.74rem; }
 .customer-shell .order-detail .admin-file-info small { font-size:.66rem; }
 .customer-shell .order-detail .admin-files-grid { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
+
+/* Analizör takvimi: gün numarasının yanında o günün kayıt sayısı. */
+.customer-shell .analyst-date-row { display:flex; align-items:center; justify-content:space-between; gap:.3rem; }
+.customer-shell .analyst-day-count { min-width:20px; height:20px; padding:0 .35rem; display:inline-grid; place-items:center; border-radius:99px; background:#eaf4f8; color:#1775a9; font-size:.68rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.customer-shell .analyst-month-cell.other .analyst-day-count { background:#f4f5f6; color:#9aa8b4; }
+.customer-shell .analyst-month-cell.other { cursor:pointer; }
+.customer-shell .analyst-week-header button.selected:not(.today) strong { color:#1775a9; }
+/* Takvim ekran yüksekliğine sığar: ayın tüm haftaları görünür, satırlar eşit bölünür; plan paneli kendi içinde kayar. */
+@media (min-width:1101px) {
+  .customer-shell .analyst-calendar-page .analyst-calendar-workspace { flex:1; min-height:0; align-items:stretch; }
+  .customer-shell .analyst-calendar-page .analyst-calendar-main { min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
+  .customer-shell .analyst-calendar-page .analyst-month-view { flex:1; min-height:0; grid-template-rows:auto; grid-auto-rows:minmax(0,1fr); }
+  .customer-shell .analyst-calendar-page .analyst-month-cell { min-height:0; }
+  .customer-shell .analyst-calendar-page .analyst-day-agenda { min-height:0; position:static; display:flex; flex-direction:column; }
+  .customer-shell .analyst-calendar-page .analyst-day-events { flex:1; min-height:0; overflow-y:auto; }
+}
+/* Görev / Görüşme Notları: iki sekme aynı boyutta; içerik uzarsa kutu içinde kayar. */
+.customer-shell .order-detail .notes-tab-body { height:240px; display:flex; flex-direction:column; overflow-y:auto; }
+.customer-shell .order-detail .meeting-form { padding:.75rem .9rem; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.6rem; }
+.customer-shell .order-detail .meeting-textarea { min-height:44px; height:44px; padding:.6rem .8rem; font-size:.84rem; line-height:1.5; resize:none; }
+.customer-shell .order-detail .meeting-save-btn { min-height:44px; padding:0 1rem; font-size:.8rem; font-weight:650; }
+.customer-shell .order-detail .meeting-notes-list { flex:1; }
+.customer-shell .order-detail .meeting-notes-empty { padding:1.6rem 1rem; }
+.customer-shell .order-detail .meeting-note-item { padding:.65rem .9rem; }
+.customer-shell .order-detail .meeting-note-text { margin:0; font-size:.84rem; line-height:1.55; }
+/* Yönetici/editör/asistan takvimi: gün numarasının yanında kayıt sayısı, hücrede en fazla 3 kayıt. */
+.customer-shell .cal-date-row { display:flex; align-items:center; justify-content:space-between; gap:.3rem; }
+.customer-shell .cal-day-count { min-width:20px; height:20px; padding:0 .35rem; display:inline-grid; place-items:center; border-radius:99px; background:#eaf4f8; color:#1775a9; font-size:.68rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.customer-shell .cal-cell-other .cal-day-count { background:#f4f5f6; color:#9aa8b4; }
+/* Takvim sayfaları (yönetici/editör/asistan) ekran yüksekliğine sığar: ayın son haftası kesilmez. */
+@media (min-width:1101px) {
+  .customer-shell > main:has(.cal-page) { display:flex; flex-direction:column; overflow:hidden; }
+  .customer-shell > main:has(.cal-page) > .st-page,.customer-shell > main:has(.cal-page) > div > .st-page { flex:1; min-height:0; height:100%; grid-template-rows:auto minmax(0,1fr); }
+  .customer-shell .st-page > .cal-page { min-height:0; height:100%; padding-bottom:0; align-items:stretch; }
+  .customer-shell .st-page > .cal-page .cal-main { min-height:0; grid-template-rows:auto minmax(0,1fr); }
+  .customer-shell .st-page > .cal-page .cal-view-wrap { min-height:0; overflow-y:auto; }
+  .customer-shell .st-page > .cal-page .cal-month { height:100%; grid-template-rows:auto; grid-auto-rows:minmax(0,1fr); }
+  .customer-shell .st-page > .cal-page .cal-cell { min-height:0; overflow:hidden; }
+  .customer-shell .st-page > .cal-page .cal-sidebar { overflow-y:auto; }
+}

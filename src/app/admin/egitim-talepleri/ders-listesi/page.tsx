@@ -53,7 +53,7 @@ export default function DersListesiPage() {
         <header className="fav-head">
           <div>
             <h1>Ders Listesi <span>{items.length}</span></h1>
-            <p>Dersler başlık, açıklama ve modülle durur. Bir satıra girince ayrıntısı açılır.</p>
+            
           </div>
           <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Yeni ders</Link>
         </header>

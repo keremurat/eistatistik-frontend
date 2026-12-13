@@ -6,7 +6,7 @@ export default function AssistantCalendarPage() {
     <AssistantHeader />
     <main className="admin-dash assistant-calendar-main">
       <div className="st-page">
-        <header className="orders-hero"><div><div className="orders-title"><h1>Takvim</h1></div><p>Sipariş teslimleri, ek analizler ve müşteri görüşmeleri tek takvimde.</p></div></header>
+        <header className="orders-hero"><div><div className="orders-title"><h1>Takvim</h1></div></div></header>
         <CalendarContent basePath="/asistan/siparisler" showOwner onePage />
       </div>
     </main>

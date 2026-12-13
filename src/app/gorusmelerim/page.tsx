@@ -41,7 +41,7 @@ export default function CustomerMeetingsPage({ searchParams }: { searchParams: P
 
     <main id="customer-meetings" className="orders-page analyst-meetings-page">
       <header className="orders-hero analyst-meetings-hero">
-        <div><div className="orders-title"><h1>Görüşmeler</h1><span className="orders-count">{meetings.length} görüşme</span></div><p>Uzmanlarınızla planlanan görüşmeleri takip edin, notlara erişin ve zamanı geldiğinde görüşmeye katılın.</p></div>
+        <div><div className="orders-title"><h1>Görüşmeler</h1><span className="orders-count">{meetings.length} görüşme</span></div></div>
         <aside className="next-meeting-card"><span className="next-meeting-icon"><VideoIcon /></span><div><small>Sıradaki görüşme</small><strong>Bugün · 14:30</strong><p>Naci Murat · 45 dakika</p></div><Link className="next-meeting-join" href={detail}>Görüşmeye katıl</Link></aside>
       </header>
 

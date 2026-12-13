@@ -42,7 +42,7 @@ export default function SiparisTurleriPage() {
         <header className="fav-head">
           <div>
             <h1>Sipariş Türleri <span>{serviceTypes.length}</span></h1>
-            <p>Hizmet kodu, açıklama ve durumu bu listede. Bir satıra girince türün ayrıntısı açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/siparis-turleri/ekle"><PlusIcon />Yeni sipariş türü</Link>
         </header>

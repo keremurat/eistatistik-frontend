@@ -97,7 +97,7 @@ export default function ArsivPage() {
         <header className="fav-head">
           <div>
             <h1>Görev Arşivi <span>{gorevler.length}</span></h1>
-            <p>Arşivlenen görevler burada saklanır. Geri aldığınız görev orijinal panosuna döner.</p>
+            
           </div>
         </header>
 

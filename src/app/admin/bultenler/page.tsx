@@ -50,7 +50,7 @@ export default function BultenlerPage() {
         <header className="fav-head">
           <div>
             <h1>Bültenler <span>{rows.length}</span></h1>
-            <p>Başlık, yayın tarihi ve içerik sayısı aynı satırda. Satıra girince bülten açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/bultenler/ekle"><PlusIcon />Yeni bülten</Link>
         </header>

@@ -35,7 +35,7 @@ export default async function AssistantManagementPage({ params }: { params: Prom
   return <div className="app-shell customer-shell">
     <AssistantHeader />
     <main className="admin-dash">
-      <header className="orders-hero"><div><p className="eyebrow">YÖNETİM</p><h1>{title}</h1><p>Bu yönetim alanındaki kayıtları görüntüleyin ve yönetin.</p></div></header>
+      <header className="orders-hero"><div><p className="eyebrow">YÖNETİM</p><h1>{title}</h1></div></header>
     </main>
   </div>;
 }

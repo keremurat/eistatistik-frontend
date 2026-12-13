@@ -53,7 +53,7 @@ export default function IndirimKoduListesiPage() {
         <header className="fav-head">
           <div>
             <h1>İndirim Kodları <span>{items.length}</span></h1>
-            <p>Kod, tutar, limit ve geçerlilik aynı satırda. Satıra girince ayrıntısı açılır.</p>
+            
           </div>
           <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Yeni kod</Link>
         </header>

@@ -96,7 +96,7 @@ export default function PlanAyarlariPage() {
         <header className="fav-head">
           <div>
             <h1>Plan Ayarları</h1>
-            <p>Plan adı, ücret ve satış durumu. Aylık gelir aktif abone ile ücretin çarpımıdır.</p>
+            
           </div>
         </header>
 

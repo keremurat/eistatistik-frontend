@@ -42,7 +42,7 @@ export default function AnalizSablonlariPage() {
         <header className="fav-head">
           <div>
             <h1>Şablonlar <span>{rows.length}</span></h1>
-            <p>Analizörlere görünen şablonlar. Satıra girince kayıt açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/analiz-sablonlari/ekle"><PlusIcon />Yeni şablon</Link>
         </header>

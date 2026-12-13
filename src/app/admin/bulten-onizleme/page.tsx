@@ -43,7 +43,7 @@ export default function BultenOnizlemePage() {
         <header className="fav-head">
           <div>
             <h1>Bülten önizleme <span>{rows.length}</span></h1>
-            <p>Yalnızca yayındaki bültenler. Satıra girince abonenin göreceği sayfa açılır.</p>
+            
           </div>
         </header>
 

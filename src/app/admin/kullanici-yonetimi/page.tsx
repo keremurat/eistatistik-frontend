@@ -41,7 +41,7 @@ export function UserListContent({ basePath = "/admin/kullanici-yonetimi" }: { ba
       <header className="fav-head">
         <div>
           <h1>Kullanıcılar <span>{items.length}</span></h1>
-          <p>Ad, e-posta, telefon ve rol aynı satırda. Satıra girince hesap açılır.</p>
+          
         </div>
       </header>
 

@@ -53,7 +53,7 @@ export default function ModulListesiPage() {
         <header className="fav-head">
           <div>
             <h1>Modül Listesi <span>{items.length}</span></h1>
-            <p>Modüller başlık, adres ve açıklamayla durur. Bir satıra girince ayrıntısı açılır.</p>
+            
           </div>
           <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Yeni modül</Link>
         </header>

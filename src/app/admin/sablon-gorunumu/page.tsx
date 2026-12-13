@@ -49,7 +49,7 @@ export default function SablonGorunumuPage() {
         <header className="fav-head">
           <div>
             <h1>Şablon görünümü <span>{rows.length}</span></h1>
-            <p>Bilgi amaçlı analiz şablonları. Yalnızca yayındakiler görünür.</p>
+            
           </div>
         </header>
 

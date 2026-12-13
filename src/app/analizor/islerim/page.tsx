@@ -84,7 +84,7 @@ export default function AnalystWorksPage({ searchParams }: { searchParams: PageS
 
     <main id="analyst-works" className="orders-page analyst-works-page">
       <header className="orders-hero analyst-works-hero">
-        <div><div className="orders-title"><h1>İşlerim</h1><span className="orders-count">{counts.all} iş</span></div><p>Size atanan analizleri, müşteri yanıtlarını ve yaklaşan teslimleri tek yerden yönetin.</p></div>
+        <div><div className="orders-title"><h1>İşlerim</h1><span className="orders-count">{counts.all} iş</span></div></div>
       </header>
 
       <nav className="order-tabs" aria-label="İş durumları">

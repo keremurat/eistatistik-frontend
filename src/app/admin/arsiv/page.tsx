@@ -393,7 +393,7 @@ export default function AdminArsivPage() {
         <header className="orders-hero">
           <div>
             <div className="orders-title"><h1>Sipariş Arşivi</h1><span className="orders-count">{counts.all} kayıt</span></div>
-            <p>Teslim edilen ve iptal edilen siparişlerin kayıtlarını görüntüleyin.</p>
+            
           </div>
         </header>
 

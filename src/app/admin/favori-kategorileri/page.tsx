@@ -42,7 +42,7 @@ export default function FavoriteCategoriesPage() {
         <header className="fav-head">
           <div>
             <h1>Favori Kategorileri <span>{categories.length}</span></h1>
-            <p>Favorileri renk ve ikonla gruplayın. Bir satıra girince kategori ayrıntısı açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/favori-kategorileri/ekle"><PlusIcon />Yeni kategori</Link>
         </header>

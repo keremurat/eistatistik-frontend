@@ -42,7 +42,7 @@ export default function GuideStepsPage() {
         <header className="fav-head">
           <div>
             <h1>Rehber Adımları <span>{steps.length}</span></h1>
-            <p>Sipariş formundaki yönlendirme adımları. Satıra girince adım açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/rehber-adimlari/ekle"><PlusIcon />Yeni adım</Link>
         </header>

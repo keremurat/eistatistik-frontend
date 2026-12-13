@@ -50,7 +50,7 @@ export default function EducationRequestsPage() {
   }, [filter, query]);
 
   return <AdminShell><div className="education-requests-page">
-    <header className="orders-hero admin-education-hero"><div><div className="orders-title"><h1>Eğitim İstekleri</h1><span className="orders-count">{counts.all} istek</span></div><p>Kullanıcıların yeni eğitim ve içerik taleplerini inceleyin, önceliklendirin ve sonuçlandırın.</p></div></header>
+    <header className="orders-hero admin-education-hero"><div><div className="orders-title"><h1>Eğitim İstekleri</h1><span className="orders-count">{counts.all} istek</span></div></div></header>
     <nav className="order-tabs admin-education-tabs" aria-label="Eğitim isteği durumları">{tabs.map(tab => <button key={tab.key} className={filter === tab.key ? "active" : ""} onClick={() => setFilter(tab.key)}>{tab.label}<span>{counts[tab.key]}</span></button>)}</nav>
     <section className="orders-board"><section className="orders-toolbar admin-education-toolbar"><label className="orders-search"><span aria-hidden="true">⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Kullanıcı, eğitim veya istek metni ara…"/></label><span className="result-count">{visible.length} istek gösteriliyor</span></section>
     <section className="education-request-list"><div className="education-request-scroll"><div className="education-request-head"><span>Kullanıcı</span><span>Mevcut eğitimler</span><span>İstek metni</span><span>Eklenme zamanı</span><span>Durum</span><span>İşlem</span></div>{visible.length ? visible.map(item => <article className="education-request-row" key={item.id} onClick={() => setSelected(item)}>

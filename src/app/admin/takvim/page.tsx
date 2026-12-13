@@ -231,9 +231,9 @@ function MonthView({ year, month, events, basePath, showOwner }: { year: number;
         const other = d.getMonth() !== month;
         return (
           <div key={i} className={`cal-cell${other ? " cal-cell-other" : ""}${str === today ? " cal-cell-today" : ""}`}>
-            <span className="cal-date-num">{d.getDate()}</span>
+            <span className="cal-date-row"><span className="cal-date-num">{d.getDate()}</span>{(byDay[str]?.length ?? 0) > 0 && <span className="cal-day-count" title={`${byDay[str].length} kayıt`}>{byDay[str].length}</span>}</span>
             <div className="cal-cell-events">
-              {(byDay[str] ?? []).map(ev => <EventChip key={ev.id} ev={ev} basePath={basePath} showOwner={showOwner} />)}
+              {(byDay[str] ?? []).slice(0, 3).map(ev => <EventChip key={ev.id} ev={ev} basePath={basePath} showOwner={showOwner} />)}
             </div>
           </div>
         );
@@ -426,5 +426,5 @@ export function CalendarContent({ basePath = "/admin/siparisler", showOwner = fa
 }
 
 export default function TakvimPage() {
-  return <AdminShell><div className="st-page"><header className="orders-hero"><div><div className="orders-title"><h1>Takvim</h1></div><p>Sipariş teslimleri, ek analizler ve müşteri görüşmeleri tek takvimde.</p></div></header><CalendarContent /></div></AdminShell>;
+  return <AdminShell><div className="st-page"><header className="orders-hero"><div><div className="orders-title"><h1>Takvim</h1></div></div></header><CalendarContent /></div></AdminShell>;
 }

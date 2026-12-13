@@ -36,7 +36,7 @@ export default function AboneliklerPage() {
         <header className="fav-head">
           <div>
             <h1>Abonelikler <span>{ABONELIKLER.length}</span></h1>
-            <p>Müşteri, süre, ücret ve ödeme aynı satırda. Satıra girince abonelik açılır.</p>
+            
           </div>
         </header>
 

@@ -106,7 +106,7 @@ export default function TopluMesajPage() {
         <header className="fav-head">
           <div>
             <h1>Toplu Mesaj Gönder</h1>
-            <p>Sipariş türü ve duruma göre kitle seçilir. Mesaj kuyruğa alınır.</p>
+            
           </div>
         </header>
 

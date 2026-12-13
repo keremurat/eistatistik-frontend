@@ -42,7 +42,7 @@ export default function HizmetlerPage() {
         <header className="fav-head">
           <div>
             <h1>Hizmetler <span>{rows.length}</span></h1>
-            <p>Ana sayfada listelenen hizmetler ve SEO sayfaları. Satıra girince kayıt açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/hizmetler/ekle"><PlusIcon />Yeni hizmet</Link>
         </header>

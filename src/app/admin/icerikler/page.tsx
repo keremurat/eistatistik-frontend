@@ -49,7 +49,7 @@ export default function OzelIceriklerPage() {
         <header className="fav-head">
           <div>
             <h1>İçerikler <span>{rows.length}</span></h1>
-            <p>Tür, bülten ve yayın tarihi aynı satırda. Satıra girince içerik açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/icerikler/ekle"><PlusIcon />Yeni içerik</Link>
         </header>

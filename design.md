@@ -123,6 +123,8 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
   asistan içerik kabukları `calc(100% - clamp(2rem, 3vw, 3.5rem))` kullanır. Böylece geniş
   ekranlardaki ölü yan alanlar çalışma alanına katılırken güvenli kenar boşluğu korunur. Landing
   sayfalarının kendi içerik genişliği sözleşmeleri bu kuralın dışındadır.
+- Sayfa başlığının altına açıklama cümlesi ("Satıra girince … açılır", "… tek yerden takip edin") yazılmaz; başlık
+  alanında yalnızca `h1`, sayı çipi ve gerekiyorsa bilgi satırı (ör. kullanıcı `#id · kayıt tarihi · rol`) bulunur.
 - Giriş sonrası liste ve katalog ekranlarının ana sayfa başlığı yalnızca `h1` içerir. Başlığın
   üzerinde tekrar eden eyebrow ve altında açıklama paragrafı gösterilmez; sağdaki işlevsel
   aksiyonlar veya özet sayaçları korunabilir. Bu sadeleştirme yalnızca sayfa seviyesindeki
@@ -1189,6 +1191,11 @@ olayın gerçekleştiği yere gider; genel listeye bırakılmaz.
   yaklaşan sekmesi. Kart sayısı, gittiği sekmedeki sayıyla aynı olmalıdır.
 - `DashUpdates` ve bildirim menüsü satırı: üstte ne olduğu, altta sipariş numarası çipi (`.cd-code` /
   `.notification-code`) + bağlam + zaman; tıklanınca o siparişin ilgili bölümü açılır.
+- **Takvim ekranları** (analizör `/analizor/takvim`, yönetici/editör/asistan `CalendarContent`): oklar görünüme göre bir
+  ay / hafta / gün gezinir, `Bugüne dön` bugüne getirir; takvim gerçek tarihten çizilir. Ay hücresinde gün numarasının
+  yanında o günün kayıt sayısı rozeti (`.analyst-day-count` / `.cal-day-count`) yazar; hücrede analizörde en fazla 2,
+  personelde en fazla 3 kayıt görünür, tamamı güne tıklayınca sağdaki planda (analizör) ya da gün görünümünde listelenir.
+  Masaüstünde takvim ekran yüksekliğine sığar, ayın bütün haftaları görünür.
 - **Görüşmeler ekranı** (`/gorusmelerim` müşteri, yetki `menu.gorusme`; `/analizor/gorusmeler`): başlık + "Sıradaki
   görüşme" kartı sayfada, gövde ortak `components/MeetingsBoard.tsx`. Masaüstünde liste ve takvim kartı ekranın altına
   kadar uzar (altta boşluk kalmaz), liste kendi içinde kayar. Takvim gerçek ayı çizer: ay okları ve `Bugün` butonu gezinir,

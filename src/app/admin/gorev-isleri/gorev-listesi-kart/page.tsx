@@ -601,7 +601,7 @@ export function TaskKanbanContent() {
         <header className="fav-head">
           <div>
             <h1>Görev Panosu <span>{gorevler.length}</span></h1>
-            <p>Görevleri panolar arasında sürükleyerek taşıyın. Kart menüsünden düzenleyin, arşivleyin veya silin.</p>
+            
           </div>
           <div className="task-head-actions">
             <button type="button" className="user-cancel" onClick={() => setPanoModal(true)}>

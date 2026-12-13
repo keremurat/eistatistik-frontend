@@ -512,7 +512,7 @@ export function TaskBoardContent() {
         <header className="fav-head">
           <div>
             <h1>Görev Listesi <span>{gorevler.length}</span></h1>
-            <p>Görevleri pano bölümlerinde satır olarak izleyin. Seçtiklerinizi toplu taşıyın veya arşivleyin.</p>
+            
           </div>
           <div className="task-head-actions">
             <button type="button" className="user-cancel" onClick={() => setPanoModal(true)}>

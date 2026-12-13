@@ -616,7 +616,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
           <header className="orders-hero">
             <div>
               <div className="orders-title"><h1>Mevcut Siparişler</h1><span className="orders-count">{counts.all} sipariş</span></div>
-              <p>Bütün siparişleri durumlarına göre izleyin. Satıra tıklayınca sipariş detayı açılır.</p>
+              
             </div>
             <Link className="orders-create" href={createHref}><Icon name="plus" size={16} />Sipariş Ver</Link>
           </header>

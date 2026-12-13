@@ -116,7 +116,7 @@ export default function OrdersPage({ searchParams }: { searchParams: PageSearchP
         <header className="orders-hero">
           <div>
             <div className="orders-title"><h1>Siparişlerim</h1><span className="orders-count">{counts.all} sipariş</span></div>
-            <p>Analiz taleplerinizi, görüşmelerinizi ve teslimlerinizi tek yerden takip edin.</p>
+            
           </div>
           <Link className="orders-create" href="/hizmetler"><Icon name="plus" size={18} />Yeni analiz talebi</Link>
         </header>

@@ -50,7 +50,7 @@ export default function MesajSablonlariPage() {
         <header className="fav-head">
           <div>
             <h1>Mesaj Şablonları <span>{templates.length}</span></h1>
-            <p>Hazır mesajlar başlık ve içerikle durur. Bir satıra girince şablonun ayrıntısı açılır.</p>
+            
           </div>
           <Link className="orders-create" href="/admin/mesaj-sablonlari/ekle"><PlusIcon />Yeni şablon</Link>
         </header>

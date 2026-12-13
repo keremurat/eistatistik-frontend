@@ -65,7 +65,7 @@ export function EducationListContent({ basePath = "/admin/egitim-talepleri/egiti
       <header className="fav-head">
         <div>
           <h1>Eğitim Listesi <span>{items.length}</span></h1>
-          <p>Eğitimler tür, kota ve durumla durur. Bir satıra girince ayrıntısı açılır.</p>
+          
         </div>
         <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Yeni eğitim</Link>
       </header>

@@ -53,7 +53,7 @@ export default function RolYonetimiPage() {
         <header className="fav-head">
           <div>
             <h1>Rol Yönetimi <span>{roles?.length ?? 0}</span></h1>
-            <p>Her rolün menüsü ve yetkisi ayrı açılır. Satıra girince anahtarlar görünür.</p>
+            
           </div>
           <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Yeni rol</Link>
         </header>

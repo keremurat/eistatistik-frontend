@@ -43,7 +43,7 @@ export default function FeatureFlagsPage() {
         <header className="fav-head">
           <div>
             <h1>Özellik bayrakları <span>{Object.keys(FEATURES).length}</span></h1>
-            <p>Her özelliği rol bazında açın veya kapatın. Değişiklik ilgili rolün ekranlarına hemen yansır.</p>
+            
           </div>
         </header>
 

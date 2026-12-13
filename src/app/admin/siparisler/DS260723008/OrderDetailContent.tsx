@@ -854,7 +854,7 @@ function NotesSection() {
                 onKeyDown={(e) => { if (e.key === "Enter" && e.ctrlKey) saveMeetingNote(); }}
               />
               <button className="meeting-save-btn" type="button" onClick={saveMeetingNote} disabled={!noteText.trim()}>
-                Not Ekle
+                Not ekle
               </button>
             </div>
 

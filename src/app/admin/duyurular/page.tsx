@@ -49,7 +49,7 @@ export function AnnouncementsContent({ basePath = "/admin/duyurular" }: { basePa
       <header className="fav-head">
         <div>
           <h1>Duyurular <span>{rows.length}</span></h1>
-          <p>Başlık, yayın tarihi ve durum aynı satırda. Satıra girince duyuru açılır.</p>
+          
         </div>
         <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Duyuru ekle</Link>
       </header>

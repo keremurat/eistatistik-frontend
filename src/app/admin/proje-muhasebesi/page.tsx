@@ -79,7 +79,7 @@ export default function ProjeMuhasebesiPage() {
         <header className="fav-head">
           <div>
             <h1>Proje Muhasebesi</h1>
-            <p>Cari hesap kaydı oluşturun. Proje, tutar ve kullanıcı bu formda.</p>
+            
           </div>
         </header>
 

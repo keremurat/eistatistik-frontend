@@ -59,7 +59,7 @@ export default function HomeSettingsPage() {
   const visibleCount = Object.values(settings.visibility).filter(Boolean).length;
 
   return <AdminShell><div className="fav-page">
-    <header className="fav-head"><div><h1>Anasayfa Ayarları</h1><p>Landing sayfasındaki hero, süreç, eğitim, iletişim, SSS ve yorum içeriklerini tek yerden yönetin.</p></div></header>
+    <header className="fav-head"><div><h1>Anasayfa Ayarları</h1></div></header>
     <form className="stype-layout" onSubmit={commit}>
       <div className="stype-stack">
         <Section icon="home" title="Hero bölümü" hint="Ziyaretçinin ilk gördüğü başlık ve butonlar">

@@ -79,7 +79,7 @@ export default function MentorlukAyariPage() {
         <header className="fav-head">
           <div>
             <h1>Mentörlük Ayarı</h1>
-            <p>Görüşme adresi, aralık ve başlama zamanı buradan durur.</p>
+            
           </div>
         </header>
 
