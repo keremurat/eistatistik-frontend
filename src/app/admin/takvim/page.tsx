@@ -198,12 +198,12 @@ function UserFilterSelect({ value, onChange }: { value: string | null; onChange:
   }, []);
 
   return <div className="cal-user-filter" ref={wrapRef}>
-    <button type="button" className={`cal-user-filter-trigger${open ? " open" : ""}`} onClick={() => setOpen(current => !current)} aria-haspopup="listbox" aria-expanded={open}>
-      <span><small>Kişi</small>{selectedLabel}</span><NavCaret />
+    <button type="button" className={`cal-user-filter-trigger${open ? " open" : ""}`} onClick={() => setOpen(current => !current)} aria-haspopup="listbox" aria-expanded={open} title={`Kişi: ${selectedLabel}`}>
+      <small>Kişi</small><span className="cal-user-filter-value">{selectedLabel}</span><NavCaret />
     </button>
     {open && <div className="cs-panel cal-user-filter-panel" role="listbox">
       <button type="button" role="option" aria-selected={!value} className={`cs-option${!value ? " active" : ""}`} onClick={() => { onChange(null); setOpen(false); }}>Tümü</button>
-      {USERS.map(user => <button type="button" role="option" aria-selected={value === user} className={`cs-option${value === user ? " active" : ""}`} key={user} onClick={() => { onChange(user); setOpen(false); }}>{kisiAdi(user)}</button>)}
+      {USERS.map(user => <button type="button" role="option" aria-selected={value === user} className={`cs-option${value === user ? " active" : ""}`} key={user} title={kisiAdi(user)} onClick={() => { onChange(user); setOpen(false); }}>{kisiAdi(user)}</button>)}
     </div>}
   </div>;
 }
