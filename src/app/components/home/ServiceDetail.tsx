@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { getGmailContactUrl } from "../../lib/contact";
+import { requestServiceForLanding, requestSignupHref } from "@/lib/requestIntent";
 import { HomeCta, HomeFooter, HomeHeader, Icon, useLandingReveal } from "./HomeLanding";
 import { ServiceMock } from "./ServiceMock";
 import type { ServiceDetailData } from "./serviceData";
@@ -12,6 +13,7 @@ import styles from "./service.module.css";
 /** Yeni landing dilinde ortak hizmet detay şablonu. İçerik `serviceData.ts` içinden gelir. */
 export function ServiceDetail({ service }: { service: ServiceDetailData }) {
   useLandingReveal();
+  const requestHref = requestSignupHref(requestServiceForLanding[service.slug]);
   const sectionCount = service.scopes.length + (service.process ? 1 : 0) + (service.toolkit ? 1 : 0) + (service.deliverables ? 1 : 0);
   const faqOnWhite = (sectionCount - 1) % 2 === 1;
   const columns = (count: number) => (count === 2 || count === 4 ? styles.cols2 : styles.cols3);
@@ -30,7 +32,7 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
               <h1 id="hizmet-baslik">{service.title} <span>{service.accent}</span></h1>
               <p className={styles.lead}>{service.lead}</p>
               <div className={styles.actions}>
-                <Link href="/giris?mod=kayit" className={styles.primary}>{service.ctaLabel} <Icon name="arrow" size={18} /></Link>
+                <Link href={requestHref} className={styles.primary}>{service.ctaLabel} <Icon name="arrow" size={18} /></Link>
                 <a href="#kapsam" className={styles.secondary}>Kapsamı inceleyin</a>
               </div>
               <ul className={styles.proof}>{service.proof.map((item) => <li key={item}><Icon name="check" size={15} />{item}</li>)}</ul>
@@ -79,7 +81,7 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
               <header className={`${styles.processIntro} ${home.reveal}`}>
                 <h2>{service.process.title}</h2>
                 <p>{service.process.copy}</p>
-                <Link href="/giris?mod=kayit" className={styles.textLink}>Çalışmanızı gönderin <Icon name="arrow" size={16} /></Link>
+                <Link href={requestHref} className={styles.textLink}>Çalışmanızı gönderin <Icon name="arrow" size={16} /></Link>
               </header>
               <ol className={styles.steps}>
                 {service.process.steps.map(([title, copy], index) => (
@@ -121,7 +123,7 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
 
         <FaqBlock title={service.faqTitle} copy={service.faqCopy} contactSubject={service.contactSubject} faqs={service.faqs} onWhite={faqOnWhite} />
 
-        <HomeCta title={service.cta.title} copy={service.cta.copy} label={service.cta.label} />
+        <HomeCta title={service.cta.title} copy={service.cta.copy} label={service.cta.label} href={requestHref} />
       </main>
       <HomeFooter />
     </div>

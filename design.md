@@ -1233,8 +1233,18 @@ yapılır veya dosya silinir; aksi halde herkes demo yöneticisi olarak girebili
 
 ### 7.10 Gerçek registration ve doğrulama bekleme durumu — `/giris`
 
-`/giris?mod=kayit` kayıt sekmesini doğrudan açar; landing ve tanıtım sayfalarındaki `Talep oluştur`,
-`Analiz talebi oluştur`, `Eğitim talebi oluştur` gibi CTA'lar bu adrese, yalnızca `Giriş yap` bağlantısı `/giris`'e gider.
+`/giris?mod=kayit` kayıt sekmesini doğrudan açar; yalnızca `Giriş yap` bağlantısı `/giris`'e gider.
+
+**Talep akışı** (`src/lib/requestIntent.ts`): landing ve hizmet sayfalarındaki `Talep oluştur` / `Analiz talebi oluştur`
+CTA'ları `requestSignupHref()` ile `/giris?mod=kayit&talep=<hizmet|genel>` adresine gider (hizmet sayfası kendi hizmetini
+taşır). Eğitim CTA'ları düz `/giris?mod=kayit` kullanır.
+- `talep` yalnızca sabit hizmet anahtarlarıyla eşleşirse kabul edilir; değer asla doğrudan yönlendirme adresi olmaz.
+- Kayıt ekranı: başlık altında “<hizmet> talebi için önce ücretsiz hesap açın.”; sağdaki lacivert panelde üç adım
+  (`.auth-intent-steps`: Hesap oluşturun → E-postanızı doğrulayın → Talebinizi gönderin, aktif adım vurgulu).
+  Alçak ekranda (≤820px yükseklik) panel açıklaması ve adım alt metinleri gizlenir.
+- Kayıt başarılıysa talep `localStorage`'da 7 gün saklanır; başarı mesajı formun girişte açılacağını söyler.
+- Girişte (talep adresiyle ya da saklanmış talep varsa) **müşteri** rolü `/yeni-analiz-talebi?service=<id>` veya
+  `/hizmetler` sayfasına gider; diğer roller kendi ana sayfasına. Saklanan talep tek kullanımlıktır.
 Kayıt sekmesi aynı-origin Rails registration API'sini kullanır; demo localStorage
 hesabı veya kayıt sonrası otomatik session oluşturmaz.
 

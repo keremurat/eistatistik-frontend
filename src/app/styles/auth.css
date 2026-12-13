@@ -113,3 +113,22 @@
 .auth-demo-accounts button:hover:not(:disabled) { border-color:#9fc5d8; background:var(--blue-soft); }
 .auth-demo-accounts button:disabled { opacity:.5; cursor:not-allowed; }
 @media (max-width:520px) { .auth-demo-accounts > div { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* Talep akışı: "Talep oluştur" ile gelindiğinde sağdaki lacivert panelde üç adım gösterilir. */
+.auth-intent-steps { margin:1.6rem 0 0; padding:0; display:grid; gap:.55rem; list-style:none; max-width:420px; }
+.auth-intent-steps li { display:flex; align-items:flex-start; gap:.7rem; padding:.7rem .85rem; border-radius:12px; background:rgba(255,255,255,.05); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); color:#c9d6e2; }
+.auth-intent-steps i { width:24px; height:24px; flex:none; display:grid; place-items:center; border-radius:99px; background:rgba(255,255,255,.1); color:#c9d6e2; font-size:.72rem; font-style:normal; font-weight:750; }
+.auth-intent-steps span { display:grid; gap:.1rem; }
+.auth-intent-steps b { color:#fff; font-size:.86rem; font-weight:650; }
+.auth-intent-steps small { color:#9fb3c6; font-size:.74rem; }
+.auth-intent-steps .current { background:rgba(23,117,169,.28); box-shadow:inset 0 0 0 1px rgba(131,182,209,.45); }
+.auth-intent-steps .current i { background:#fff; color:var(--navy); }
+.auth-intent-steps .done i { background:#287a55; color:#fff; }
+.auth-register-header p b { color:var(--navy); font-weight:750; }
+@media (max-width:1100px) { .auth-intent-steps small { display:none; } }
+@media (max-height:820px) {
+  .auth-brand-copy:has(.auth-intent-steps) > span { display:none; }
+  .auth-intent-steps { margin-top:1.1rem; gap:.4rem; }
+  .auth-intent-steps li { padding:.5rem .75rem; }
+  .auth-intent-steps small { display:none; }
+}

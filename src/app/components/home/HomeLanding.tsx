@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./home.module.css";
 import { ServiceMock } from "./ServiceMock";
 import { blogPosts, formatBlogDate, type BlogPost } from "../../blog/posts";
+import { requestSignupHref } from "@/lib/requestIntent";
 
 export type IconName = "arrow" | "bars" | "calendar" | "card" | "clock" | "close" | "check" | "chart" | "download" | "file" | "home" | "invoice" | "message" | "play" | "shield" | "lock" | "key" | "volume" | "muted";
 
@@ -111,8 +112,8 @@ function FlowVisual({ kind }: { kind: (typeof flowSteps)[number]["visual"] }) {
 }
 
 const engagementModels = [
-  { title: "Analiz ve raporlama", copy: "Veri setiniz, araştırma sorularınız ve teslim ihtiyacınıza göre net bir kapsam oluşturulur.", offer: "Kapsam netleşince teklif", points: ["Yöntem ve varsayım kontrolü", "Yorumlu analiz raporu", "Siparişe bağlı dosya teslimi"], href: "/giris?mod=kayit", action: "Talep oluştur", solid: true },
-  { title: "Birebir mentörlük", copy: "Analizi kendiniz yürütürken karar noktalarını uzmanla birlikte netleştirin.", offer: "Kapsam netleşince teklif", points: ["Canlı uzman görüşmesi", "Araştırmaya özel yönlendirme", "Bulguları birlikte yorumlama"], href: "/giris?mod=kayit", action: "Talep oluştur", solid: true },
+  { title: "Analiz ve raporlama", copy: "Veri setiniz, araştırma sorularınız ve teslim ihtiyacınıza göre net bir kapsam oluşturulur.", offer: "Kapsam netleşince teklif", points: ["Yöntem ve varsayım kontrolü", "Yorumlu analiz raporu", "Siparişe bağlı dosya teslimi"], href: requestSignupHref("statistical-analysis"), action: "Talep oluştur", solid: true },
+  { title: "Birebir mentörlük", copy: "Analizi kendiniz yürütürken karar noktalarını uzmanla birlikte netleştirin.", offer: "Kapsam netleşince teklif", points: ["Canlı uzman görüşmesi", "Araştırmaya özel yönlendirme", "Bulguları birlikte yorumlama"], href: requestSignupHref("mentoring"), action: "Talep oluştur", solid: true },
   { title: "Uygulamalı eğitimler", copy: "İstatistik araçlarını ve yöntemlerini kendi temponuzda, uygulama üzerinden öğrenin.", offer: "Kapsam netleşince teklif", points: ["Bireysel eğitim programları", "Uygulamalı ders içerikleri", "Tek hesaptan erişim"], href: "/egitimler/bireysel", action: "Eğitimleri görün", solid: false },
 ];
 
@@ -571,7 +572,7 @@ export function HomeLanding() {
               </div>
               <p className={styles.heroLead}>Verinizi güvenle paylaşın; yöntem seçiminden yorumlu rapora kadar uzman ekibimizle ilerleyin.</p>
               <div className={styles.heroActions}>
-                <Link href="/giris?mod=kayit" className={styles.primary}>Analiz talebi oluştur <Icon name="arrow" /></Link>
+                <Link href={requestSignupHref()} className={styles.primary}>Analiz talebi oluştur <Icon name="arrow" /></Link>
                 <a href="#surec" className={styles.secondary}><span><Icon name="play" size={17} /></span> Süreci inceleyin</a>
               </div>
               <div className={styles.heroTrust}>
@@ -768,7 +769,7 @@ export function HomeLanding() {
               </tbody>
             </table>
           </div>
-          <div className={`${styles.cmpCta} ${styles.reveal}`}><Link href="/giris?mod=kayit">Analiz talebi oluştur <Icon name="arrow" size={18} /></Link></div>
+          <div className={`${styles.cmpCta} ${styles.reveal}`}><Link href={requestSignupHref()}>Analiz talebi oluştur <Icon name="arrow" size={18} /></Link></div>
         </section>
 
         <section className={styles.engagements} id="calisma-bicimleri">
@@ -915,11 +916,11 @@ export function HomeHeader() {
             <Link href="/#calisma-bicimleri" onClick={closeMenu}>Çalışma biçimleri</Link>
             <Link href="/#sss" onClick={closeMenu}>SSS</Link>
             <Link href="/blog" onClick={closeMenu}>Blog</Link>
-            <Link href="/giris?mod=kayit" className={styles.mobileCta} onClick={closeMenu}>Analiz talebi oluştur</Link>
+            <Link href={requestSignupHref()} className={styles.mobileCta} onClick={closeMenu}>Analiz talebi oluştur</Link>
           </div>
           <div className={styles.navActions}>
             <Link href="/giris" className={styles.login}>Giriş yap</Link>
-            <Link href="/giris?mod=kayit" className={styles.navCta}>Talep oluştur <Icon name="arrow" size={17} /></Link>
+            <Link href={requestSignupHref()} className={styles.navCta}>Talep oluştur <Icon name="arrow" size={17} /></Link>
             <button type="button" className={styles.menuButton} aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={menuOpen} aria-controls="demo-navigation" onClick={() => setMenuOpen((value) => !value)}>
               <Icon name={menuOpen ? "close" : "bars"} />
             </button>
@@ -957,7 +958,7 @@ export function HomeFooter() {
 }
 
 /** Sayfa sonu çağrı kartı (anasayfa ve blog). */
-export function HomeCta({ title = "Çalışmanız hazırsa, biz de hazırız.", copy = "İhtiyacınızı birkaç adımda paylaşın. Uzman ekibimiz kapsamı sizinle birlikte netleştirsin.", label = "Analiz talebi oluştur", href = "/giris?mod=kayit" }: { title?: string; copy?: string; label?: string; href?: string } = {}) {
+export function HomeCta({ title = "Çalışmanız hazırsa, biz de hazırız.", copy = "İhtiyacınızı birkaç adımda paylaşın. Uzman ekibimiz kapsamı sizinle birlikte netleştirsin.", label = "Analiz talebi oluştur", href = requestSignupHref() }: { title?: string; copy?: string; label?: string; href?: string } = {}) {
   return (
         <section className={`${styles.cta} ${styles.reveal} ${styles.visible}`}>
           <div className={styles.ctaFrame}>

@@ -6,6 +6,7 @@ import { FormEvent, use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiRequestError, landingForRole, loginUser, registerUser } from "@/lib/api/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoMode } from "@/lib/demo";
+import { parseRequestIntent, rememberRequestIntent, takeRequestIntent } from "@/lib/requestIntent";
 
 type IconName = "arrow" | "eye" | "eyeOff" | "lock" | "mail" | "shield" | "user";
 type LegalDocument = "membership" | "kvkk";
@@ -26,8 +27,11 @@ function AuthIcon({ name, size = 18 }: { name: IconName; size?: number }) {
 }
 
 /** `/giris?mod=kayit` kayıt sekmesini, diğer her durum giriş sekmesini açar. */
-export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod?: string | string[] }> }) {
-  const { mod } = use(searchParams);
+export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod?: string | string[]; talep?: string | string[] }> }) {
+  const { mod, talep } = use(searchParams);
+  // "Talep oluştur" ile gelindiyse: kayıt/giriş sonrası açılacak talep formu (yalnızca bilinen hizmetler).
+  const requestIntent = parseRequestIntent(talep);
+  const requestKey = Array.isArray(talep) ? talep[0] : talep;
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">(mod === "kayit" ? "register" : "login");
   const [hasNavigated, setHasNavigated] = useState(false);
@@ -55,13 +59,21 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
     setRegisterErrors({});
   }
 
+  /** Müşteri girişinde bekleyen talep varsa talep formuna, yoksa rol ana sayfasına gider. */
+  function destinationFor(user: { role: string; homePath?: string }) {
+    const pending = requestIntent ?? takeRequestIntent();
+    if (requestIntent) takeRequestIntent();
+    if (user.role === "musteri" && pending) return pending.path;
+    return user.homePath || landingForRole(user.role);
+  }
+
   async function loginAsDemo(email: string) {
     setLogin({ email, password: DEMO_PASSWORD });
     setAuthError("");
     setLoading(true);
     try {
       const user = await loginUser({ email, password: DEMO_PASSWORD, rememberMe });
-      router.replace(user.homePath || landingForRole(user.role));
+      router.replace(destinationFor(user));
       router.refresh();
     } catch {
       setAuthError("Demo girişi tamamlanamadı.");
@@ -83,7 +95,7 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
         password: login.password,
         rememberMe,
       });
-      router.replace(user.homePath || landingForRole(user.role));
+      router.replace(destinationFor(user));
       router.refresh();
     } catch (error) {
       setAuthError(
@@ -122,6 +134,7 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
         membershipTermsAccepted: membershipAccepted,
         kvkkNoticeAccepted: kvkkAccepted,
       });
+      if (requestIntent && requestKey) rememberRequestIntent(requestKey);
       setRegistrationCompleteEmail(user.email);
     } catch (error) {
       if (error instanceof ApiRequestError && error.code === "validation_failed") {
@@ -149,6 +162,11 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
           <p>ANALİZ · EĞİTİM · DANIŞMANLIK</p>
           <h1>{isRegister ? <>Çalışma alanınızı<br /><em>bugün oluşturun.</em></> : <>Akademik sürecinize<br /><em>hoş geldiniz.</em></>}</h1>
           <span>{isRegister ? "Analizlerinizi, görüşmelerinizi ve eğitimlerinizi tek hesap üzerinden yönetin." : "Siparişlerinizi takip edin, uzmanınızla görüşün ve eğitimlerinize devam edin."}</span>
+          {requestIntent && <ol className="auth-intent-steps" aria-label="Talep adımları">
+            <li className={isRegister && !registrationCompleteEmail ? "current" : "done"}><i>{isRegister && !registrationCompleteEmail ? "1" : "✓"}</i><span><b>Hesap oluşturun</b><small>Ad, e-posta ve şifreyle ücretsiz kayıt</small></span></li>
+            <li className={registrationCompleteEmail ? "current" : ""}><i>2</i><span><b>E-postanızı doğrulayın</b><small>Gelen bağlantıyla hesabınızı etkinleştirin</small></span></li>
+            <li className={!isRegister ? "current" : ""}><i>3</i><span><b>Talebinizi gönderin</b><small>{requestIntent.serviceTitle ? `Giriş yapınca ${requestIntent.serviceTitle} formu açılır` : "Giriş yapınca hizmet seçimi açılır"}</small></span></li>
+          </ol>}
         </div>
         <div className="auth-security"><span><AuthIcon name="shield" size={21} /></span><div><strong>Güvenli müşteri alanı</strong><small>Verileriniz şifreli bağlantıyla korunur.</small></div></div>
       </aside>
@@ -156,7 +174,7 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
       <section className={`auth-form-area ${isRegister ? "show-register" : ""}`}>
         <div className="auth-form-inner">
           {!isRegister ? <>
-            <header className="auth-login-header"><h2>Tekrar<br /><span>hoş geldiniz.</span></h2><p>Hesabınıza giriş yapın ve çalışmalarınıza devam edin.</p></header>
+            <header className="auth-login-header"><h2>Tekrar<br /><span>hoş geldiniz.</span></h2><p>{requestIntent ? `Giriş yaptığınızda ${requestIntent.serviceTitle ? `${requestIntent.serviceTitle} talep formunuz` : "hizmet seçimi ekranı"} açılacak.` : "Hesabınıza giriş yapın ve çalışmalarınıza devam edin."}</p></header>
             <form className="auth-login-form" onSubmit={handleLogin} autoComplete="on" noValidate>
               <AuthField name="login-email" autoComplete="section-login username" icon="mail" type="email" placeholder="E-posta adresi" value={login.email} onChange={value => { setLogin(current => ({ ...current, email: value })); setAuthError(""); }} invalid={submitted && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login.email)} error="Geçerli bir e-posta adresi girin." />
               <AuthField name="login-password" autoComplete="section-login current-password" icon="lock" type={showPassword ? "text" : "password"} placeholder="Şifre" value={login.password} onChange={value => { setLogin(current => ({ ...current, password: value })); setAuthError(""); }} invalid={submitted && !login.password} error="Şifrenizi girin." action={<button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}><AuthIcon name={showPassword ? "eyeOff" : "eye"} size={16} /></button>} />
@@ -175,10 +193,10 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
           </> : registrationCompleteEmail ? <div className="auth-reset-success" role="status">
             <span className="auth-reset-success-icon" aria-hidden="true">✓</span>
             <strong className="auth-reset-success-title">Doğrulama e-postası gönderildi</strong>
-            <p className="auth-reset-success-copy"><b>{registrationCompleteEmail}</b> adresine gönderdiğimiz bağlantıyı açarak hesabınızı doğrulayın. E-postayı doğruladıktan sonra giriş yapabilirsiniz.</p>
+            <p className="auth-reset-success-copy"><b>{registrationCompleteEmail}</b> adresine gönderdiğimiz bağlantıyı açarak hesabınızı doğrulayın. E-postayı doğruladıktan sonra giriş yapabilirsiniz.{requestIntent && <> Giriş yaptığınızda {requestIntent.serviceTitle ? <b>{requestIntent.serviceTitle}</b> : "hizmet seçimi"} {requestIntent.serviceTitle ? "talep formunuz" : "ekranı"} otomatik olarak açılacak.</>}</p>
             <button className="auth-primary-button" type="button" onClick={() => changeMode("login")}>Giriş ekranına dön <AuthIcon name="arrow" size={16} /></button>
           </div> : <>
-            <header className="auth-register-header"><h2>Hesap<br /><span>oluşturun.</span></h2><p>Birkaç adımda eistatistik çalışma alanınıza katılın.</p></header>
+            <header className="auth-register-header"><h2>Hesap<br /><span>oluşturun.</span></h2><p>{requestIntent ? <>{requestIntent.serviceTitle ? <><b>{requestIntent.serviceTitle}</b> talebi</> : "Talebiniz"} için önce ücretsiz hesap açın.</> : "Birkaç adımda eistatistik çalışma alanınıza katılın."}</p></header>
             <form className="auth-register-form" onSubmit={handleRegister} autoComplete="on" noValidate>
               <div className="auth-field-row">
                 <AuthField name="given-name" autoComplete="section-register given-name" icon="user" placeholder="Adınızı girin" value={register.firstName} onChange={value => { setRegister(current => ({ ...current, firstName: value })); clearRegisterError("firstName", setRegisterErrors); }} invalid={Boolean(registerErrors.firstName)} error={registerErrors.firstName} />
