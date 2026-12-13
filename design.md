@@ -1181,7 +1181,14 @@ olayın gerçekleştiği yere gider; genel listeye bırakılmaz.
   yaklaşan sekmesi. Kart sayısı, gittiği sekmedeki sayıyla aynı olmalıdır.
 - `DashUpdates` ve bildirim menüsü satırı: üstte ne olduğu, altta sipariş numarası çipi (`.cd-code` /
   `.notification-code`) + bağlam + zaman; tıklanınca o siparişin ilgili bölümü açılır.
-- Müşteri `Görüşmeler` sekmesi (`/gorusmelerim`, yetki `menu.gorusme`) analizör görüşmeler ekranının kalıbını kullanır.
+- **Görüşmeler ekranı** (`/gorusmelerim` müşteri, yetki `menu.gorusme`; `/analizor/gorusmeler`): başlık + "Sıradaki
+  görüşme" kartı sayfada, gövde ortak `components/MeetingsBoard.tsx`. Masaüstünde liste ve takvim kartı ekranın altına
+  kadar uzar (altta boşluk kalmaz), liste kendi içinde kayar. Takvim gerçek ayı çizer: ay okları ve `Bugün` butonu gezinir,
+  bugün mavi halka, görüşmesi olan gün kalın + nokta, seçili gün dolu lacivert; altında açıklama (`.calendar-legend`).
+  Güne tıklamak soldaki listeyi o güne süzer ve aramanın yanında kaldırılabilir gün etiketi (`.meeting-day-filter`)
+  gösterir; aynı güne tekrar tıklamak ya da etiketi kapatmak süzmeyi kaldırır. Takvim altı seçili günün görüşmelerini
+  (saat, başlık, kişi, süre) bağlantı olarak, seçim yokken ayın görüşme sayısını gösterir. Ay kısaltması "Tem" gibi
+  normal yazılır, büyük harf ve harf aralığı kullanılmaz.
 
 Kurallar `app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır:
 

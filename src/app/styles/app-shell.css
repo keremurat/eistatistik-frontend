@@ -1373,3 +1373,38 @@
 .customer-shell .feature-role { min-width:76px; display:grid; justify-items:center; gap:.35rem; color:#526b7e; font-size:.75rem; font-weight:650; }
 .customer-shell .feature-note { margin:0; color:#8a97a3; font-size:.8rem; line-height:1.5; }
 @media (max-width:900px) { .customer-shell .feature-list > li { grid-template-columns:1fr; } }
+
+/* Görüşmeler (MeetingsBoard): liste ve takvim kartı ekranın altına kadar uzar, liste kendi içinde kayar;
+   takvim gerçek ay gezintisi, bugün halkası, görüşme noktası ve güne göre süzme taşır. */
+@media (min-width:1101px) {
+  .customer-shell .analyst-meetings-page .meetings-workspace { flex:1; min-height:0; align-items:stretch; }
+  .customer-shell .analyst-meetings-page .meeting-schedule { min-height:0; display:flex; flex-direction:column; }
+  .customer-shell .analyst-meetings-page .meeting-schedule-list { flex:1; min-height:0; overflow-y:auto; }
+  .customer-shell .analyst-meetings-page .meeting-calendar-card { min-height:0; position:static; display:flex; flex-direction:column; overflow-y:auto; }
+  .customer-shell .analyst-meetings-page .selected-meeting-day { flex:1; align-content:start; }
+}
+.customer-shell .meeting-date small { text-transform:none; letter-spacing:0; font-size:.68rem; font-weight:650; }
+.customer-shell .meeting-day-filter { min-height:34px; padding:0 .65rem; display:inline-flex; align-items:center; gap:.4rem; border:0; border-radius:9px; background:#eaf4f8; color:#1775a9; font:inherit; font-size:.8rem; font-weight:650; cursor:pointer; white-space:nowrap; }
+.customer-shell .meeting-day-filter:hover { background:#dcedf5; }
+.customer-shell .meeting-day-clear { margin-top:.8rem; min-height:36px; padding:0 .85rem; border:0; border-radius:10px; background:#fff; color:#132b46; box-shadow:inset 0 0 0 1px #dce5ea; font:inherit; font-size:.8rem; font-weight:650; cursor:pointer; }
+.customer-shell .meeting-calendar-card .calendar-nav { align-items:center; }
+.customer-shell .meeting-calendar-card .calendar-nav button { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:8px; background:#fff; color:#526b7e; box-shadow:inset 0 0 0 1px #dce5ea; cursor:pointer; }
+.customer-shell .meeting-calendar-card .calendar-nav button:hover { background:#f7fafb; color:#132b46; }
+.customer-shell .meeting-calendar-card .calendar-nav .calendar-today { width:auto; padding:0 .65rem; font:inherit; font-size:.76rem; font-weight:650; }
+.customer-shell .calendar-arrow { display:grid; line-height:0; }
+.customer-shell .calendar-arrow.prev { transform:rotate(180deg); }
+.customer-shell .meeting-calendar-card .calendar-grid { row-gap:.2rem; }
+.customer-shell .meeting-calendar-card .calendar-grid button { width:36px; cursor:pointer; }
+.customer-shell .meeting-calendar-card .calendar-grid button.today:not(.selected) { color:#1775a9; font-weight:700; box-shadow:inset 0 0 0 1.5px #1775a9; }
+.customer-shell .meeting-calendar-card .calendar-grid button.has-event:not(.selected) { font-weight:700; color:#132b46; }
+.customer-shell .meeting-calendar-card .calendar-grid button.muted.has-event:not(.selected) { color:#9fb0bc; }
+.customer-shell .calendar-legend { margin-top:.75rem; display:flex; gap:1rem; color:#8a97a3; font-size:.72rem; font-weight:600; }
+.customer-shell .calendar-legend span { display:inline-flex; align-items:center; gap:.4rem; }
+.customer-shell .calendar-legend i { width:10px; height:10px; border-radius:99px; }
+.customer-shell .calendar-legend .legend-today { box-shadow:inset 0 0 0 1.5px #1775a9; }
+.customer-shell .calendar-legend .legend-event { width:6px; height:6px; background:#1775a9; }
+.customer-shell .selected-meeting-item { padding:.55rem .6rem; display:grid; grid-template-columns:auto 1fr; gap:.6rem; border-radius:9px; color:#132b46; font-size:.82rem; }
+.customer-shell .selected-meeting-item:hover { background:#f7fafb; }
+.customer-shell .selected-meeting-item b { color:#1775a9; font-weight:650; }
+.customer-shell .selected-meeting-item span { display:grid; gap:.15rem; font-weight:650; }
+.customer-shell .selected-meeting-item small { color:#8a97a3; font-size:.75rem; font-weight:500; }
