@@ -1287,7 +1287,16 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   rotası kalıcı olarak `/` adresine yönlenir. Diğer tanıtım sayfalarının `LandingHeader` / `LandingFooter`
   bağlantıları anasayfa bölümlerine `#hizmetler`, `#ozellikler`, `#surec`, `#sss` ve footer'daki
   `#iletisim` ile gider. Eski landing'e ait logo şeridi (§8), hero önizlemesi (§8.2 eski), güven
-  kanıtları, yorumlar ve iletişim bölümü (§8.4–§8.8) artık anasayfada kullanılmaz.
+  kanıtları ve iletişim bölümü (§8.4, §8.8) artık anasayfada kullanılmaz.
+- Üst bar (`HomeHeader`), footer (`HomeFooter`), sayfa sonu kartı (`HomeCta`) ve görünür olunca açılma
+  davranışı (`useLandingReveal`) ortaktır; bağlantılar `/#bölüm` biçimindedir, böylece her sayfadan çalışır.
+  `/blog` aynı bileşenlerle ve anasayfanın içerik kartlarıyla (`InsightCover`, özet + okuma süresi) kurulur.
+- **Sizden gelenler (`#yorumlar`)**: SSS'den önce gelir. Solda çerçeveli 9:16 telefon içinde YouTube
+  videosu (bölüm %35 görünür olunca sessiz başlar), sağda iki sıra zıt yönde akan yorum kartları. Kartlar
+  SSS ile aynı çerçeve dilini kullanır (6px açık çerçeve + beyaz iç kart); akış üzerine gelince durur,
+  hareket azaltma tercihinde elle kaydırılabilir statik listeye döner. 900px altında tek kolon.
+- **SSS**: açık kartta soru satırının alt köşeleri düzleşir, cevap paneliyle tek beyaz kart oluşturur;
+  bölüm açık gri zemindedir (yorumlar beyaz) ki ardışık bölümler ayrışsın.
 - Demo, aynı marka ailesindeki İstabot landing sayfasının açık ve ürün-odaklı kompozisyonunu
   eistatistik'e uyarlar: opak beyaz üst bar, çok açık `--canvas` hero yüzeyi, `--navy` ana metin,
   `--blue` vurgu ve beyaz ürün çerçeveleri kullanılır. Yeni bir ikinci vurgu rengi veya mor “AI

@@ -562,3 +562,45 @@
 .msgYou b,.msgExpert b{color:#132b46;font-size:.48rem}
 .msgYou b small,.msgExpert b small{margin-left:.25rem;color:#96a3ae;font-weight:500}
 .msgYou p,.msgExpert p{margin:.08rem 0 0;color:#526a7d;font-size:.5rem;line-height:1.3}
+
+/* Sizden gelenler: telefon içinde video + iki sıra akan yorum kartı */
+.testimonials{padding:6.5rem 1.5rem 7rem;background:#fff;color:var(--ink);overflow:hidden}
+.testimonials .centerHead h2 span{color:#489cea}
+.testimonialLayout{width:min(1240px,100%);margin:0 auto;display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:clamp(2rem,4vw,3.5rem);align-items:center}
+.testimonialPhone{justify-self:center;width:min(300px,100%);padding:7px;border-radius:54px;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04),0 30px 60px -30px rgba(19,43,70,.35)}
+.testimonialScreen{position:relative;padding:9px;border-radius:47px;background:#141b23}
+.testimonialScreen iframe,.testimonialPoster{display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:38px;background:radial-gradient(70% 50% at 50% 30%,rgba(72,156,234,.35),transparent 70%),#132b46}
+.testimonialIsland{position:absolute;top:19px;left:50%;width:78px;height:22px;transform:translateX(-50%);border-radius:99px;background:#141b23;pointer-events:none}
+.testimonialStreams{min-width:0;display:grid;gap:1rem;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.testimonialStream{overflow:hidden;padding:4px 0}
+.testimonialTrack{display:flex;gap:1rem;width:max-content;animation:testimonialScroll 46s linear infinite}
+.testimonialStreamReverse .testimonialTrack{animation-direction:reverse}
+.testimonialStream:hover .testimonialTrack,.testimonialStream:focus-within .testimonialTrack{animation-play-state:paused}
+@keyframes testimonialScroll{from{transform:translateX(0)}to{transform:translateX(calc(-50% - .5rem))}}
+.testimonialCard{width:340px;flex:none;padding:6px;border-radius:24px;background:#f4f5f6;box-shadow:0 0 0 1px rgba(255,255,255,.9),0 18px 40px -32px rgba(19,43,70,.25)}
+.testimonialCardInner{height:100%;padding:1.3rem 1.35rem 1.2rem;display:flex;flex-direction:column;gap:.85rem;border-radius:19px;background:#fff}
+.testimonialStars{color:#489cea;font-size:.85rem;letter-spacing:.14em}
+.testimonialCardInner blockquote{flex:1;margin:0;color:#141b23;font-size:.92rem;line-height:1.6}
+.testimonialCardInner footer{display:flex;align-items:center;gap:.7rem}
+.testimonialCardInner footer span{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:99px;background:#eaf4f8;color:#1775a9;font-size:.72rem;font-weight:700}
+.testimonialCardInner footer div{min-width:0;display:grid;gap:.1rem}
+.testimonialCardInner footer strong{color:#141b23;font-size:.86rem;font-weight:650}
+.testimonialCardInner footer small{overflow:hidden;color:var(--muted);font-size:.74rem;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){.testimonials{padding:4.5rem 1rem 5rem}.testimonialLayout{grid-template-columns:1fr}.testimonialPhone{width:min(250px,100%)}.testimonialCard{width:290px}}
+@media(prefers-reduced-motion:reduce){.testimonialTrack{animation:none}.testimonialStream{overflow-x:auto}.testimonialCard[aria-hidden="true"]{display:none}.testimonialStreams{-webkit-mask-image:none;mask-image:none}}
+
+/* SSS: açık kartta soru satırı ve cevap tek kart gibi birleşir */
+.faq{background:#f4f4f4}
+.faqItem{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 18px 40px -32px rgba(19,43,70,.25)}
+.faqItem button{transition:border-radius .2s ease,background .2s ease}
+.faqOpen button{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.faqItem .faqPanel{border-radius:0 0 21px 21px}
+
+/* Blog: anasayfa içerik kartları, sabit üst barın altından başlar */
+.blogPage{padding-top:calc(78px + 4.5rem)}
+.blogPage .centerHead h1{margin:1rem 0 1.15rem;color:#141b23;font-size:clamp(2.35rem,4.2vw,4rem);font-weight:650;line-height:1.04;letter-spacing:-.052em;text-wrap:balance}
+.blogPage .centerHead h1 span{color:#489cea}
+.blogPage .insightFeaturedBody h2{margin:.85rem 0 .6rem;color:#141b23;font-size:clamp(1.5rem,2.2vw,2rem);font-weight:650;line-height:1.15;letter-spacing:-.03em}
+.blogSummary{margin:.55rem 0 0;color:var(--muted);font-size:.88rem;line-height:1.55}
+.blogReading{display:inline-flex;align-items:center;gap:.35rem;margin-top:1rem;color:#8a97a3;font-size:.78rem;font-weight:600}
+@media(max-width:760px){.blogPage{padding-top:calc(78px + 2.5rem)}.blogPage .centerHead h1{font-size:2.45rem}}

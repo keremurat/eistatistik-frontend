@@ -28,6 +28,7 @@ export function LandingFooter() {
           <Link href="/egitimler/bireysel">Eğitimler</Link>
           <Link href="/#ozellikler">Platform</Link>
           <Link href="/#surec">Nasıl çalışır?</Link>
+          <Link href="/#yorumlar">Yorumlar</Link>
           <Link href="/#sss">Merak edilenler</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/neler-yaptik/davetli-konusmalar">Neler Yaptık?</Link>

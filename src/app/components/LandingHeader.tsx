@@ -82,6 +82,7 @@ export function LandingHeader() {
 
           <Link href="/#ozellikler" onClick={closeNavigation}>Platform</Link>
           <Link href="/#surec" onClick={closeNavigation}>Nasıl çalışır?</Link>
+          <Link href="/#yorumlar" onClick={closeNavigation}>Yorumlar</Link>
           <Link href="/#sss" onClick={closeNavigation}>Merak edilenler</Link>
           <Link href="/blog" className={pathname === "/blog" ? "active" : undefined} onClick={closeNavigation}>Blog</Link>
           <Link href="/#iletisim" onClick={closeNavigation}>İletişim</Link>

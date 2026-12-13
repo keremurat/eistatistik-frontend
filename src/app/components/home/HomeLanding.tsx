@@ -255,7 +255,7 @@ const engagementModels = [
   { title: "Uygulamalı eğitimler", copy: "İstatistik araçlarını ve yöntemlerini kendi temponuzda, uygulama üzerinden öğrenin.", offer: "Kapsam netleşince teklif", points: ["Bireysel eğitim programları", "Uygulamalı ders içerikleri", "Tek hesaptan erişim"], href: "/egitimler/bireysel", action: "Eğitimleri görün", solid: false },
 ];
 
-const featuredInsight = {
+export const featuredInsight = {
   category: "İstatistiksel analiz",
   title: "Doğru analiz yöntemini seçmek için nereden başlamalısınız?",
   summary: "Araştırma sorusu, veri türü ve örneklem yapısı arasındaki ilişkiyi kurarak uygun yönteme sistemli biçimde yaklaşın.",
@@ -263,13 +263,13 @@ const featuredInsight = {
   cover: "method",
 } as const;
 
-const insights = [
-  { category: "Araştırma tasarımı", title: "Analize başlamadan önce veri setinizi nasıl hazırlamalısınız?", cover: "table" },
-  { category: "Power analizi", title: "Örneklem büyüklüğü belirlerken en sık yapılan hatalar", cover: "power" },
-  { category: "Raporlama", title: "İstatistiksel sonuçları akademik metinde açık biçimde sunmak", cover: "report" },
+export const insights = [
+  { category: "Araştırma tasarımı", title: "Analize başlamadan önce veri setinizi nasıl hazırlamalısınız?", summary: "Eksik değerlerden değişken adlarına kadar analiz öncesi kontrol etmeniz gereken temel adımlar.", reading: "6 dk okuma", cover: "table" },
+  { category: "Power analizi", title: "Örneklem büyüklüğü belirlerken en sık yapılan hatalar", summary: "Etki büyüklüğü, güç ve anlamlılık düzeyi arasındaki ilişkiyi araştırmanız için doğru kurun.", reading: "5 dk okuma", cover: "power" },
+  { category: "Raporlama", title: "İstatistiksel sonuçları akademik metinde açık biçimde sunmak", summary: "Tablo, grafik ve yorumları tekrar etmeden bulgular bölümünüzü daha okunabilir hale getirin.", reading: "7 dk okuma", cover: "report" },
 ] as const;
 
-function InsightCover({ kind }: { kind: "method" | "table" | "power" | "report" }) {
+export function InsightCover({ kind }: { kind: "method" | "table" | "power" | "report" }) {
   const tone = kind === "method" ? styles.insightMethod : kind === "table" ? styles.insightTable : kind === "power" ? styles.insightPower : styles.insightReport;
   return (
     <div className={`${styles.insightCover} ${tone}`} aria-hidden="true">
@@ -609,25 +609,67 @@ function SoftTypedLine({ text }: { text: string }) {
   </span>;
 }
 
-export function HomeLanding() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
-  const headerRef = useRef<HTMLElement>(null);
+
+const testimonials = [
+  { quote: "SPSS analizlerimi eksiksiz teslim ettiler. Danışmanım sonuçlardan çok memnun kaldı, kesinlikle tavsiye ederim.", name: "Zeynep K.", role: "Yüksek Lisans Öğrencisi", institution: "Hacettepe Üniversitesi", initials: "ZK" },
+  { quote: "Regresyon ve faktör analizimi iki günde hallettiler. Açıklamalar çok anlaşılır, tez savunmasında sıkıntı yaşamadım.", name: "Mehmet A.", role: "Doktora Adayı", institution: "İstanbul Üniversitesi", initials: "MA" },
+  { quote: "Kurumsal eğitim programı harika hazırlanmıştı. Ekibimiz SPSS'e hızlıca adapte oldu; pratik ve kaliteli içerik.", name: "Elif S.", role: "Araştırmacı", institution: "Marmara Üniversitesi", initials: "ES" },
+  { quote: "Bitirme projem için anket verilerimi yorumlamam gerekiyordu. Detaylı rapor ve yorumlu çıktılar çok işime yaradı.", name: "Burak T.", role: "Lisans Öğrencisi", institution: "Ege Üniversitesi", initials: "BT" },
+  { quote: "SEM analizini başka firmalar yapamadı; eistatistik birkaç günde tamamladı. Fiyat performans açısından benzersiz.", name: "Selin Ö.", role: "Yüksek Lisans Öğrencisi", institution: "ODTÜ", initials: "SÖ" },
+  { quote: "Makale için meta-analiz yaptırdım. Hakemler metodoloji konusunda hiç soru sormadı, süreç tamamen sorunsuz geçti.", name: "Ahmet D.", role: "Akademisyen", institution: "Ankara Üniversitesi", initials: "AD" },
+];
+
+/** 9:16 telefon çerçevesinde kullanıcı videosu; bölüm görünür olunca sessiz başlar. */
+function TestimonialPhone() {
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
-    const closeOutside = (event: PointerEvent) => {
-      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    document.addEventListener("pointerdown", closeOutside);
+    const phone = phoneRef.current;
+    if (!phone) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setVisible(true);
+      observer.disconnect();
+    }, { threshold: 0.35 });
+    observer.observe(phone);
+    return () => observer.disconnect();
+  }, []);
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>(`.${styles.reveal}`));
-    const observer = reduced ? null : new IntersectionObserver((entries) => {
-      entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add(styles.visible));
-    }, { threshold: 0.12, rootMargin: "0px 0px -6%" });
-    nodes.forEach((node) => reduced ? node.classList.add(styles.visible) : observer?.observe(node));
+  return (
+    <div className={styles.testimonialPhone} ref={phoneRef}>
+      <div className={styles.testimonialScreen}>
+        {visible ? (
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/HN2KNjCArLA?autoplay=1&mute=1&playsinline=1&rel=0"
+            title="eistatistik kullanıcı deneyimi videosu"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        ) : <div className={styles.testimonialPoster} aria-label="Video yükleniyor" />}
+        <span className={styles.testimonialIsland} aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
+function TestimonialCard({ item, hidden }: { item: (typeof testimonials)[number]; hidden?: boolean }) {
+  return (
+    <article className={styles.testimonialCard} aria-hidden={hidden || undefined}>
+      <div className={styles.testimonialCardInner}>
+        <div className={styles.testimonialStars} aria-label="5 üzerinden 5 yıldız">★★★★★</div>
+        <blockquote>“{item.quote}”</blockquote>
+        <footer><span>{item.initials}</span><div><strong>{item.name}</strong><small>{item.role} · {item.institution}</small></div></footer>
+      </div>
+    </article>
+  );
+}
+
+export function HomeLanding() {
+  const [openFaq, setOpenFaq] = useState(0);
+  useLandingReveal();
+
+  useEffect(() => {
     const onPointerMove = (event: PointerEvent) => {
       const target = (event.target as Element | null)?.closest?.(`.${styles.featureVisual}`);
       if (!(target instanceof HTMLElement)) return;
@@ -636,43 +678,13 @@ export function HomeLanding() {
       target.style.setProperty("--my", `${event.clientY - rect.top}px`);
     };
     document.addEventListener("pointermove", onPointerMove, { passive: true });
-
-    return () => {
-      observer?.disconnect();
-      document.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("pointermove", onPointerMove);
-    };
+    return () => document.removeEventListener("pointermove", onPointerMove);
   }, []);
-
-  const closeMenu = () => setMenuOpen(false);
 
   return (
     <div className={styles.page}>
       <a className={styles.skip} href="#demo-content">İçeriğe geç</a>
-      <header className={styles.header} ref={headerRef}>
-        <nav className={styles.nav} aria-label="Demo ana navigasyon">
-          <Link href="/" className={styles.brand} aria-label="eistatistik anasayfa">
-            <Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority />
-          </Link>
-          <div className={`${styles.navLinks} ${menuOpen ? styles.navOpen : ""}`} id="demo-navigation">
-            <a href="#hizmetler" onClick={closeMenu}>Hizmetler</a>
-            <a href="#surec" onClick={closeMenu}>Nasıl çalışır?</a>
-            <a href="#karsilastirma" onClick={closeMenu}>Karşılaştırma</a>
-            <a href="#calisma-bicimleri" onClick={closeMenu}>Çalışma biçimleri</a>
-            <a href="#sss" onClick={closeMenu}>SSS</a>
-            <Link href="/blog" onClick={closeMenu}>Blog</Link>
-            <Link href="/giris" className={styles.mobileCta} onClick={closeMenu}>Analiz talebi oluştur</Link>
-          </div>
-          <div className={styles.navActions}>
-            <Link href="/giris" className={styles.login}>Giriş yap</Link>
-            <Link href="/giris" className={styles.navCta}>Talep oluştur <Icon name="arrow" size={17} /></Link>
-            <button type="button" className={styles.menuButton} aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={menuOpen} aria-controls="demo-navigation" onClick={() => setMenuOpen((value) => !value)}>
-              <Icon name={menuOpen ? "close" : "bars"} />
-            </button>
-          </div>
-        </nav>
-      </header>
+      <HomeHeader />
 
       <main id="demo-content">
         <section className={styles.hero}>
@@ -948,6 +960,26 @@ export function HomeLanding() {
           </div>
         </section>
 
+        <section className={styles.testimonials} id="yorumlar" aria-labelledby="testimonials-title">
+          <header className={`${styles.centerHead} ${styles.reveal}`}>
+            <p className={styles.kicker}><span /> Sizden gelenler</p>
+            <h2 id="testimonials-title">Çalışmalarına eşlik ettiğimiz araştırmacılar <span>ne diyor?</span></h2>
+            <p>Tezden makaleye, bireysel analizden kurumsal eğitime kadar farklı ihtiyaçlarla bize ulaşan kullanıcıların deneyimleri.</p>
+          </header>
+          <div className={`${styles.testimonialLayout} ${styles.reveal}`}>
+            <TestimonialPhone />
+            <div className={styles.testimonialStreams} aria-label="Kullanıcı yorumları">
+              {[testimonials.slice(0, 3), testimonials.slice(3)].map((row, rowIndex) => (
+                <div className={`${styles.testimonialStream} ${rowIndex === 1 ? styles.testimonialStreamReverse : ""}`} key={rowIndex}>
+                  <div className={styles.testimonialTrack}>
+                    {[...row, ...row].map((item, index) => <TestimonialCard item={item} hidden={index >= row.length} key={`${item.name}-${index}`} />)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className={styles.faq} id="sss">
           <header className={`${styles.centerHead} ${styles.reveal}`}><p className={styles.kicker}><span /> Sık sorulanlar</p><h2>Başlamadan önce merak ettikleriniz.</h2><p>Yanıtını bulamadığınız bir konu için ekibimizle iletişime geçebilirsiniz.</p></header>
           <div className={styles.faqList}>
@@ -961,6 +993,91 @@ export function HomeLanding() {
           </div>
         </section>
 
+        <HomeCta />
+      </main>
+
+      <HomeFooter />
+    </div>
+  );
+}
+
+/** `.reveal` öğelerini görünür olduklarında yumuşakça açar; hareket azaltma tercihinde hemen gösterir. */
+export function useLandingReveal() {
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>(`.${styles.reveal}`));
+    const observer = reduced ? null : new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add(styles.visible));
+    }, { threshold: 0.12, rootMargin: "0px 0px -6%" });
+    nodes.forEach((node) => reduced ? node.classList.add(styles.visible) : observer?.observe(node));
+    return () => observer?.disconnect();
+  }, []);
+}
+
+/** Anasayfa ve tanıtım sayfalarının ortak üst barı. */
+export function HomeHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
+    const closeOutside = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOutside);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOutside);
+    };
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+      <header className={styles.header} ref={headerRef}>
+        <nav className={styles.nav} aria-label="Demo ana navigasyon">
+          <Link href="/" className={styles.brand} aria-label="eistatistik anasayfa">
+            <Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority />
+          </Link>
+          <div className={`${styles.navLinks} ${menuOpen ? styles.navOpen : ""}`} id="demo-navigation">
+            <Link href="/#hizmetler" onClick={closeMenu}>Hizmetler</Link>
+            <Link href="/#surec" onClick={closeMenu}>Nasıl çalışır?</Link>
+            <Link href="/#karsilastirma" onClick={closeMenu}>Karşılaştırma</Link>
+            <Link href="/#calisma-bicimleri" onClick={closeMenu}>Çalışma biçimleri</Link>
+            <Link href="/#sss" onClick={closeMenu}>SSS</Link>
+            <Link href="/blog" onClick={closeMenu}>Blog</Link>
+            <Link href="/giris" className={styles.mobileCta} onClick={closeMenu}>Analiz talebi oluştur</Link>
+          </div>
+          <div className={styles.navActions}>
+            <Link href="/giris" className={styles.login}>Giriş yap</Link>
+            <Link href="/giris" className={styles.navCta}>Talep oluştur <Icon name="arrow" size={17} /></Link>
+            <button type="button" className={styles.menuButton} aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={menuOpen} aria-controls="demo-navigation" onClick={() => setMenuOpen((value) => !value)}>
+              <Icon name={menuOpen ? "close" : "bars"} />
+            </button>
+          </div>
+        </nav>
+      </header>
+  );
+}
+
+/** Anasayfa ve tanıtım sayfalarının ortak footer'ı. */
+export function HomeFooter() {
+  return (
+      <footer className={styles.footer} id="iletisim">
+        <div className={styles.footerMain}>
+          <div><Image src="/Beyaz e-istatistik.png" alt="eistatistik" width={230} height={54} /><p>İstatistiğe ihtiyaç duyan herkes için uzman analiz ve danışmanlık platformu.</p></div>
+          <nav aria-label="Footer bağlantıları"><Link href="/#hizmetler">Hizmetler</Link><Link href="/#surec">Nasıl çalışır?</Link><Link href="/#calisma-bicimleri">Çalışma biçimleri</Link><Link href="/#yorumlar">Yorumlar</Link><Link href="/#sss">SSS</Link><Link href="/blog">Blog</Link></nav>
+          <address><a href="mailto:info@eistatistik.com">info@eistatistik.com</a><a href="tel:+908508851256">0 (850) 885 12 56</a><span>Teknopark, Atakum / Samsun</span></address>
+        </div>
+        <div className={styles.footerBottom}><span>© 2026 eistatistik</span><div><a href="/legal/kvkk-aydinlatma-metni.txt" target="_blank" rel="noopener noreferrer">KVKK Aydınlatma Metni</a><a href="/legal/uyelik-sozlesmesi.txt" target="_blank" rel="noopener noreferrer">Üyelik Sözleşmesi</a></div></div>
+      </footer>
+  );
+}
+
+/** Sayfa sonu çağrı kartı (anasayfa ve blog). */
+export function HomeCta() {
+  return (
         <section className={`${styles.cta} ${styles.reveal} ${styles.visible}`}>
           <div className={styles.ctaFrame}>
             <div className={styles.ctaPanel}>
@@ -974,16 +1091,56 @@ export function HomeLanding() {
             </div>
           </div>
         </section>
-      </main>
+  );
+}
 
-      <footer className={styles.footer} id="iletisim">
-        <div className={styles.footerMain}>
-          <div><Image src="/Beyaz e-istatistik.png" alt="eistatistik" width={230} height={54} /><p>İstatistiğe ihtiyaç duyan herkes için uzman analiz ve danışmanlık platformu.</p></div>
-          <nav aria-label="Footer bağlantıları"><a href="#hizmetler">Hizmetler</a><a href="#surec">Nasıl çalışır?</a><a href="#calisma-bicimleri">Çalışma biçimleri</a><a href="#sss">SSS</a><Link href="/blog">Blog</Link></nav>
-          <address><a href="mailto:info@eistatistik.com">info@eistatistik.com</a><a href="tel:+908508851256">0 (850) 885 12 56</a><span>Teknopark, Atakum / Samsun</span></address>
-        </div>
-        <div className={styles.footerBottom}><span>© 2026 eistatistik</span><div><a href="/legal/kvkk-aydinlatma-metni.txt" target="_blank" rel="noopener noreferrer">KVKK Aydınlatma Metni</a><a href="/legal/uyelik-sozlesmesi.txt" target="_blank" rel="noopener noreferrer">Üyelik Sözleşmesi</a></div></div>
-      </footer>
+/** Blog: anasayfanın üst bar, içerik kartı ve CTA diliyle. */
+export function HomeBlog() {
+  useLandingReveal();
+  return (
+    <div className={styles.page}>
+      <a className={styles.skip} href="#blog-content">İçeriğe geç</a>
+      <HomeHeader />
+      <main id="blog-content">
+        <section className={`${styles.insights} ${styles.blogPage}`} aria-labelledby="blog-title">
+          <header className={`${styles.centerHead} ${styles.reveal}`}>
+            <p className={styles.kicker}><span /> eistatistik blog</p>
+            <h1 id="blog-title">Araştırmanızı daha <span>sağlam temellere</span> oturtun.</h1>
+            <p>Analiz seçimi, veri hazırlığı ve akademik raporlama için uzmanlarımızın hazırladığı anlaşılır kaynaklar.</p>
+          </header>
+          <div className={styles.insightBoard}>
+            <article className={`${styles.insightFeatured} ${styles.reveal}`}>
+              <div className={styles.insightFeaturedInner}>
+                <InsightCover kind={featuredInsight.cover} />
+                <div className={styles.insightFeaturedBody}>
+                  <span>{featuredInsight.category}</span>
+                  <h2>{featuredInsight.title}</h2>
+                  <p>{featuredInsight.summary}</p>
+                  <small className={styles.insightAuthor}>
+                    <i><Image src="/logo.png" alt="" width={24} height={24} /></i>
+                    <span><b>eistatistik</b><span>{featuredInsight.reading}</span></span>
+                  </small>
+                </div>
+              </div>
+            </article>
+            <div className={styles.insightGrid}>
+              {insights.map((post) => (
+                <article className={`${styles.insightCard} ${styles.reveal}`} key={post.title}>
+                  <div className={styles.insightCardInner}>
+                    <InsightCover kind={post.cover} />
+                    <span>{post.category}</span>
+                    <h3>{post.title}</h3>
+                    <p className={styles.blogSummary}>{post.summary}</p>
+                    <small className={styles.blogReading}><Icon name="clock" size={14} />{post.reading}</small>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+        <HomeCta />
+      </main>
+      <HomeFooter />
     </div>
   );
 }
