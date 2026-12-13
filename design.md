@@ -1385,6 +1385,18 @@ bileşenler kaldırıldı. Tüm sayfalar `HomeHeader` + `HomeFooter` + `HomeCta`
   (`/davet-transparent/*.png`, gri tonlu, hover'da renkli). Logosu repoda olmayan kurum baş harf rozetiyle
   gösterilir; logo uydurulmaz.
 
+### 8.11 Blog — `/blog` ve `/blog/[slug]`
+
+- Yazılar `src/app/blog/posts.ts` içindedir (canlı eistatistik.com WordPress blogundan taşındı; gövde metni birebir,
+  yalnızca bariz yazım hataları düzeltildi). İçerik görselleri `/public/blog/*.png`. Yeni yazı bu dosyaya
+  `BlogBlock` dizisiyle eklenir; satır içi biçim `**kalın**`, `_italik_`, `[metin](bağlantı)`.
+- Landing blog bölümü ve `/blog` listesi en yeni yazıyı öne çıkan kart, diğerlerini kart grid olarak gösterir;
+  meta satırı gerçek yayın tarihi + kelime sayısından hesaplanan okuma süresidir. Uydurma yazı, yazar veya tarih eklenmez.
+- Yazı detayı `BlogArticle` + `blog.module.css`: konum yolu, kategori çipi, h1, özet, yazar/tarih satırı,
+  `InsightCover` kapak, 720px okuma kolonu (h2/h3, liste, mavi sol çizgili alıntı, çerçeveli görsel + açıklama,
+  `Kaynaklar` listesi), etiketler, `Diğer yazılar` ve `HomeCta`.
+- Eski WordPress adresleri (`/<slug>/`) `next.config.ts` içinde `/blog/<slug>` adresine kalıcı (308) yönlenir.
+
 ### 8.1 Anasayfa ayarları — `/admin/anasayfa-ayarlari`
 
 Landing içeriği yönetimi §7.6.2.1 yönetim masası form sözlüğüyle kurulur: `.fav-page` → `.fav-head`

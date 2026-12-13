@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./home.module.css";
 import { ServiceMock } from "./ServiceMock";
+import { blogPosts, formatBlogDate, type BlogPost } from "../../blog/posts";
 
 export type IconName = "arrow" | "bars" | "calendar" | "card" | "clock" | "close" | "check" | "chart" | "download" | "file" | "home" | "invoice" | "message" | "play" | "shield" | "lock" | "key" | "volume" | "muted";
 
@@ -115,19 +116,8 @@ const engagementModels = [
   { title: "Uygulamalı eğitimler", copy: "İstatistik araçlarını ve yöntemlerini kendi temponuzda, uygulama üzerinden öğrenin.", offer: "Kapsam netleşince teklif", points: ["Bireysel eğitim programları", "Uygulamalı ders içerikleri", "Tek hesaptan erişim"], href: "/egitimler/bireysel", action: "Eğitimleri görün", solid: false },
 ];
 
-export const featuredInsight = {
-  category: "İstatistiksel analiz",
-  title: "Doğru analiz yöntemini seçmek için nereden başlamalısınız?",
-  summary: "Araştırma sorusu, veri türü ve örneklem yapısı arasındaki ilişkiyi kurarak uygun yönteme sistemli biçimde yaklaşın.",
-  reading: "8 dk okuma",
-  cover: "method",
-} as const;
-
-export const insights = [
-  { category: "Araştırma tasarımı", title: "Analize başlamadan önce veri setinizi nasıl hazırlamalısınız?", summary: "Eksik değerlerden değişken adlarına kadar analiz öncesi kontrol etmeniz gereken temel adımlar.", reading: "6 dk okuma", cover: "table" },
-  { category: "Power analizi", title: "Örneklem büyüklüğü belirlerken en sık yapılan hatalar", summary: "Etki büyüklüğü, güç ve anlamlılık düzeyi arasındaki ilişkiyi araştırmanız için doğru kurun.", reading: "5 dk okuma", cover: "power" },
-  { category: "Raporlama", title: "İstatistiksel sonuçları akademik metinde açık biçimde sunmak", summary: "Tablo, grafik ve yorumları tekrar etmeden bulgular bölümünüzü daha okunabilir hale getirin.", reading: "7 dk okuma", cover: "report" },
-] as const;
+const [featuredPost, ...otherPosts] = blogPosts;
+const postMeta = (post: BlogPost) => `${formatBlogDate(post.date)} · ${post.readingMinutes} dk okuma`;
 
 export function InsightCover({ kind }: { kind: "method" | "table" | "power" | "report" }) {
   const tone = kind === "method" ? styles.insightMethod : kind === "table" ? styles.insightTable : kind === "power" ? styles.insightPower : styles.insightReport;
@@ -809,24 +799,24 @@ export function HomeLanding() {
             <p>Araştırma tasarımı, veri hazırlığı ve raporlama için uzmanlarımızın hazırladığı kaynaklar.</p>
           </header>
           <div className={styles.insightBoard}>
-            <Link href="/blog" className={`${styles.insightFeatured} ${styles.reveal}`}>
+            <Link href={`/blog/${featuredPost.slug}`} className={`${styles.insightFeatured} ${styles.reveal}`}>
               <div className={styles.insightFeaturedInner}>
-                <InsightCover kind={featuredInsight.cover} />
+                <InsightCover kind={featuredPost.cover} />
                 <div className={styles.insightFeaturedBody}>
-                  <span>{featuredInsight.category}</span>
-                  <h3>{featuredInsight.title}</h3>
-                  <p>{featuredInsight.summary}</p>
+                  <span>{featuredPost.category}</span>
+                  <h3>{featuredPost.title}</h3>
+                  <p>{featuredPost.summary}</p>
                   <em>Yazıyı oku <Icon name="arrow" size={16} /></em>
                   <small className={styles.insightAuthor}>
                     <i><Image src="/logo.png" alt="" width={24} height={24} /></i>
-                    <span><b>eistatistik</b><span>{featuredInsight.reading}</span></span>
+                    <span><b>eistatistik</b><span>{postMeta(featuredPost)}</span></span>
                   </small>
                 </div>
               </div>
             </Link>
             <div className={styles.insightGrid}>
-              {insights.map((post) => (
-                <Link href="/blog" className={`${styles.insightCard} ${styles.reveal}`} key={post.title}>
+              {otherPosts.slice(0, 3).map((post) => (
+                <Link href={`/blog/${post.slug}`} className={`${styles.insightCard} ${styles.reveal}`} key={post.slug}>
                   <div className={styles.insightCardInner}>
                     <InsightCover kind={post.cover} />
                     <span>{post.category}</span>
@@ -1001,31 +991,32 @@ export function HomeBlog() {
             <p>Analiz seçimi, veri hazırlığı ve akademik raporlama için uzmanlarımızın hazırladığı anlaşılır kaynaklar.</p>
           </header>
           <div className={styles.insightBoard}>
-            <article className={`${styles.insightFeatured} ${styles.reveal}`}>
+            <Link href={`/blog/${featuredPost.slug}`} className={`${styles.insightFeatured} ${styles.reveal}`}>
               <div className={styles.insightFeaturedInner}>
-                <InsightCover kind={featuredInsight.cover} />
+                <InsightCover kind={featuredPost.cover} />
                 <div className={styles.insightFeaturedBody}>
-                  <span>{featuredInsight.category}</span>
-                  <h2>{featuredInsight.title}</h2>
-                  <p>{featuredInsight.summary}</p>
+                  <span>{featuredPost.category}</span>
+                  <h2>{featuredPost.title}</h2>
+                  <p>{featuredPost.summary}</p>
+                  <em>Yazıyı oku <Icon name="arrow" size={16} /></em>
                   <small className={styles.insightAuthor}>
                     <i><Image src="/logo.png" alt="" width={24} height={24} /></i>
-                    <span><b>eistatistik</b><span>{featuredInsight.reading}</span></span>
+                    <span><b>eistatistik</b><span>{postMeta(featuredPost)}</span></span>
                   </small>
                 </div>
               </div>
-            </article>
+            </Link>
             <div className={styles.insightGrid}>
-              {insights.map((post) => (
-                <article className={`${styles.insightCard} ${styles.reveal}`} key={post.title}>
+              {otherPosts.map((post) => (
+                <Link href={`/blog/${post.slug}`} className={`${styles.insightCard} ${styles.reveal}`} key={post.slug}>
                   <div className={styles.insightCardInner}>
                     <InsightCover kind={post.cover} />
                     <span>{post.category}</span>
                     <h3>{post.title}</h3>
                     <p className={styles.blogSummary}>{post.summary}</p>
-                    <small className={styles.blogReading}><Icon name="clock" size={14} />{post.reading}</small>
+                    <small className={styles.blogReading}><Icon name="clock" size={14} />{postMeta(post)}</small>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           </div>

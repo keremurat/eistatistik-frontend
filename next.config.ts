@@ -50,6 +50,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Eski WordPress blog adresleri yeni /blog/[slug] rotalarına kalıcı yönlenir (arama motoru ve paylaşılan bağlantılar).
+  async redirects() {
+    const legacyPosts = [
+      "istatistiksel-veri-analizi-nedir",
+      "gecerlilik-ve-guvenilirlik-analizi-nedir",
+      "etik-kurul-ornek-genisligi-ve-guc-analizi",
+      "varyans-analizinde-coklu-karsilastirma-testleri",
+    ];
+    return legacyPosts.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true }));
+  },
   async rewrites() {
     return [
       {
