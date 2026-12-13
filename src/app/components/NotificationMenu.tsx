@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MenuIcon } from "./MenuIcon";
 import { useEffect, useRef, useState } from "react";
-import { useFeature } from "@/lib/features";
+import { useFeature, useFlags } from "@/lib/features";
 
 type NotificationIconName = "bell" | "file" | "calendar" | "message" | "card";
 
@@ -93,6 +93,7 @@ export function NotificationMenu({ role = "musteri" }: { role?: NotificationRole
   });
   const menuRef = useRef<HTMLDivElement>(null);
   const priceVisible = useFeature("price_visibility");
+  const on = useFlags();
   const config = notificationConfigs[role];
   const notifications = config.items.filter((notification) => priceVisible || !notification.price).map((notification) => ({
     ...notification,
@@ -125,6 +126,8 @@ export function NotificationMenu({ role = "musteri" }: { role?: NotificationRole
     ...current,
     [role]: current[role].includes(id) ? current[role] : [...current[role], id],
   }));
+
+  if (!on("tools.notifications")) return null;
 
   return (
     <div className="notification-menu-wrap" ref={menuRef}>

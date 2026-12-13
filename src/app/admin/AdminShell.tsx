@@ -11,6 +11,8 @@ import { useAccess } from "../components/AccessProvider";
 import { NavCaret } from "../components/NavCaret";
 import { MenuIcon as AdminIcon, type MenuIconName as AdminIconName } from "../components/MenuIcon";
 import { FavoritesMenu } from "../components/FavoritesMenu";
+import { useFlags } from "@/lib/features";
+import { manageFlagForHref } from "@/lib/menuFlags";
 
 const DataHiddenContext = createContext(false);
 /** Admin panelinde verilerin gizli (göz kapalı) olup olmadığını okur. */
@@ -25,16 +27,18 @@ export function MaskedNum({ children }: { children: React.ReactNode }) {
 }
 
 type MenuKey = "orders" | "education" | "manage";
-type MenuItemDef = { label: string; href: string; icon?: AdminIconName; permission?: string; subItems?: { label: string; href: string; permission?: string }[] };
+type MenuItemDef = { label: string; href: string; icon?: AdminIconName; permission?: string; flag?: string; subItems?: { label: string; href: string; permission?: string; flag?: string }[] };
 type ManagementGroup = { label: string; items: { label: string; href: string; icon: AdminIconName; permission: string }[] };
 
-function filterMenuItems(items: MenuItemDef[], canSee: (permission?: string) => boolean): MenuItemDef[] {
+// Bir menü öğesi görünmek için hem yetkisi (Rol Yönetimi) hem bayrağı (Özellik Bayrakları) açık olmalıdır.
+type Visible = (item: { permission?: string; flag?: string; href: string }) => boolean;
+function filterMenuItems(items: MenuItemDef[], show: Visible): MenuItemDef[] {
   return items.flatMap(item => {
     if (item.subItems) {
-      const subItems = item.subItems.filter(subItem => canSee(subItem.permission));
+      const subItems = item.subItems.filter(subItem => show(subItem));
       return subItems.length > 0 ? [{ ...item, subItems }] : [];
     }
-    return canSee(item.permission) ? [item] : [];
+    return show(item) ? [item] : [];
   });
 }
 
@@ -88,15 +92,15 @@ const managementGroups: ManagementGroup[] = [
 ];
 const adminMenus: { key: MenuKey; label: string; icon: AdminIconName; items: MenuItemDef[] }[] = [
   { key: "orders", label: "Sipariş Yönetimi", icon: "orders", items: [
-    { label: "Siparişler ve analizler", href: "/admin/siparisler", icon: "orders", permission: "siparis.listele" },
-    { label: "Yeni analiz talebi", href: "/admin/yeni-analiz-talebi", icon: "layers", permission: "siparis.olustur" },
-    { label: "Sipariş arşivi", href: "/admin/arsiv", icon: "inbox", permission: "siparis.listele" },
+    { label: "Siparişler ve analizler", href: "/admin/siparisler", icon: "orders", flag: "orders.list", permission: "siparis.listele" },
+    { label: "Yeni analiz talebi", href: "/admin/yeni-analiz-talebi", icon: "layers", flag: "orders.new", permission: "siparis.olustur" },
+    { label: "Sipariş arşivi", href: "/admin/arsiv", icon: "inbox", flag: "orders.archive", permission: "siparis.listele" },
   ] },
   { key: "education", label: "Eğitimler", icon: "education", items: [
-    { label: "Satın alınan eğitimler", href: "/admin/egitimler/satin-alinan", icon: "education", permission: "egitim.listele" },
-    { label: "Yeni eğitim satın al", href: "/admin/egitimler/yeni", icon: "book", permission: "egitim.olustur" },
-    { label: "Eğitim istekleri", href: "/admin/egitimler/istekler", icon: "message", permission: "egitim.listele" },
-    { label: "Eğitim arşivi", href: "/admin/egitimler/arsiv", icon: "inbox", permission: "egitim.listele" },
+    { label: "Satın alınan eğitimler", href: "/admin/egitimler/satin-alinan", icon: "education", flag: "education.purchased", permission: "egitim.listele" },
+    { label: "Yeni eğitim satın al", href: "/admin/egitimler/yeni", icon: "book", flag: "education.buy", permission: "egitim.olustur" },
+    { label: "Eğitim istekleri", href: "/admin/egitimler/istekler", icon: "message", flag: "education.requests", permission: "egitim.listele" },
+    { label: "Eğitim arşivi", href: "/admin/egitimler/arsiv", icon: "inbox", flag: "education.archive", permission: "egitim.listele" },
   ] },
   // Yöneticinin "Yönetim" içeriği yukarıdaki `managementGroups`tan gelir (tek kaynak).
   { key: "manage", label: "Yönetim", icon: "manage", items: [] },
@@ -104,12 +108,12 @@ const adminMenus: { key: MenuKey; label: string; icon: AdminIconName; items: Men
 
 const editorMenus: typeof adminMenus = [
   { key: "orders", label: "Sipariş Yönetimi", icon: "orders", items: [
-    { label: "Siparişler ve analizler", href: "/editor/siparisler", icon: "orders", permission: "siparis.listele" },
-    { label: "Yeni analiz talebi", href: "/editor/yeni-analiz-talebi", icon: "layers", permission: "siparis.olustur" },
+    { label: "Siparişler ve analizler", href: "/editor/siparisler", icon: "orders", flag: "orders.list", permission: "siparis.listele" },
+    { label: "Yeni analiz talebi", href: "/editor/yeni-analiz-talebi", icon: "layers", flag: "orders.new", permission: "siparis.olustur" },
   ] },
   { key: "education", label: "Eğitimler", icon: "education", items: [
-    { label: "Satın alınan eğitimler", href: "/editor/egitimler/satin-alinan", icon: "education", permission: "egitim.listele" },
-    { label: "Yeni eğitim satın al", href: "/editor/egitimler/yeni", icon: "book", permission: "egitim.olustur" },
+    { label: "Satın alınan eğitimler", href: "/editor/egitimler/satin-alinan", icon: "education", flag: "education.purchased", permission: "egitim.listele" },
+    { label: "Yeni eğitim satın al", href: "/editor/egitimler/yeni", icon: "book", flag: "education.buy", permission: "egitim.olustur" },
   ] },
   { key: "manage", label: "Yönetim", icon: "manage", items: [
     { label: "Eğitim içerikleri", href: "#", icon: "education", permission: "egitim.yonetim", subItems: [
@@ -140,12 +144,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const access = useAccess();
   const isEditor = pathname.startsWith("/editor");
   const canSee = (permission?: string) => !permission || access.can(permission);
+  const on = useFlags();
+  const show: Visible = (item) => canSee(item.permission) && on(item.flag ?? manageFlagForHref(item.href) ?? "");
+  const menuFlag: Record<MenuKey, string> = { orders: "nav.orders", education: "nav.education", manage: "nav.management" };
   const visibleGroups = managementGroups
-    .map(group => ({ ...group, items: group.items.filter(item => canSee(item.permission)) }))
+    .map(group => ({ ...group, items: group.items.filter(item => show(item)) }))
     .filter(group => group.items.length > 0);
   const menus = (isEditor ? editorMenus : adminMenus)
-    .map(menu => ({ ...menu, items: filterMenuItems(menu.items, canSee) }))
+    .filter(menu => menu.key === "manage" && !isEditor ? true : on(menuFlag[menu.key]))
+    .map(menu => ({ ...menu, items: filterMenuItems(menu.items, show) }))
     .filter(menu => menu.key === "manage" && !isEditor ? visibleGroups.length > 0 : menu.items.length > 0);
+  const meetingsHref = isEditor ? "/editor/gorusmeler" : "/admin/gorusmeler";
   const homeHref = isEditor ? "/editor" : "/admin";
   const calendarHref = isEditor ? "/editor/takvim" : "/admin/takvim";
   const managementHrefs = isEditor
@@ -210,9 +219,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </nav>
           <Link className="dash-exit" href="/admin">Dashboarddan çık</Link>
           <div className="dash-side-tools">
-            <button className={`icon-button ${dataHidden ? "open" : ""}`} onClick={() => setDataHidden((current) => !current)} aria-pressed={dataHidden} aria-label={dataHidden ? "Verileri göster" : "Verileri gizle"} title={dataHidden ? "Verileri göster" : "Verileri gizle"}>
+            {on("tools.data-hide") && <button className={`icon-button ${dataHidden ? "open" : ""}`} onClick={() => setDataHidden((current) => !current)} aria-pressed={dataHidden} aria-label={dataHidden ? "Verileri göster" : "Verileri gizle"} title={dataHidden ? "Verileri göster" : "Verileri gizle"}>
               <AdminIcon name={dataHidden ? "eyeOff" : "eye"} size={20} />
-            </button>
+            </button>}
             <FavoritesMenu />
             <NotificationMenu role="admin" />
             <ProfileMenu roleLabel={access.roleName || "Yönetici"} settingsHref="/admin/ayarlar" ordersHref="/admin/siparisler" ordersLabel="Sipariş Yönetimi" dashboardHref={canSee("menu.dashboard") ? "/admin/dashboard" : undefined} name="Kerem Murat" email="admin@eistatistik.com" initials="KM" />
@@ -222,7 +231,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <header className="topbar">
         <Link className="brand" href={homeHref} aria-label={`eistatistik ${isEditor ? "editör" : "yönetim"} ana sayfa`}><Image className="brand-logo" src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority /></Link>
         <nav className="admin-nav" aria-label={isEditor ? "Editör navigasyonu" : "Yönetici navigasyonu"} ref={navRef}>
-          <Link className={pathname === homeHref ? "active" : ""} href={homeHref}><CustomerNavIcon name="overview" />Anasayfa</Link>
+          {on("nav.home") && <Link className={pathname === homeHref ? "active" : ""} href={homeHref}><CustomerNavIcon name="overview" />Anasayfa</Link>}
           {topMenus.map((menu) => {
             const menuActive = (menu.key === "manage" && !isEditor && managementGroups.some(group => group.items.some(item => pathname.startsWith(item.href)))) || menu.items.some((item) => {
               if (item.href !== "#" && pathname.startsWith(item.href)) return true;
@@ -291,13 +300,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
             );
           })}
-          {canSee("menu.takvim") && <Link className={pathname === calendarHref ? "active" : ""} href={calendarHref}><CustomerNavIcon name="calendar" />Takvim</Link>}
+          {canSee("menu.gorusme") && on("nav.meetings") && <Link className={pathname.startsWith(meetingsHref) ? "active" : ""} href={meetingsHref}><CustomerNavIcon name="meetings" />Görüşmeler</Link>}
+          {canSee("menu.takvim") && on("nav.calendar") && <Link className={pathname === calendarHref ? "active" : ""} href={calendarHref}><CustomerNavIcon name="calendar" />Takvim</Link>}
         </nav>
         <div className="top-actions">
-          <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a>
-          <button className={`icon-button ${dataHidden ? "open" : ""}`} onClick={() => setDataHidden((current) => !current)} aria-pressed={dataHidden} aria-label={dataHidden ? "Verileri göster" : "Verileri gizle"} title={dataHidden ? "Verileri göster" : "Verileri gizle"}>
+          {on("tools.istabot") && <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a>}
+          {on("tools.data-hide") && <button className={`icon-button ${dataHidden ? "open" : ""}`} onClick={() => setDataHidden((current) => !current)} aria-pressed={dataHidden} aria-label={dataHidden ? "Verileri göster" : "Verileri gizle"} title={dataHidden ? "Verileri göster" : "Verileri gizle"}>
             <AdminIcon name={dataHidden ? "eyeOff" : "eye"} size={20} />
-          </button>
+          </button>}
           <FavoritesMenu />
           <NotificationMenu role={isEditor ? "editor" : "admin"} />
           <ProfileMenu roleLabel={access.roleName || (isEditor ? "Editör hesabı" : "Yönetici")} settingsHref={isEditor ? "/editor/ayarlar" : "/admin/ayarlar"} ordersHref={isEditor ? "/editor/siparisler" : "/admin/siparisler"} ordersLabel="Sipariş Yönetimi" dashboardHref={!isEditor && canSee("menu.dashboard") ? "/admin/dashboard" : undefined} name={isEditor ? "eistatistik Editör" : "Kerem Murat"} email={isEditor ? "editor@eistatistik.com" : "admin@eistatistik.com"} initials={isEditor ? "EE" : "KM"} />

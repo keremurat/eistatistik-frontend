@@ -7,6 +7,7 @@ import { CURRENT_ACCOUNT_KEY } from "../lib/accountStorage";
 import { useCustomerSession } from "./CustomerSessionGate";
 import { clearSession, logoutUser } from "@/lib/api/auth";
 import { MenuIcon } from "./MenuIcon";
+import { useFlags } from "@/lib/features";
 
 function ProfileMenuIcon({ name }: { name: "settings" | "orders" | "logout" | "dashboard" }) {
   return <MenuIcon name={name} size={18} />;
@@ -24,6 +25,7 @@ interface ProfileMenuProps {
 }
 
 export function ProfileMenu({ roleLabel = "Müşteri hesabı", settingsHref = "/ayarlar", ordersHref = "/siparislerim", ordersLabel = "Siparişler", dashboardHref, name = "Kerem Murat", email = "kerem@example.com", initials = "KM" }: ProfileMenuProps = {}) {
+  const on = useFlags();
   const router = useRouter();
   const sessionUser = useCustomerSession();
   const [open, setOpen] = useState(false);
@@ -96,9 +98,9 @@ export function ProfileMenu({ roleLabel = "Müşteri hesabı", settingsHref = "/
             <span><strong>{displayedName}</strong><small>{displayedEmail}</small></span>
           </div>
           <nav aria-label="Profil işlemleri">
-            {dashboardHref && <Link href={dashboardHref} role="menuitem" onClick={() => setOpen(false)}><ProfileMenuIcon name="dashboard" /><span>Admin Dashboard</span></Link>}
-            {settingsHref && <Link href={settingsHref} role="menuitem" onClick={() => setOpen(false)}><ProfileMenuIcon name="settings" /><span>Ayarlar</span></Link>}
-            <Link href={ordersHref} role="menuitem" onClick={() => setOpen(false)}><ProfileMenuIcon name="orders" /><span>{ordersLabel}</span></Link>
+            {dashboardHref && on("profile.dashboard") && <Link href={dashboardHref} role="menuitem" onClick={() => setOpen(false)}><ProfileMenuIcon name="dashboard" /><span>Admin Dashboard</span></Link>}
+            {settingsHref && on("profile.settings") && <Link href={settingsHref} role="menuitem" onClick={() => setOpen(false)}><ProfileMenuIcon name="settings" /><span>Ayarlar</span></Link>}
+            {on("profile.orders") && <Link href={ordersHref} role="menuitem" onClick={() => setOpen(false)}><ProfileMenuIcon name="orders" /><span>{ordersLabel}</span></Link>}
             <button className="logout" type="button" role="menuitem" onClick={handleLogout} disabled={loggingOut}><ProfileMenuIcon name="logout" /><span>{loggingOut ? "Çıkış yapılıyor…" : "Çıkış yap"}</span></button>
           </nav>
           {logoutError && <p className="profile-logout-error" role="alert">{logoutError}</p>}

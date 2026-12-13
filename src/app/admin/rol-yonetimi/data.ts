@@ -115,7 +115,7 @@ const customerPerms = new Set([
 ]);
 
 const editorPerms = new Set([
-  "menu.siparis","menu.egitim","menu.indirim","menu.kullanici","menu.pano","menu.duyuru","menu.mesaj","menu.dashboard","menu.takvim",
+  "menu.siparis","menu.egitim","menu.indirim","menu.kullanici","menu.pano","menu.duyuru","menu.mesaj","menu.dashboard","menu.takvim","menu.gorusme",
   "siparis.listele","siparis.goruntule","siparis.olustur","siparis.dashboard","siparis.tum_yazisma","siparis.analizor","siparis.eft","siparis.kredi","siparis.iptal","siparis.teslim",
   "egitim.listele","egitim.goruntule","egitim.olustur","egitim.guncelle","egitim.sil","egitim.yonetim","egitim.icerik",
   "kupon.listele","kupon.olustur","kupon.goruntule","kupon.guncelle","kupon.sil","kupon.siparis_tanimla",
@@ -125,7 +125,7 @@ const editorPerms = new Set([
 ]);
 
 const asistanPerms = new Set([
-  "menu.siparis","menu.egitim","menu.indirim","menu.kullanici","menu.pano","menu.duyuru","menu.dashboard","menu.takvim",
+  "menu.siparis","menu.egitim","menu.indirim","menu.kullanici","menu.pano","menu.duyuru","menu.dashboard","menu.takvim","menu.gorusme",
   "siparis.listele","siparis.goruntule","siparis.dashboard","siparis.tum_yazisma","siparis.analizor","siparis.eft","siparis.kredi","siparis.iptal","siparis.teslim",
   "egitim.listele","egitim.goruntule","egitim.olustur","egitim.guncelle","egitim.icerik",
   "kupon.listele","kupon.goruntule","kupon.siparis_tanimla",

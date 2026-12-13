@@ -15,6 +15,7 @@ import { IamxChatbot } from "./components/IamxChatbot";
 import { AccessProvider } from "./components/AccessProvider";
 import { RouteAccess } from "./components/RouteAccess";
 import { FavoritesProvider } from "./admin/FavoritesContext";
+import { FlagStyles } from "./components/FlagStyles";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -39,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="tr" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: UI_SCALE_SCRIPT }} /></head>
-      <body className="min-h-full flex flex-col"><ToastProvider><AccessProvider><FavoritesProvider><RouteAccess /><AppBreadcrumbs />{children}</FavoritesProvider></AccessProvider><IamxChatbot /></ToastProvider></body>
+      <body className="min-h-full flex flex-col"><ToastProvider><AccessProvider><FavoritesProvider><RouteAccess /><FlagStyles /><AppBreadcrumbs />{children}</FavoritesProvider></AccessProvider><IamxChatbot /></ToastProvider></body>
     </html>
   );
 }

@@ -11,13 +11,15 @@ import { CustomerNavIcon } from "../components/CustomerNavIcon";
 import { NavCaret } from "../components/NavCaret";
 import { MenuIcon, type MenuIconName } from "../components/MenuIcon";
 import { FavoritesMenu } from "../components/FavoritesMenu";
+import { useFlags } from "@/lib/features";
+import { manageFlagForHref } from "@/lib/menuFlags";
 
 function NavIcon({ name }: { name: "home" | "orders" | "education" | "manage" | "calendar" }) {
   const mapped = name === "home" ? "overview" : name;
   return <CustomerNavIcon name={mapped} />;
 }
 
-const managementItems: { label: string; icon: MenuIconName; permission: string; href?: string; children?: [string, string][] }[] = [
+const managementItems: { label: string; icon: MenuIconName; permission: string; href?: string; children?: [string, string][] }[] = [  // bayrak: manageFlagForHref(href)
   { label: "Eğitim içerikleri", icon: "education", permission: "egitim.yonetim", href: "/asistan/yonetim/egitim-listesi" },
   { label: "Kullanıcılar", icon: "users", permission: "kullanici.listele", href: "/asistan/yonetim/kullanicilar" },
   { label: "Duyurular", icon: "message", permission: "diger.duyuru", href: "/asistan/yonetim/duyurular" },
@@ -27,7 +29,8 @@ const managementItems: { label: string; icon: MenuIconName; permission: string; 
 function AssistantManagementMenu() {
   const pathname = usePathname();
   const { can } = useAccess();
-  const items = managementItems.filter(item => can(item.permission));
+  const on = useFlags();
+  const items = managementItems.filter(item => can(item.permission) && on(manageFlagForHref(item.href ?? "") ?? ""));
   const [open, setOpen] = useState(false);
   const [subMenu, setSubMenu] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -62,6 +65,7 @@ function AssistantManagementMenu() {
 
 function AssistantOrdersMenu() {
   const pathname = usePathname();
+  const on = useFlags();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -81,13 +85,14 @@ function AssistantOrdersMenu() {
       <NavIcon name="orders" />Siparişler<NavCaret />
     </button>
     {open && <div className="education-dropdown" role="menu" onMouseEnter={openMenu}>
-      <Link href="/asistan/siparisler" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="orders" size={16} />Siparişler ve analizler</Link>
+      {on("orders.list") && <Link href="/asistan/siparisler" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="orders" size={16} />Siparişler ve analizler</Link>}
     </div>}
   </div>;
 }
 
 function AssistantEducationMenu() {
   const pathname = usePathname();
+  const on = useFlags();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -107,8 +112,8 @@ function AssistantEducationMenu() {
       <NavIcon name="education" />Eğitimler<NavCaret />
     </button>
     {open && <div className="education-dropdown" role="menu" onMouseEnter={openMenu}>
-      <Link href="/asistan/egitimler/yeni" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="book" size={16} />Yeni eğitim satın al</Link>
-      <Link href="/asistan/egitimler/satin-alinan" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="education" size={16} />Satın alınan eğitimler</Link>
+      {on("education.buy") && <Link href="/asistan/egitimler/yeni" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="book" size={16} />Yeni eğitim satın al</Link>}
+      {on("education.purchased") && <Link href="/asistan/egitimler/satin-alinan" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="education" size={16} />Satın alınan eğitimler</Link>}
     </div>}
   </div>;
 }
@@ -116,17 +121,19 @@ function AssistantEducationMenu() {
 export function AssistantHeader() {
   const pathname = usePathname();
   const { can } = useAccess();
+  const on = useFlags();
   return <header className="topbar">
     <Link className="brand" href="/asistan" aria-label="eistatistik asistan ana sayfası"><Image className="brand-logo" src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority /></Link>
     <nav className="main-nav" aria-label="Asistan navigasyonu">
-      {can("menu.dashboard") && <Link className={pathname === "/asistan" ? "active" : ""} href="/asistan"><NavIcon name="home" />Anasayfa</Link>}
-      {can("siparis.listele") && <AssistantOrdersMenu />}
-      {can("menu.egitim") && <AssistantEducationMenu />}
-      {can("menu.kullanici") || can("egitim.yonetim") || can("diger.duyuru") || can("pano.listele") ? <AssistantManagementMenu /> : null}
-      {can("menu.takvim") && <Link className={pathname === "/asistan/takvim" ? "active" : ""} href="/asistan/takvim"><NavIcon name="calendar" />Takvim</Link>}
+      {can("menu.dashboard") && on("nav.home") && <Link className={pathname === "/asistan" ? "active" : ""} href="/asistan"><NavIcon name="home" />Anasayfa</Link>}
+      {can("siparis.listele") && on("nav.orders") && on("orders.list") && <AssistantOrdersMenu />}
+      {can("menu.egitim") && on("nav.education") && (on("education.buy") || on("education.purchased")) && <AssistantEducationMenu />}
+      {on("nav.management") && (can("menu.kullanici") || can("egitim.yonetim") || can("diger.duyuru") || can("pano.listele")) ? <AssistantManagementMenu /> : null}
+      {can("menu.gorusme") && on("nav.meetings") && <Link className={pathname.startsWith("/asistan/gorusmeler") ? "active" : ""} href="/asistan/gorusmeler"><CustomerNavIcon name="meetings" />Görüşmeler</Link>}
+      {can("menu.takvim") && on("nav.calendar") && <Link className={pathname === "/asistan/takvim" ? "active" : ""} href="/asistan/takvim"><NavIcon name="calendar" />Takvim</Link>}
     </nav>
     <div className="top-actions">
-      <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a>
+      {on("tools.istabot") && <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a>}
       <FavoritesMenu /><NotificationMenu role="asistan" />
       <ProfileMenu roleLabel="Asistan hesabı" settingsHref="/asistan/ayarlar" ordersHref="/asistan/siparisler" ordersLabel="Siparişler" name="eistatistik Asistan" email="asistan@eistatistik.com" initials="EA" />
     </div>

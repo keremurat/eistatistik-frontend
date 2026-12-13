@@ -17,6 +17,7 @@ const staffSections: [string, string][] = [
   ["/duyurular", "diger.duyuru"],
   ["/gorev-isleri", "pano.listele"],
   ["/takvim", "menu.takvim"],
+  ["/gorusmeler", "menu.gorusme"],
   ["/favori-kategorileri", "siparis.dashboard"],
   ["/proje-muhasebesi", "siparis.dashboard"],
   ["/abonelikler", "diger.dashboard"],
