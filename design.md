@@ -459,6 +459,9 @@ Profil dropdown'ıyla **aynı etkileşim sözleşmesini** paylaşır ve `profile
 **Davranış sözleşmesi:**
 - Zil butonu `.icon-button` kalır; açıkken `.open` (aynı hover zemini). Okunmamış sayısı
   `.notification-dot` (kırmızı `#c85a51`) ile gösterilir, **sıfırsa nokta gizlenir**.
+- Tıklama tepkisini yalnızca ikon verir (`.icon-button:active > svg` küçülür, menü açılınca çan `bell-ring` ile
+  sallanır); buton ve sayı rozeti hareket etmez. Rozette sayı simetrik iç boşlukla (`padding:0 4px`) dairenin tam
+  ortasındadır.
 - Dropdown `notification-menu-wrap` içine konumlanır: `top:calc(100% + 10px); right:0`,
   genişlik `min(344px, 100vw - 1.5rem)` (mobilde taşmaz).
 - Dış tıklama + `Escape` kapatır; `aria-expanded` / `aria-haspopup="menu"` / `role="menu"`/`"menuitem"` zorunlu.
