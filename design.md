@@ -1291,8 +1291,9 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
 - Üst bar (`HomeHeader`), footer (`HomeFooter`), sayfa sonu kartı (`HomeCta`) ve görünür olunca açılma
   davranışı (`useLandingReveal`) ortaktır; bağlantılar `/#bölüm` biçimindedir, böylece her sayfadan çalışır.
   `/blog` aynı bileşenlerle ve anasayfanın içerik kartlarıyla (`InsightCover`, özet + okuma süresi) kurulur.
-- **Sizden gelenler (`#yorumlar`)**: SSS'den önce gelir. Solda çerçeveli 9:16 telefon içinde YouTube
-  videosu (bölüm %35 görünür olunca sessiz başlar), sağda iki sıra zıt yönde akan yorum kartları. Kartlar
+- **Sizden gelenler (`#yorumlar`)**: SSS'den önce gelir. Solda gerçek oranlı (≈9:19,5) telefon gövdesi (metalik
+  çerçeve, yan tuşlar, dinamik ada, alt çubuk) içinde YouTube videosu ekranı doldurur; YouTube kontrolleri ve Shorts
+  katmanı gizlenir, ses kendi `Sesi aç/kapat` hap butonuyla IFrame API üzerinden açılır (bölüm %35 görünür olunca sessiz başlar, döngüde oynar), sağda iki sıra zıt yönde akan yorum kartları. Kartlar
   SSS ile aynı çerçeve dilini kullanır (6px açık çerçeve + beyaz iç kart); akış üzerine gelince durur,
   hareket azaltma tercihinde elle kaydırılabilir statik listeye döner. 900px altında tek kolon.
 - **SSS**: açık kartta soru satırının alt köşeleri düzleşir, cevap paneliyle tek beyaz kart oluşturur;

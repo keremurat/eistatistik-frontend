@@ -679,3 +679,18 @@
 @media(max-width:1000px){.workspaceProof .flowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.workspaceProof .flowGrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.workspaceProof .flowCard{transition:none}.workspaceProof .flowCard:hover{transform:none}}
+
+/* Sizden gelenler: gerçek oranlı (≈9:19.5) telefon; video ekranı doldurur, YouTube arayüzü gizlenir. */
+.testimonialLayout{grid-template-columns:minmax(240px,290px) minmax(0,1fr)}
+.testimonials .testimonialPhone{position:relative;justify-self:center;width:min(280px,100%);aspect-ratio:9/19.3;padding:11px;border-radius:54px;background:linear-gradient(150deg,#4a5666 0%,#222b36 22%,#141b23 60%,#2c3642 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),inset 0 0 0 4px #0d1117,0 40px 70px -34px rgba(19,43,70,.55),0 12px 24px -16px rgba(19,43,70,.4)}
+.testimonials .testimonialPhone:before{content:"";position:absolute;left:-3px;top:20%;width:3px;height:9%;border-radius:3px 0 0 3px;background:#2c3642;box-shadow:0 calc(100% + 14px) 0 #2c3642,0 -42px 0 -0px #2c3642}
+.testimonials .testimonialPhone:after{content:"";position:absolute;right:-3px;top:27%;width:3px;height:13%;border-radius:0 3px 3px 0;background:#2c3642}
+.testimonials .testimonialScreen{position:relative;height:100%;padding:0;overflow:hidden;border-radius:43px;background:#000;isolation:isolate}
+.testimonials .testimonialScreen iframe{position:absolute;top:50%;left:50%;width:auto;height:100%;aspect-ratio:9/16;border:0;border-radius:0;transform:translate(-50%,-50%);pointer-events:none}
+.testimonials .testimonialPoster{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.testimonials .testimonialIsland{top:12px;width:30%;height:26px;z-index:2;background:#000;box-shadow:inset -10px 0 0 -6px #0b1018}
+.testimonialSound{position:absolute;left:50%;bottom:30px;z-index:2;display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .85rem;border:0;border-radius:99px;background:rgba(13,33,55,.72);color:#fff;font:inherit;font-size:.78rem;font-weight:600;transform:translateX(-50%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;transition:background-color .2s ease}
+.testimonialSound:hover{background:rgba(13,33,55,.9)}
+.testimonialSound:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.testimonialHome{position:absolute;left:50%;bottom:9px;z-index:2;width:34%;height:4px;border-radius:99px;background:rgba(255,255,255,.75);transform:translateX(-50%);pointer-events:none}
+@media(max-width:900px){.testimonials .testimonialPhone{width:min(250px,100%)}}

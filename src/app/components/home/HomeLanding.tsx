@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./home.module.css";
 import { ServiceMock } from "./ServiceMock";
 
-export type IconName = "arrow" | "bars" | "calendar" | "card" | "clock" | "close" | "check" | "chart" | "download" | "file" | "home" | "invoice" | "message" | "play" | "shield" | "lock" | "key";
+export type IconName = "arrow" | "bars" | "calendar" | "card" | "clock" | "close" | "check" | "chart" | "download" | "file" | "home" | "invoice" | "message" | "play" | "shield" | "lock" | "key" | "volume" | "muted";
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -24,6 +24,8 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     invoice: <><path d="M5 3h14v18l-3-2-4 2-4-2-3 2z" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
     message: <><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" /><path d="M8 10h8" /><path d="M8 14h5" /></>,
     play: <path d="m9 7 8 5-8 5z" />,
+    volume: <><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /><path d="M19 6a8.5 8.5 0 0 1 0 12" /></>,
+    muted: <><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="m17 10 4 4" /><path d="m21 10-4 4" /></>,
     shield: <><path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 8.5 4.2-1.3 7-4.3 7-8.5V6z" /><path d="m9 12 2 2 4-4" /></>,
     lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
     key: <><circle cx="8" cy="15" r="3.2" /><path d="M11 15h9l-2 2" /><path d="M17 15v2" /></>,
@@ -479,9 +481,14 @@ const testimonials = [
 ];
 
 /** 9:16 telefon çerçevesinde kullanıcı videosu; bölüm görünür olunca sessiz başlar. */
+const testimonialVideo = "HN2KNjCArLA";
+const youtubeOrigin = "https://www.youtube-nocookie.com";
+
 function TestimonialPhone() {
   const phoneRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const [visible, setVisible] = useState(false);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const phone = phoneRef.current;
@@ -495,18 +502,33 @@ function TestimonialPhone() {
     return () => observer.disconnect();
   }, []);
 
+  /** YouTube kontrolleri gizli olduğundan ses, IFrame API komutuyla açılıp kapatılır. */
+  const toggleSound = () => {
+    const next = !muted;
+    frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: [] }), youtubeOrigin);
+    if (!next) frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [80] }), youtubeOrigin);
+    setMuted(next);
+  };
+
   return (
     <div className={styles.testimonialPhone} ref={phoneRef}>
       <div className={styles.testimonialScreen}>
         {visible ? (
           <iframe
-            src="https://www.youtube-nocookie.com/embed/HN2KNjCArLA?autoplay=1&mute=1&playsinline=1&rel=0"
+            ref={frameRef}
+            src={`${youtubeOrigin}/embed/${testimonialVideo}?autoplay=1&mute=1&playsinline=1&rel=0&controls=0&loop=1&playlist=${testimonialVideo}&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1`}
             title="eistatistik kullanıcı deneyimi videosu"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />
         ) : <div className={styles.testimonialPoster} aria-label="Video yükleniyor" />}
         <span className={styles.testimonialIsland} aria-hidden="true" />
+        {visible && (
+          <button type="button" className={styles.testimonialSound} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? "Videonun sesini aç" : "Videonun sesini kapat"}>
+            <Icon name={muted ? "muted" : "volume"} size={16} />{muted ? "Sesi aç" : "Sesi kapat"}
+          </button>
+        )}
+        <span className={styles.testimonialHome} aria-hidden="true" />
       </div>
     </div>
   );
