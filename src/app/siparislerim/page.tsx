@@ -65,7 +65,7 @@ const actionSection: Record<string, string | undefined> = {
   "Teklifi incele": "payment",
   "Görüşmeye katıl": "appointments",
   "Dosyaları aç": "deliveries",
-  "Belgeyi aç": "invoice",
+  "Belgeyi aç": "deliveries",
 };
 
 const tabKeys: Tab[] = ["all", "active", "action", "completed", "cancelled"];

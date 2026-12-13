@@ -16,7 +16,7 @@ import { saveOrderDiscount, saveOrderTask } from "../../orderActionData";
 import { cssRect } from "../../../../lib/uiZoom";
 import { NavCaret } from "../../../components/NavCaret";
 
-type AdminSection = "overview" | "settings" | "items" | "pricing" | "payment" | "messages" | "proforma" | "results" | "analyst" | "delivery" | "notes" | "appointments";
+type AdminSection = "overview" | "settings" | "items" | "pricing" | "payment" | "messages" | "results" | "analyst" | "delivery" | "notes" | "appointments";
 type IconName = "arrow" | "assign" | "back" | "card" | "chart" | "check" | "chevron" | "clock" | "cloudUp" | "copy" | "download" | "eye" | "file" | "invoice" | "link" | "list" | "message" | "note" | "package" | "percent" | "plus" | "search" | "settings" | "star" | "tag" | "upload" | "user" | "video" | "x";
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
@@ -106,7 +106,6 @@ const sidebarItems: { key: AdminSection; icon: IconName; label: string; badge?: 
   { key: "pricing",   icon: "tag",     label: "Güncel Ücret Belirle" },
   { key: "payment",   icon: "card",    label: "Ödeme" },
   { key: "messages",  icon: "message", label: "Yazışma", badge: 2 },
-  { key: "proforma",  icon: "invoice", label: "Proforma Faturanız" },
   { key: "results",   icon: "chart",   label: "Analiz Sonuçları" },
   { key: "analyst",   icon: "user",    label: "Analizör İşlemleri" },
   { key: "delivery",  icon: "package", label: "Teslimat İşlemleri" },
@@ -115,8 +114,8 @@ const sidebarItems: { key: AdminSection; icon: IconName; label: string; badge?: 
   { key: "settings",  icon: "settings",label: "Özel Ayarlar" },
 ];
 
-const adminSidebarItems = sidebarItems.filter((item) => item.key !== "proforma");
-const analystSidebarItems = sidebarItems.filter((item) => ["overview", "items", "messages", "proforma", "results", "delivery", "notes", "appointments"].includes(item.key));
+const adminSidebarItems = sidebarItems;
+const analystSidebarItems = sidebarItems.filter((item) => ["overview", "items", "messages", "results", "delivery", "notes", "appointments"].includes(item.key));
 const staffSidebarItems = sidebarItems.filter((item) => item.key !== "settings");
 
 const timelineSteps = [
@@ -205,7 +204,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
   const params  = useSearchParams();
   const pathname = usePathname();
   const requestedSection = (params.get("section") ?? "overview") as AdminSection;
-  const initSec = audience === "admin" && requestedSection === "proforma" ? "overview" : requestedSection;
+  const initSec = requestedSection;
   const [section, setSection] = useState<AdminSection>(initSec);
   const [paymentMethod, setPaymentMethod] = useState<"transfer" | "card">("transfer");
   const [servicePrice, setServicePrice] = useState("7.700,00");
@@ -269,7 +268,6 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
             {audience !== "analizor" && section === "pricing" && <PricingSection price={servicePrice} onSave={setServicePrice} />}
             {audience !== "analizor" && section === "payment" && <PaymentSection method={paymentMethod} onMethod={setPaymentMethod} price={servicePrice} />}
             {section === "messages"  && <MessagesSection />}
-            {audience !== "admin" && section === "proforma" && <ProformaInvoiceSection />}
             {section === "results"   && <AnalysisResultsSection />}
             {audience !== "analizor" && section === "analyst" && <AnalystSection />}
             {section === "delivery"  && <DeliverySection />}
@@ -364,7 +362,7 @@ function OverviewSection({ onSection }: { onSection: (s: AdminSection) => void }
 /* ─── Özel Ayarlar ───────────────────────────────────────────── */
 const WORK_TYPES = ["Tez", "Makale", "Proje", "Derleme", "Seminer", "Sunum", "Rapor", "Diğer"];
 const ORDER_STATUSES = ["Ücret Belirlendi", "Ödeme Yapıldı", "Yapılıyor", "Yapıldı", "Teslim Edildi", "Ek Analiz İstendi", "Transfer Onayı Bekliyor", "Transfer Reddedildi", "İptal Edildi"];
-const DELIVERY_TYPES = ["Proforma fatura gönderimi"];
+const DELIVERY_TYPES = ["Program çıktıları", "Tablolaştırılmış sonuçlar", "Tablolar ve akademik yorum"];
 const DELIVERY_DURATIONS = ["12 saat"];
 const RELATED_ORDERS = ["PA260731006 · Yetişkinlerde Oral Hijyen Davranışları", "SA260723002 · Yüksek lisans tezi veri analizi"];
 
@@ -372,26 +370,14 @@ function SpecialSettingsSection({ orderTitle }: { orderTitle: string }) {
   const toast = useToast();
   const [workType, setWorkType] = useState("");
   const [orderStatus, setOrderStatus] = useState("Teslim Edildi");
-  const [deliveryType, setDeliveryType] = useState("Proforma fatura gönderimi");
+  const [deliveryType, setDeliveryType] = useState("Tablolar ve akademik yorum");
   const [deliveryDuration, setDeliveryDuration] = useState("12 saat");
   const [deliveryDate, setDeliveryDate] = useState("23.07.2026");
-  const [createProforma, setCreateProforma] = useState(true);
-  const [quantity, setQuantity] = useState("1");
-  const [unitPrice, setUnitPrice] = useState("20.000,00");
-  const [vatRate, setVatRate] = useState("20");
-  const [vatExempt, setVatExempt] = useState(true);
   const [createCertificate, setCreateCertificate] = useState(false);
   const [certificateTitle, setCertificateTitle] = useState("Kerem Murat");
   const [certificateName, setCertificateName] = useState("Kerem Murat");
   const [certificateDate, setCertificateDate] = useState("23.07.2026");
   const [relatedOrder, setRelatedOrder] = useState("");
-
-  const parsedQuantity = Number(quantity.replace(",", ".")) || 0;
-  const parsedPrice = Number(unitPrice.replace(/\./g, "").replace(",", ".")) || 0;
-  const parsedVat = Number(vatRate.replace(",", ".")) || 0;
-  const subtotal = parsedQuantity * parsedPrice;
-  const vat = vatExempt ? 0 : subtotal * parsedVat / 100;
-  const money = (value: number) => `${value.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
 
   function saveSettings() {
     toast.success("Özel ayarlar kaydedildi.");
@@ -417,22 +403,6 @@ function SpecialSettingsSection({ orderTitle }: { orderTitle: string }) {
             <div className="form-field"><label>Teslimat süresi</label><CustomDropdown value={deliveryDuration} onChange={setDeliveryDuration} options={DELIVERY_DURATIONS} /></div>
           </div>
           <div className="form-field"><label htmlFor="special-delivery-date">Özel teslimat tarihi</label><DatePicker id="special-delivery-date" value={deliveryDate} onChange={setDeliveryDate} /></div>
-        </div>
-      </CollapsibleSettingsPanel>
-
-      <CollapsibleSettingsPanel id="proforma" eyebrow="BELGE" title="Proforma Fatura">
-        <div className="settings-panel-body">
-          <label className="special-settings-check"><input type="checkbox" checked={createProforma} onChange={(event) => setCreateProforma(event.target.checked)} /><span><strong>Proforma fatura oluştur</strong><small>Sipariş teslim edildiğinde indirme bağlantısı müşteriye gösterilir.</small></span></label>
-          <div className="form-field"><label htmlFor="proforma-work-title">İş tanımı</label><input id="proforma-work-title" value={orderTitle} readOnly /></div>
-          <div className="form-grid">
-            <div className="form-field"><label htmlFor="proforma-quantity">Adet</label><input id="proforma-quantity" inputMode="decimal" value={quantity} onChange={(event) => setQuantity(event.target.value)} /></div>
-            <div className="form-field"><label htmlFor="proforma-price">Birim fiyat (TL)</label><input id="proforma-price" inputMode="decimal" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)} /></div>
-          </div>
-          <div className="form-grid">
-            <div className="form-field"><label htmlFor="proforma-vat">KDV oranı (%)</label><input id="proforma-vat" inputMode="decimal" value={vatRate} onChange={(event) => setVatRate(event.target.value)} disabled={vatExempt} /></div>
-            <label className="special-settings-check compact"><input type="checkbox" checked={vatExempt} onChange={(event) => setVatExempt(event.target.checked)} /><span><strong>KDV muaf</strong><small>KDV tutarı hesaplamaya eklenmez.</small></span></label>
-          </div>
-          <dl className="special-settings-totals"><div><dt>Ara toplam</dt><dd>{money(subtotal)}</dd></div><div><dt>{vatExempt ? "KDV (Muaf)" : `KDV (%${parsedVat})`}</dt><dd>{money(vat)}</dd></div><div><dt>Toplam</dt><dd>{money(subtotal + vat)}</dd></div></dl>
         </div>
       </CollapsibleSettingsPanel>
 
@@ -648,46 +618,6 @@ function MessagesSection() {
         </details>
       </div>
     </section>
-  );
-}
-
-/* ─── Proforma Faturanız ─────────────────────────────────────── */
-function ProformaInvoiceSection() {
-  const reports = [
-    { title: "Ek Analiz 1", badge: "Ek #1", tone: "extra", empty: "Teslimat dosyası henüz eklenmemiştir." },
-    { title: "Analizör Raporu", badge: "Analizör", tone: "analyst", empty: "Analizör dosyası henüz eklenmemiştir." },
-    { title: "Analizör Raporu (Ek Analiz 1)", badge: "Analizör", tone: "analyst", empty: "Analizör dosyası henüz eklenmemiştir." },
-  ];
-
-  return (
-    <div className="detail-stack proforma-reports" aria-label="Proforma faturanız">
-      <section className="detail-panel proforma-report-card delivered">
-        <header className="proforma-report-head">
-          <div><span className="proforma-report-dot" /><p className="eyebrow">TESLİMAT RAPORLARI</p><h2>Proforma fatura</h2></div>
-          <span className="proforma-report-badge">Teslimat</span>
-        </header>
-        <div className="proforma-report-body">
-          <p className="proforma-delivery-note">Sayın hocam, istenilen belge ekte sunulmuştur. Ek taleplerinizi sistem üzerinden iletebilirsiniz. eistatistik&apos;i tercih ettiğiniz için teşekkür ederiz.</p>
-          <div className="result-file-row proforma-primary-file">
-            <FileTypeIcon filename="Proforma Fatura.pdf" />
-            <div><strong>Proforma Fatura.pdf</strong><small>PDF belge · Teslim edildi</small></div>
-            <button type="button" className="proforma-download" aria-label="Proforma faturayı indir"><Icon name="download" size={16} /><span>İndir</span></button>
-          </div>
-        </div>
-      </section>
-
-      {reports.map((report) => (
-        <section key={report.title} className={`detail-panel proforma-report-card ${report.tone}`}>
-          <header className="proforma-report-head">
-            <div><span className="proforma-report-dot" /><p className="eyebrow">{report.title.toLocaleUpperCase("tr-TR")}</p><h2>{report.title}</h2></div>
-            <span className="proforma-report-badge">{report.badge}</span>
-          </header>
-          <div className="proforma-report-body compact">
-            <div className="proforma-report-empty"><Icon name="file" size={16} /><span>{report.empty}</span></div>
-          </div>
-        </section>
-      ))}
-    </div>
   );
 }
 

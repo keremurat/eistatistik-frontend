@@ -496,7 +496,7 @@ main.detail-page
 ```
 
 **Bölümler (sidebar `Section` state'i ile değişir):** `overview`, `files` (Sipariş
-Kalemleri), `payment`, `messages`, `deliveries`, `appointments`, `invoice`, (+teslim
+Kalemleri), `payment`, `messages`, `deliveries`, `appointments`, (+teslim
 sonrası `extra`). Sidebar öğesi bildirim rozetini `<i>1</i>` ile gösterir (amber `#b97738`).
 
 **Panel kalıbı — her bölüm içeriği bunu kullanır:**
@@ -516,21 +516,16 @@ Birden çok panel dikeyde `.detail-stack` (gap:1rem) ile dizilir.
   (ikon + h3 + açıklama + "Ödemeye git" butonu). Kompakt varyant `.locked-state.compact`.
 - **Dosya satırı:** `FileTypeIcon` (uzantıya göre PNG ikon) + ad/meta + indir butonu.
 
-**Proforma Faturanız:** Yönetici sipariş detayında ayrı bir menü öğesi olarak gösterilmez;
-proforma bağımsız hizmet akışından yönetilir. Paylaşılan personel detaylarında kullanılan içerik
-`.detail-stack` içinde aynı `.detail-panel`, `.detail-panel-heading` ve
-`.result-file-row` kalıplarını kullanır. İlk panel teslim edilen proforma PDF'yi, teslim mesajını
-ve indirme aksiyonunu gösterir. Devamındaki paneller ek analiz ve analizör raporlarını aynı dosya
-satırı düzeninde gösterir; dosya yoksa sade `.proforma-report-empty` durum satırı kullanılır.
-Mavi teslimat, amber ek analiz ve yeşil analizör ayrımı yalnızca sol vurgu çizgisi, durum noktası
-ve küçük rozet üzerinde kullanılır; yeni kart veya paralel renk sistemi oluşturulmaz.
+**Proforma fatura sipariş detayında yoktur.** Proforma fatura ayrı bir hizmettir (`/hizmetler/proforma`,
+talep formunda `proforma-invoice`); hiçbir rolün sipariş detayında "Proforma Faturanız" bölümü, Özel Ayarlar'da
+proforma oluşturma paneli ya da proformaya giden bağlantı bulunmaz. Proforma siparişinin belgesi o siparişin
+`Teslimatlar` bölümünde teslim edilir.
 
 **Görüşmeler / Randevu:** Yönetici, editör ve asistan sipariş detayında `appointments`
 bölümü `Randevu` etiketiyle yer alır. Bu bölüm müşteriyle yapılacak siparişe bağlı çevrim içi
 görüşmeleri listeler; yetkili kullanıcı aynı panel içinde tarih, saat, süre, kanal ve başlık seçerek
 yeni görüşme oluşturabilir. Müşteri sipariş detayında aynı kayıtlar salt okunur `Görüşmeler`
-sekmesinde görünür. Müşteri menüsündeki belge sekmesi `Fatura` değil `Proforma Faturanız` olarak
-adlandırılır ve teslim edilen PDF'yi mevcut dosya satırı kalıbıyla sunar.
+sekmesinde görünür.
 
 **Yönetici sipariş aksiyonları:** Sipariş detayının hero alanındaki `Favorilere Ekle`, `İndirim
 Kodu Tanımla` ve `Görev Ata` kontrolleri ölü buton değildir. Favori, mevcut `FavoritesContext`
@@ -1144,7 +1139,7 @@ olayın gerçekleştiği yere gider; genel listeye bırakılmaz.
 - Liste ekranları `?tab=` ile ilgili sekmede açılır: müşteri `/siparislerim?tab=active|action|completed|cancelled`,
   `/gorusmelerim?tab=today|upcoming|completed`; analizör `/analizor/islerim?tab=new|active|waiting|delivery|completed`,
   `/analizor/gorusmeler?tab=…`; personel `…/siparisler?tab=action|active|completed|cancelled`.
-- Detay ekranları `?section=` ile ilgili bölümde açılır: müşteri `files|payment|messages|deliveries|appointments|invoice`,
+- Detay ekranları `?section=` ile ilgili bölümde açılır: müşteri `files|payment|messages|deliveries|appointments`,
   personel `items|pricing|payment|messages|analyst|delivery|appointments|…`.
 - "Aktif analiz" kartı → aktif sekmesi, "Bekleyen işlem" → bekleyen/onay sekmesi, "Yaklaşan görüşme" → görüşmeler
   yaklaşan sekmesi. Kart sayısı, gittiği sekmedeki sayıyla aynı olmalıdır.
