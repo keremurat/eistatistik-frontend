@@ -69,7 +69,6 @@ export function EducationCatalog({ modules }: { modules: readonly EduModule[] })
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <Crumbs items={[["Anasayfa", "/"], ["Eğitimler", "/#calisma-bicimleri"], ["Bireysel eğitim"]]} />
-            <p className={home.kicker}><span /> Bireysel eğitim</p>
             <h1 id="egitim-baslik">Alanına göre <span>modüler bir eğitim yolculuğu.</span></h1>
             <p className={styles.lead}>İçeriklerimiz alanlarına göre modüler biçimde düzenlendi; her modülün kartına tıklayarak kapsamına ulaşabilirsiniz. Yeni eğitimlerden haberdar olmak için web sitemizi ve sosyal medya hesaplarımızı takipte kalın.</p>
             <div className={styles.actions}>
@@ -89,7 +88,7 @@ export function EducationCatalog({ modules }: { modules: readonly EduModule[] })
       </section>
 
       <section className={`${styles.block} ${styles.alt}`} id="moduller">
-        <header className={`${home.centerHead} ${home.reveal}`}><p className={home.kicker}><span /> Eğitim modülleri</p><h2>Temel istatistikten bilimsel yazıma.</h2><p>Temel istatistikten ileri modellemeye, nitel araştırmadan bilimsel yazıma kadar tüm programlar tek katalogda.</p></header>
+        <header className={`${home.centerHead} ${home.reveal}`}><h2>Temel istatistikten bilimsel yazıma.</h2><p>Temel istatistikten ileri modellemeye, nitel araştırmadan bilimsel yazıma kadar tüm programlar tek katalogda.</p></header>
         <div className={`${styles.grid} ${pub.modules}`}>
           {modules.map((courseModule) => (
             <article className={`${styles.card} ${home.reveal}`} key={courseModule.slug}>
@@ -128,7 +127,6 @@ export function EducationModuleDetail({ courseModule, detail }: { courseModule: 
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <Crumbs items={[["Anasayfa", "/"], ["Bireysel eğitim", "/egitimler/bireysel"], [courseModule.tag]]} />
-            <p className={home.kicker}><span /> {courseModule.tag} eğitimi</p>
             <h1 id="modul-baslik" className={pub.moduleTitle}>{courseModule.title}</h1>
             <dl className={pub.facts}>
               {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -196,7 +194,6 @@ export function InvitedTalks({ references }: { references: readonly InvitedRefer
       <section className={`${styles.hero} ${pub.centerHero}`} aria-labelledby="davet-baslik">
         <header className={home.centerHead}>
           <Crumbs items={[["Anasayfa", "/"], ["Davetli konuşmalar"]]} />
-          <p className={home.kicker}><span /> Neler yaptık?</p>
           <h1 id="davet-baslik" className={pub.centerTitle}>Davetli <span>konuşmalar</span></h1>
           <p>Bugüne kadar birçok kurum, kuruluş ve platformda istatistik alanına yönelik bilgi ve deneyimlerimizi aktardık.</p>
         </header>

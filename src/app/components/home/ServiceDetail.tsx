@@ -27,7 +27,6 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
               <nav className={styles.crumbs} aria-label="Konum">
                 <Link href="/">Anasayfa</Link><span aria-hidden="true">/</span><Link href="/#hizmetler">Hizmetler</Link><span aria-hidden="true">/</span><b aria-current="page">{service.name}</b>
               </nav>
-              <p className={home.kicker}><span /> {service.eyebrow}</p>
               <h1 id="hizmet-baslik">{service.title} <span>{service.accent}</span></h1>
               <p className={styles.lead}>{service.lead}</p>
               <div className={styles.actions}>
@@ -58,7 +57,7 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
 
         {service.scopes.map((scope, index) => (
           <section className={`${styles.block} ${index % 2 ? styles.alt : ""}`} id={index === 0 ? "kapsam" : undefined} key={scope.title}>
-            <header className={`${home.centerHead} ${home.reveal}`}><p className={home.kicker}><span /> {scope.kicker}</p><h2>{scope.title}</h2><p>{scope.copy}</p></header>
+            <header className={`${home.centerHead} ${home.reveal}`}><h2>{scope.title}</h2><p>{scope.copy}</p></header>
             <div className={`${styles.grid} ${columns(scope.items.length)}`}>
               {scope.items.map((item) => (
                 <article className={`${styles.card} ${home.reveal}`} key={item.title}>
@@ -78,7 +77,6 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
           <section className={`${styles.block} ${service.scopes.length % 2 ? styles.alt : ""}`} id="surec">
             <div className={styles.processLayout}>
               <header className={`${styles.processIntro} ${home.reveal}`}>
-                <p className={home.kicker}><span /> Süreç</p>
                 <h2>{service.process.title}</h2>
                 <p>{service.process.copy}</p>
                 <Link href="/giris" className={styles.textLink}>Çalışmanızı gönderin <Icon name="arrow" size={16} /></Link>
@@ -96,7 +94,6 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
           <section className={`${styles.block} ${(service.scopes.length + (service.process ? 1 : 0)) % 2 ? styles.alt : ""}`}>
             <div className={`${styles.toolkit} ${home.reveal}`}>
               <div className={styles.toolkitCopy}>
-                <p className={home.kicker}><span /> {service.toolkit.kicker}</p>
                 <h2>{service.toolkit.title}</h2>
                 <p>{service.toolkit.copy}</p>
               </div>
@@ -111,7 +108,7 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
 
         {service.deliverables && (
           <section className={`${styles.block} ${(service.scopes.length + (service.process ? 1 : 0) + (service.toolkit ? 1 : 0)) % 2 ? styles.alt : ""}`}>
-            <header className={`${home.centerHead} ${home.reveal}`}><p className={home.kicker}><span /> Teslim paketi</p><h2>{service.deliverables.title}</h2><p>{service.deliverables.copy}</p></header>
+            <header className={`${home.centerHead} ${home.reveal}`}><h2>{service.deliverables.title}</h2><p>{service.deliverables.copy}</p></header>
             <div className={`${styles.grid} ${styles.cols4}`}>
               {service.deliverables.items.map((item) => (
                 <article className={`${styles.card} ${home.reveal}`} key={item.title}>
@@ -137,7 +134,6 @@ export function FaqBlock({ title, copy, contactSubject, faqs, onWhite = false, i
   return (
     <section className={`${home.faq} ${onWhite ? styles.faqWhite : ""}`} id={id}>
       <header className={`${home.centerHead} ${home.reveal}`}>
-        <p className={home.kicker}><span /> Sık sorulanlar</p>
         <h2>{title}</h2>
         <p>{copy} <a className={styles.mail} href={getGmailContactUrl(contactSubject)} target="_blank" rel="noopener noreferrer">info@eistatistik.com</a></p>
       </header>

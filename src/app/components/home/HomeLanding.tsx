@@ -715,7 +715,6 @@ export function HomeLanding() {
 
         <section className={styles.services} id="hizmetler">
           <header className={`${styles.sectionHead} ${styles.reveal}`}>
-            <p className={styles.kicker}><span /> Hizmetler</p>
             <div><h2>Hizmetler</h2><p>Hazır bir paket yerine çalışmanızın yöntemi, kapsamı ve teslim ihtiyacına göre şekillenen profesyonel destek.</p></div>
           </header>
           <div className={styles.serviceGrid}>
@@ -736,7 +735,6 @@ export function HomeLanding() {
 
         <section className={styles.workspaceProof} id="surec" aria-labelledby="workspace-title">
           <header className={`${styles.centerHead} ${styles.reveal}`}>
-            <p className={styles.kicker}><span /> Nasıl çalışır?</p>
             <h2 id="workspace-title">Analiz sürecinizin tamamı, düzenli ve görünür.</h2>
             <p>Dosya paylaşımından uzman mesajlarına, ilerleme adımlarından teslim belgelerine kadar ihtiyacınız olan her şey aynı yerde.</p>
           </header>
@@ -755,7 +753,6 @@ export function HomeLanding() {
 
         <section className={styles.comparison} id="karsilastirma">
           <header className={`${styles.centerHead} ${styles.reveal}`}>
-            <p className={styles.kicker}><span /> Karşılaştırma</p>
             <h2>eistatistik ile geleneksel <span>analiz süreci</span></h2>
             <p>Kapsam, dosyalar, iletişim ve teslim tek bir çalışma alanında; dağınık yazışmalar ve belirsiz takvimler yerine.</p>
           </header>
@@ -843,7 +840,6 @@ export function HomeLanding() {
 
         <section className={styles.testimonials} id="yorumlar" aria-labelledby="testimonials-title">
           <header className={`${styles.centerHead} ${styles.reveal}`}>
-            <p className={styles.kicker}><span /> Sizden gelenler</p>
             <h2 id="testimonials-title">Çalışmalarına eşlik ettiğimiz araştırmacılar <span>ne diyor?</span></h2>
             <p>Tezden makaleye, bireysel analizden kurumsal eğitime kadar farklı ihtiyaçlarla bize ulaşan kullanıcıların deneyimleri.</p>
           </header>
@@ -862,7 +858,7 @@ export function HomeLanding() {
         </section>
 
         <section className={styles.faq} id="sss">
-          <header className={`${styles.centerHead} ${styles.reveal}`}><p className={styles.kicker}><span /> Sık sorulanlar</p><h2>Başlamadan önce merak ettikleriniz.</h2><p>Yanıtını bulamadığınız bir konu için ekibimizle iletişime geçebilirsiniz.</p></header>
+          <header className={`${styles.centerHead} ${styles.reveal}`}><h2>Başlamadan önce merak ettikleriniz.</h2><p>Yanıtını bulamadığınız bir konu için ekibimizle iletişime geçebilirsiniz.</p></header>
           <div className={styles.faqList}>
             {faqs.map(([question, answer], index) => {
               const open = openFaq === index;
@@ -1000,7 +996,6 @@ export function HomeBlog() {
       <main id="blog-content">
         <section className={`${styles.insights} ${styles.blogPage}`} aria-labelledby="blog-title">
           <header className={`${styles.centerHead} ${styles.reveal}`}>
-            <p className={styles.kicker}><span /> eistatistik blog</p>
             <h1 id="blog-title">Araştırmanızı daha <span>sağlam temellere</span> oturtun.</h1>
             <p>Analiz seçimi, veri hazırlığı ve akademik raporlama için uzmanlarımızın hazırladığı anlaşılır kaynaklar.</p>
           </header>

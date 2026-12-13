@@ -1291,6 +1291,9 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
 - Üst bar (`HomeHeader`), footer (`HomeFooter`), sayfa sonu kartı (`HomeCta`) ve görünür olunca açılma
   davranışı (`useLandingReveal`) ortaktır; bağlantılar `/#bölüm` biçimindedir, böylece her sayfadan çalışır.
   `/blog` aynı bileşenlerle ve anasayfanın içerik kartlarıyla (`InsightCover`, özet + okuma süresi) kurulur.
+- **Bölüm üst etiketi yok:** Landing, hizmet, eğitim ve davetli konuşmalar sayfalarında bölüm başlıklarının
+  üstünde mavi büyük harf etiket (`.kicker`, ör. “Hizmetler”, “Nasıl çalışır?”) gösterilmez; bölüm doğrudan
+  `h2` (hero'da `h1`) ile başlar.
 - **Footer (`HomeFooter`)**: tam genişlikte lacivert geçişli blok (`#132b46 → #0d2137`, sol üstte hafif `--blue`
   ışıması); köşe yuvarlatma veya çerçeve kullanılmaz. Solda beyaz logo (`brightness(0) invert(1)`) ve kısa açıklama
   (buton yok); `Keşfet` ve `İletişim` sütunları #83b6d1 büyük harf başlıklarla; altta ince ayraçla
@@ -1363,7 +1366,7 @@ bileşenler kaldırıldı. Tüm sayfalar `HomeHeader` + `HomeFooter` + `HomeCta`
 
 - **Hizmet detayı** (`/hizmetler/{istatistiksel-analiz,power-analizi,danismanlik,graphical-abstract,
   gecerlilik-guvenilirlik,proforma}`): tek şablon `components/home/ServiceDetail.tsx`, içerik
-  `components/home/serviceData.ts`, stil `service.module.css`. Akış: hero (konum yolu, kicker, mavi vurgulu
+  `components/home/serviceData.ts`, stil `service.module.css`. Akış: hero (konum yolu, mavi vurgulu
   h1, açıklama, lacivert birincil + beyaz ikincil buton, yeşil onaylı kanıt hapları; sağda çerçeveli
   `ServiceMock size="hero"` ya da YouTube videosu) → üç öne çıkan şeridi → kapsam kart grid(ler)i (2/3/4
   kolon, işaret rozeti, isteğe bağlı nokta listeli etiketler) → süreç (solda yapışkan giriş, sağda numaralı
