@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { SharedOrderDetail } from "../../../admin/siparisler/DS260723008/OrderDetailContent";
+import { SharedOrderDetail } from "../../../admin/siparisler/OrderDetailContent";
 import { WorkspaceNav } from "../../../components/WorkspaceNav";
 import { NotificationMenu } from "../../../components/NotificationMenu";
 import { ProfileMenu } from "../../../components/ProfileMenu";

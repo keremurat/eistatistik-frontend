@@ -5,17 +5,18 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
-import { MaskedNum } from "../../AdminShell";
-import { DatePicker } from "../../../components/DatePicker";
-import { MessageTemplatePicker } from "../../../components/MessageTemplatePicker";
-import { SystemDropdown } from "../../../components/SystemDropdown";
-import { useToast } from "../../../components/ToastProvider";
-import { copyText } from "../../../utils/clipboard";
-import { useFavorites } from "../../FavoritesContext";
-import { saveOrderDiscount, saveOrderTask } from "../../orderActionData";
-import { cssRect } from "../../../../lib/uiZoom";
-import { NavCaret } from "../../../components/NavCaret";
+import { MaskedNum } from "../AdminShell";
+import { DatePicker } from "../../components/DatePicker";
+import { MessageTemplatePicker } from "../../components/MessageTemplatePicker";
+import { SystemDropdown } from "../../components/SystemDropdown";
+import { useToast } from "../../components/ToastProvider";
+import { copyText } from "../../utils/clipboard";
+import { useFavorites } from "../FavoritesContext";
+import { saveOrderDiscount, saveOrderTask } from "../orderActionData";
+import { cssRect } from "../../../lib/uiZoom";
+import { NavCaret } from "../../components/NavCaret";
 import { useFeature } from "@/lib/features";
+import { useParamState } from "@/lib/queryState";
 
 type AdminSection = "overview" | "settings" | "items" | "pricing" | "payment" | "messages" | "results" | "analyst" | "delivery" | "notes" | "appointments";
 type IconName = "arrow" | "assign" | "back" | "card" | "chart" | "check" | "chevron" | "clock" | "cloudUp" | "copy" | "download" | "eye" | "file" | "invoice" | "link" | "list" | "message" | "note" | "package" | "percent" | "plus" | "search" | "settings" | "star" | "tag" | "upload" | "user" | "video" | "x";
@@ -206,9 +207,6 @@ function AssignmentModal({ orderCode, orderTitle, onClose, onSaved }: { orderCod
 export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006", orderTitle = "Yetişkinlerde Oral Hijyen Davranışları, Algılanan Engeller ve Motivasyon: Kesitsel Bir Anket Çalışması" }: { audience?: "admin" | "analizor" | "asistan" | "editor"; orderCode?: string; orderTitle?: string }) {
   const params  = useSearchParams();
   const pathname = usePathname();
-  const requestedSection = (params.get("section") ?? "overview") as AdminSection;
-  const initSec = requestedSection;
-  const [section, setSection] = useState<AdminSection>(initSec);
   const [paymentMethod, setPaymentMethod] = useState<"transfer" | "card">("transfer");
   const [servicePrice, setServicePrice] = useState("7.700,00");
   const [actionModal, setActionModal] = useState<"discount" | "assignment" | null>(null);
@@ -220,6 +218,10 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
   const priceVisible = useFeature("price_visibility");
   const roleSidebarItems = audience === "analizor" ? analystSidebarItems : audience === "admin" ? adminSidebarItems : staffSidebarItems;
   const visibleSidebarItems = priceVisible ? roleSidebarItems : roleSidebarItems.filter((item) => item.key !== "pricing" && item.key !== "payment");
+  // Adresteki bölüm yalnızca bu rolde görünen bölümlerden biriyse açılır; değilse genel bakış. Adres değişirse güncellenir.
+  const requestedSection = params.get("section") ?? "";
+  const fromQuery = (visibleSidebarItems.some((item) => item.key === requestedSection) ? requestedSection : "overview") as AdminSection;
+  const [section, setSection] = useParamState<AdminSection>(fromQuery);
   const backHref = audience === "analizor" ? "/analizor/islerim" : audience === "asistan" ? "/asistan/siparisler" : audience === "editor" ? "/editor/siparisler" : "/admin/siparisler";
 
   useEffect(() => {

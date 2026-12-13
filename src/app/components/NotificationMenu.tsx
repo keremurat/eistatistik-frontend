@@ -32,17 +32,17 @@ type NotificationConfig = {
   allHref: string;
 };
 
-const customerOrder = "/siparislerim/DS260723008";
-const adminOrder = "/admin/siparisler/DS260723008";
+const customerOrder = (code: string) => `/siparislerim/${code}`;
+const adminOrder = (code: string) => `/admin/siparisler/${code}`;
 
 const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
   musteri: {
     allHref: "/dashboard",
     items: [
-      { id: "musteri-dosya", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", meta: "Regresyon analizi · 18 dakika önce", href: `${customerOrder}?section=deliveries`, read: false },
+      { id: "musteri-dosya", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", meta: "Regresyon analizi · 18 dakika önce", href: `${customerOrder("SA260721001")}?section=deliveries`, read: false },
       { id: "musteri-gorusme", icon: "calendar", title: "Görüşmeniz planlandı", code: "SA260723002", meta: "24 Temmuz, 14:30 · Google Meet", href: "/gorusmelerim?tab=upcoming", read: false },
-      { id: "musteri-mesaj", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", meta: "Yüksek lisans tezi analizi · Dün", href: `${customerOrder}?section=messages`, read: true },
-      { id: "musteri-teklif", price: true, icon: "card", title: "Ücret teklifiniz hazır", code: "DS260723008", meta: "Güç analizi danışmanlığı · Dün", href: `${customerOrder}?section=payment`, read: true },
+      { id: "musteri-mesaj", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", meta: "Yüksek lisans tezi analizi · Dün", href: `${customerOrder("SA260723002")}?section=messages`, read: true },
+      { id: "musteri-teklif", price: true, icon: "card", title: "Ücret teklifiniz hazır", code: "DS260723008", meta: "Güç analizi danışmanlığı · Dün", href: `${customerOrder("DS260723008")}?section=payment`, read: true },
     ],
   },
   analizor: {
@@ -66,10 +66,10 @@ const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
   admin: {
     allHref: "/admin",
     items: [
-      { id: "admin-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260731014", meta: "İstatistiksel veri analizi · 5 dakika önce", href: adminOrder, read: false },
-      { id: "admin-odeme", price: true, icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", meta: "Dekont kontrolü gerekli · 14 dakika önce", href: `${adminOrder}?section=payment`, read: false },
+      { id: "admin-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260731014", meta: "İstatistiksel veri analizi · 5 dakika önce", href: adminOrder("SA260731014"), read: false },
+      { id: "admin-odeme", price: true, icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", meta: "Dekont kontrolü gerekli · 14 dakika önce", href: `${adminOrder("DS260731008")}?section=payment`, read: false },
       { id: "admin-kullanici", icon: "bell", title: "Yeni kullanıcı kaydı", meta: "Müşteri hesabı · 1 saat önce", href: "/admin/kullanici-yonetimi", read: true },
-      { id: "admin-takvim", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", meta: "Analizör görüşmesi · Dün", href: `${adminOrder}?section=appointments`, read: true },
+      { id: "admin-takvim", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", meta: "Analizör görüşmesi · Dün", href: `${adminOrder("SA260803014")}?section=appointments`, read: true },
     ],
   },
   editor: {

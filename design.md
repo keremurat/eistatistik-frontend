@@ -557,6 +557,11 @@ main.detail-page
     └─ section.detail-content     → aktif bölümü render eder
 ```
 
+**Adres:** sipariş detayı numaraya göre açılır: müşteri `/siparislerim/[code]` (veri `siparislerim/orders.ts`), personel
+`/admin|editor|asistan/siparisler/[code]`, analizör `/analizor/islerim/[code]`. Liste satırları, anasayfa kartları,
+bildirimler ve görüşmeler her zaman kendi sipariş numarasına gider; sabit tek bir sipariş adresine bağlantı verilmez.
+Adresteki `?section=` yalnızca o rolde görünen bölümlerden biriyse açılır, değilse genel bakış gösterilir.
+
 **Bölümler (sidebar `Section` state'i ile değişir):** `overview`, `files` (Sipariş
 Kalemleri), `payment`, `messages`, `deliveries`, `appointments`, (+teslim
 sonrası `extra`). Sidebar öğesi bildirim rozetini `<i>1</i>` ile gösterir (amber `#b97738`).

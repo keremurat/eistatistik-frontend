@@ -42,7 +42,7 @@ const showcasedServices: Array<{ id: string; title: string; description: string;
   { id: "academic-mobile-app", title: "Akademik mobil uygulama", description: "Araştırma projenize özel mobil uygulama kapsamını birlikte oluşturalım.", mock: "app" },
 ];
 
-const D = "/siparislerim/DS260723008";
+const o = (code: string, section?: string) => `/siparislerim/${code}${section ? `?section=${section}` : ""}`;
 
 const stats: DashStat[] = [
   { value: "2", label: "Aktif analiz", href: "/siparislerim?tab=active", icon: "orders" },
@@ -52,20 +52,20 @@ const stats: DashStat[] = [
 
 const agenda: DashAgendaItem[] = [
   { time: "14:30", sub: "45 dk.", tone: "blue", type: "Görüşme", title: "Ek analiz değerlendirmesi", copy: "Yüksek lisans tezi veri analizi · SA260723002", meta: ["Google Meet", "Naci Murat"], action: "Görüşmeye katıl", href: "/gorusmelerim?tab=today", primary: true },
-  { time: "Bugün", sub: "23:59", tone: "amber", type: "Onay bekliyor", title: "Ücret teklifini inceleyin", copy: "Güç analizi danışmanlığı · DS260723008", action: "Teklifi incele", href: `${D}?section=payment` },
-  { time: "Yeni", sub: "09:18", tone: "neutral", type: "Uzman mesajı", title: "Veri dosyanız incelendi", copy: "Regresyon analizi ve raporlama · SA260721001", action: "Mesajı aç", href: `${D}?section=messages` },
+  { time: "Bugün", sub: "23:59", tone: "amber", type: "Onay bekliyor", title: "Ücret teklifini inceleyin", copy: "Güç analizi danışmanlığı · DS260723008", action: "Teklifi incele", href: o("DS260723008", "payment") },
+  { time: "Yeni", sub: "09:18", tone: "neutral", type: "Uzman mesajı", title: "Veri dosyanız incelendi", copy: "Regresyon analizi ve raporlama · SA260721001", action: "Mesajı aç", href: o("SA260721001", "messages") },
 ];
 
 const analyses: DashWorkItem[] = [
-  { code: "SA260723002", name: "Yüksek lisans tezi veri analizi", status: "Görüşme bugün", tone: "blue", next: "14:30 · Google Meet", progress: 82, href: `${D}?section=appointments` },
-  { code: "SA260721001", name: "Regresyon analizi ve raporlama", status: "Analiz hazırlanıyor", tone: "blue", next: "Tahmini teslim · 29 Temmuz", progress: 58, href: D },
-  { code: "DS260723008", name: "Güç analizi danışmanlığı", status: "Onayınız bekleniyor", tone: "amber", next: "Ücret teklifini inceleyin", progress: 24, href: `${D}?section=payment` },
+  { code: "SA260723002", name: "Yüksek lisans tezi veri analizi", status: "Görüşme bugün", tone: "blue", next: "14:30 · Google Meet", progress: 82, href: o("SA260723002", "appointments") },
+  { code: "SA260721001", name: "Regresyon analizi ve raporlama", status: "Analiz hazırlanıyor", tone: "blue", next: "Tahmini teslim · 29 Temmuz", progress: 58, href: o("SA260721001") },
+  { code: "DS260723008", name: "Güç analizi danışmanlığı", status: "Onayınız bekleniyor", tone: "amber", next: "Ücret teklifini inceleyin", progress: 24, href: o("DS260723008", "payment") },
 ];
 
 const updates: DashUpdate[] = [
-  { id: "file", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", context: "Regresyon analizi", when: "18 dakika önce", href: `${D}?section=deliveries`, unread: true },
+  { id: "file", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", context: "Regresyon analizi", when: "18 dakika önce", href: o("SA260721001", "deliveries"), unread: true },
   { id: "meeting", icon: "calendar", title: "Görüşmeniz planlandı", code: "SA260723002", context: "24 Temmuz, 14:30", when: "Dün", href: "/gorusmelerim?tab=upcoming", unread: true },
-  { id: "message", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", context: "Yüksek lisans tezi analizi", when: "Dün", href: `${D}?section=messages` },
+  { id: "message", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", context: "Yüksek lisans tezi analizi", when: "Dün", href: o("SA260723002", "messages") },
 ];
 
 export default function DashboardPage() {

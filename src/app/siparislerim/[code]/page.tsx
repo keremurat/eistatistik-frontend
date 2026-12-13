@@ -8,6 +8,8 @@ import { BrandLogo } from "../../components/BrandLogo";
 import { WorkspaceNav } from "../../components/WorkspaceNav";
 import { use, useEffect, useRef, useState } from "react";
 import { pickParam, useParamState, type PageSearchParams } from "../../../lib/queryState";
+import { notFound } from "next/navigation";
+import { findCustomerOrder, type Order } from "../orders";
 import { copyText } from "../../utils/clipboard";
 import { useToast } from "../../components/ToastProvider";
 import { useFeature } from "@/lib/features";
@@ -109,10 +111,26 @@ function FileTypeIcon({ filename }: { filename: string }) {
 
 const sectionKeys: Section[] = ["overview", "files", "payment", "messages", "deliveries", "appointments", "extra"];
 
-export default function OrderDetailPage({ searchParams }: { searchParams: PageSearchParams }) {
+/** Siparişin durumuna göre üst kartın birincil aksiyonu. */
+const heroAction: Record<Order["status"], { label: string; section: Section }> = {
+  action: { label: "Ödemeye git", section: "payment" },
+  active: { label: "Yazışmayı aç", section: "messages" },
+  completed: { label: "Teslimatları aç", section: "deliveries" },
+  cancelled: { label: "Yazışmayı aç", section: "messages" },
+};
+
+export default function OrderDetailPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: PageSearchParams }) {
+  const { code } = use(params);
+  const order = findCustomerOrder(code);
+  if (!order) notFound();
+  return <OrderDetail order={order} searchParams={searchParams} />;
+}
+
+function OrderDetail({ order, searchParams }: { order: Order; searchParams: PageSearchParams }) {
   const [section, setSection] = useParamState<Section>(pickParam(use(searchParams).section, sectionKeys, "overview"));
   const [paymentMethod, setPaymentMethod] = useState<"transfer" | "card">("transfer");
-  const isDelivered = false;
+  const isDelivered = order.status === "completed";
+  const action = heroAction[order.status];
   const visibleNav = isDelivered ? [...navItems, { key: "extra" as Section, label: "Ek analiz", icon: "spark" as IconName }] : navItems;
 
   return (
@@ -126,19 +144,19 @@ export default function OrderDetailPage({ searchParams }: { searchParams: PageSe
       <main className="detail-page order-detail">
         <Link className="back-link" href="/siparislerim"><Icon name="back" size={16} />Siparişlerime dön</Link>
         <header className="detail-hero">
-          <div className="detail-title"><span className="detail-file-icon"><Icon name="file" size={22} /></span><div><p className="eyebrow">DS260723008 · 23 TEMMUZ 2026</p><h1>Güç analizi danışmanlığı</h1></div></div>
-          <div className="detail-current-state"><span className="state-pulse" /><div><small>Mevcut durum</small><strong>Ücret teklifiniz hazır</strong><span>Analizin başlayabilmesi için ödeme yapmanız gerekiyor.</span></div></div>
-          <button onClick={() => setSection("payment")}>Ödemeye git <Icon name="arrow" size={16} /></button>
+          <div className="detail-title"><span className="detail-file-icon"><Icon name="file" size={22} /></span><div><p className="eyebrow">{order.code} · {order.created.toLocaleUpperCase("tr-TR")}</p><h1>{order.title}</h1></div></div>
+          <div className="detail-current-state"><span className="state-pulse" /><div><small>Mevcut durum</small><strong>{order.statusLabel}</strong><span>{order.status === "action" ? "Analizin başlayabilmesi için ödeme yapmanız gerekiyor." : order.detail}</span></div></div>
+          <button onClick={() => setSection(action.section)}>{action.label} <Icon name="arrow" size={16} /></button>
         </header>
 
         <div className="detail-workspace">
           <aside className="detail-sidebar" aria-label="Sipariş bölümleri">
             <p>Sipariş menüsü</p>
-            <nav>{visibleNav.map(item => <button key={item.key} className={section === item.key ? "active" : ""} onClick={() => setSection(item.key)}><Icon name={item.icon} size={17} /><span>{item.label}</span>{item.key === "payment" && <i>1</i>}</button>)}</nav>
+            <nav>{visibleNav.map(item => <button key={item.key} className={section === item.key ? "active" : ""} onClick={() => setSection(item.key)}><Icon name={item.icon} size={17} /><span>{item.label}</span>{item.key === "payment" && order.status === "action" && <i>1</i>}</button>)}</nav>
             <div className="sidebar-help"><Icon name="message" size={17} /><div><strong>Yardıma mı ihtiyacınız var?</strong><span>Destek ekibine yazın</span></div></div>
           </aside>
           <section className="detail-content">
-            {section === "overview" && <Overview onPayment={() => setSection("payment")} />}
+            {section === "overview" && <Overview order={order} onPayment={() => setSection("payment")} />}
             {section === "files" && <Files />}
             {section === "payment" && <Payment method={paymentMethod} onMethod={setPaymentMethod} />}
             {section === "messages" && <Messages />}
@@ -156,23 +174,25 @@ function PanelHeading({ eyebrow, title, description }: { eyebrow: string; title:
   return <header className="detail-panel-heading"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2>{description && <span>{description}</span>}</div></header>;
 }
 
-function Overview({ onPayment }: { onPayment: () => void }) {
+function Overview({ order, onPayment }: { order: Order; onPayment: () => void }) {
   const priceVisible = useFeature("price_visibility");
-  const steps = [
-    // Tamamlanan her adımın altında gerçekleştiği tarih ve saat (design.md §5); sıradaki adımlar bekleme durumunu gösterir.
-    ["Talep oluşturuldu", "23 Tem · 23:11", "done"], ["Teklif hazırlandı", "24 Tem · 09:18", "done"],
-    ["Ödeme", "Bekleniyor", "current"], ["Analiz", "Sırada", ""], ["Teslim", "Planlandı", ""],
-  ];
+  const day = order.created.split(" ").slice(0, 2).join(" ").replace(/Temmuz/, "Tem");
+  // Tamamlanan her adımın altında gerçekleştiği tarih ve saat (design.md §5); sıradaki adımlar bekleme durumunu gösterir.
+  const steps: [string, string, string][] = order.status === "action"
+    ? [["Talep oluşturuldu", `${day} · 23:11`, "done"], ["Teklif hazırlandı", "24 Tem · 09:18", "done"], ["Ödeme", "Bekleniyor", "current"], ["Analiz", "Sırada", ""], ["Teslim", "Planlandı", ""]]
+    : order.status === "active"
+      ? [["Talep oluşturuldu", `${day} · 10:02`, "done"], ["Teklif hazırlandı", `${day} · 13:40`, "done"], ["Ödeme", `${day} · 16:05`, "done"], ["Analiz", order.detail, "current"], ["Teslim", `Seçilen süre · ${order.delivery}`, ""]]
+      : [["Talep oluşturuldu", `${day} · 10:02`, "done"], ["Teklif hazırlandı", `${day} · 11:20`, "done"], ["Ödeme", `${day} · 12:05`, "done"], ["Analiz", "Tamamlandı", "done"], ["Teslim", order.detail.replace(" · ", " · "), "done"]];
   return <div className="detail-stack">
-    <section className="overview-status">
+    {order.status === "action" && <section className="overview-status">
       <div><p className="eyebrow light">SONRAKİ ADIM</p><h2>Teklifinizi inceleyip ödemeyi tamamlayın</h2><p>Ödemeniz onaylandığında analiz süreci otomatik olarak başlayacak.</p></div>
       <button onClick={onPayment}>{priceVisible ? "5.000 TL öde" : "Ödemeye git"} <Icon name="arrow" size={16} /></button>
-    </section>
+    </section>}
     <section className="detail-panel"><PanelHeading eyebrow="SÜREÇ" title="Sipariş durumu" /><div className="detail-timeline">{steps.map(([title,date,state]) => <div className={state} key={title}><span>{state === "done" ? <Icon name="check" size={14} /> : ""}</span><strong>{title}</strong><small>{date}</small></div>)}</div></section>
     <section className="detail-panel"><PanelHeading eyebrow="AYRINTILAR" title="Sipariş bilgileri" /><dl className="detail-facts">
-      <div><dt>Sipariş tarihi</dt><dd>23 Temmuz 2026</dd></div><div><dt>Seçilen teslimat</dt><dd>12 saat</dd></div>
-      <div><dt>Planlanan teslim</dt><dd>Ödeme sonrası belirlenir</dd></div>{priceVisible && <div><dt>Toplam ücret</dt><dd>5.000 TL</dd></div>}
-      <div><dt>Ödeme durumu</dt><dd className="warning">Ödeme bekleniyor</dd></div><div><dt>Teslimat yöntemi</dt><dd>Rapor dosyası + videolu anlatım</dd></div>
+      <div><dt>Sipariş tarihi</dt><dd>{order.created}</dd></div><div><dt>Seçilen teslimat</dt><dd>{order.delivery}</dd></div>
+      <div><dt>Planlanan teslim</dt><dd>{order.status === "action" ? "Ödeme sonrası belirlenir" : order.status === "completed" ? order.detail : `Ödemeden itibaren ${order.delivery}`}</dd></div>{priceVisible && <div><dt>Toplam ücret</dt><dd>5.000 TL</dd></div>}
+      <div><dt>Ödeme durumu</dt>{order.status === "action" ? <dd className="warning">Ödeme bekleniyor</dd> : <dd>Ödendi</dd>}</div><div><dt>Teslimat yöntemi</dt><dd>Rapor dosyası + videolu anlatım</dd></div>
     </dl></section>
     <section className="detail-panel"><PanelHeading eyebrow="İLK DOSYALAR" title="Talep sırasında yüklenen dosyalar" /><div className="initial-file"><FileTypeIcon filename="orneklem_verileri.xlsx" /><div><strong>orneklem_verileri.xlsx</strong><small>1,8 MB · 23 Temmuz 2026</small></div><button><Icon name="download" size={17} />İndir</button></div></section>
   </div>;

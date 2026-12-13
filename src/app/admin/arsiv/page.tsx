@@ -203,7 +203,7 @@ function RelatedOrdersModal({ orderCode, relatedOrders, onClose }: { orderCode: 
                   {relatedOrders.map((o) => (
                     <tr key={o.code}>
                       <td>
-                        <Link className="related-order-link" href="/admin/siparisler/DS260723008" onClick={onClose}>
+                        <Link className="related-order-link" href={`/admin/siparisler/${o.code}`} onClick={onClose}>
                           {o.code}
                         </Link>
                       </td>
@@ -258,8 +258,9 @@ function ConfirmDeleteModal({ code, onConfirm, onClose }: { code: string; onConf
 
 // ── 3-nokta bağlam menüsü ─────────────────────────────────────────
 function ArchiveContextMenu({
-  onDelete, onRestore, onShowActivity, onShowRelated,
+  code, onDelete, onRestore, onShowActivity, onShowRelated,
 }: {
+  code: string;
   onDelete: () => void;
   onRestore: () => void;
   onShowActivity: () => void;
@@ -321,7 +322,7 @@ function ArchiveContextMenu({
           <Link className="ctx-item" role="menuitem" href="/admin/kullanici" onClick={close}>
             <CtxIcon name="user" />Müşteri Görüntüle
           </Link>
-          <Link className="ctx-item" role="menuitem" href="/admin/siparisler/DS260723008" onClick={close}>
+          <Link className="ctx-item" role="menuitem" href={`/admin/siparisler/${code}`} onClick={close}>
             <CtxIcon name="eye" />Siparişi Görüntüle
           </Link>
           <div className="ctx-separator" role="separator" />
@@ -510,7 +511,7 @@ function ArchiveTable({
         const isTeslim = order.statusKey === "teslim";
         return (
           <article className="orders-row" key={order.code}>
-            <Link className="order-row-link" href="/admin/siparisler/DS260723008"
+            <Link className="order-row-link" href={`/admin/siparisler/${order.code}`}
               aria-label={`${order.service} — ${order.code} detayını görüntüle`} />
 
             <div className="order-identity">
@@ -547,13 +548,14 @@ function ArchiveTable({
             <div className="ao-cell"><strong>{order.fee}</strong></div>
 
             <div className="order-actions">
-              <Link href="/admin/siparisler/DS260723008" className="context-action">
+              <Link href={`/admin/siparisler/${order.code}`} className="context-action">
                 Detay
                 <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14" /><path d="m13 6 6 6-6 6" />
                 </svg>
               </Link>
               <ArchiveContextMenu
+                code={order.code}
                 onDelete={() => onDelete(order.code)}
                 onRestore={() => onRestore(order.code)}
                 onShowActivity={() => onActivity(order.code)}

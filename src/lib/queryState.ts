@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 // Doğrudan yönlendirme sözleşmesi: liste ekranları `?tab=`, detay ekranları `?section=` ile açılır
-// (ör. `/siparislerim?tab=active`, `/siparislerim/DS260723008?section=files`). Değer yalnızca ekranın
+// (ör. `/siparislerim?tab=active`, `/siparislerim/SA260721001?section=files`). Değer yalnızca ekranın
 // tanıdığı anahtarlardan biriyse kullanılır; tanınmayan değer sessizce varsayılana düşer.
 
 export type QueryValue = string | string[] | undefined;

@@ -6,7 +6,7 @@ import { AdminShell, useDataHidden } from "./AdminShell";
 import { TimeGreeting } from "../components/TimeGreeting";
 import { DashHead, DashStats, DashUpdates, TaskPlanCard, type DashIconName, type DashTone, type DashUpdate } from "../components/home/DashboardParts";
 
-const D = "/admin/siparisler/DS260723008";
+const o = (code: string, section?: string) => `/admin/siparisler/${code}${section ? `?section=${section}` : ""}`;
 
 const pulse: { value: string; label: string; href: string; icon: DashIconName; tone?: DashTone }[] = [
   { value: "13", label: "Teslim tarihi geçen", href: "/admin/siparisler?tab=active", icon: "clock", tone: "red" },
@@ -16,10 +16,10 @@ const pulse: { value: string; label: string; href: string; icon: DashIconName; t
 ];
 
 const updates: DashUpdate[] = [
-  { id: "order", icon: "orders", title: "Yeni sipariş oluşturuldu", code: "SA260731014", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: D, unread: true },
-  { id: "payment", icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", context: "Dekont kontrolü gerekli", when: "14 dakika önce", href: `${D}?section=payment`, unread: true },
+  { id: "order", icon: "orders", title: "Yeni sipariş oluşturuldu", code: "SA260731014", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: o("SA260731014"), unread: true },
+  { id: "payment", icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", context: "Dekont kontrolü gerekli", when: "14 dakika önce", href: o("DS260731008", "payment"), unread: true },
   { id: "user", icon: "users", title: "Yeni kullanıcı kaydı", context: "Müşteri hesabı", when: "1 saat önce", href: "/admin/kullanici-yonetimi" },
-  { id: "calendar", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", context: "Analizör görüşmesi", when: "Dün", href: `${D}?section=appointments` },
+  { id: "calendar", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", context: "Analizör görüşmesi", when: "Dün", href: o("SA260803014", "appointments") },
 ];
 
 type Task = { title: string; meta: string; urgent?: boolean };
@@ -217,7 +217,7 @@ function StatBoard({ hidden }: { hidden: boolean }) {
             {urgentCount > 0 && <li className="home-sheet-note">{urgentCount} kaydın teslimi bugün ya da geçmiş.</li>}
             {group.items.map((item) => (
               <li key={item.code}>
-                <Link href={group.section ? `${D}?section=${group.section}` : group.href}>
+                <Link href={group.section ? o(item.code, group.section) : o(item.code)}>
                   <b>{item.title}</b>
                   <small>{item.code} · {item.who}</small>
                 </Link>

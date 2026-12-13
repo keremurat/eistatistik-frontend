@@ -271,7 +271,7 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
 }
 
 // ── Modal: İlişkili Siparişler ────────────────────────────────────
-function RelatedOrdersModal({ orderCode, relatedOrders, detailHref, onClose }: { orderCode: string; relatedOrders: Order[]; detailHref: string; onClose: () => void }) {
+function RelatedOrdersModal({ orderCode, relatedOrders, detailHref, onClose }: { orderCode: string; relatedOrders: Order[]; detailHref: (code: string) => string; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -303,7 +303,7 @@ function RelatedOrdersModal({ orderCode, relatedOrders, detailHref, onClose }: {
                   {relatedOrders.map((o) => (
                     <tr key={o.code}>
                       <td>
-                        <Link className="related-order-link" href={detailHref} onClick={onClose}>
+                        <Link className="related-order-link" href={detailHref(o.code)} onClick={onClose}>
                           {o.code}
                         </Link>
                       </td>
@@ -518,7 +518,8 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
   const [relatedFor,     setRelatedFor]     = useState<string | null>(null);
   const [confirmCfg,     setConfirmCfg]     = useState<ConfirmCfg | null>(null);
   const [page,           setPage]           = useState(1);
-  const detailHref = `${basePath}/DS260723008`;
+  // Her sipariş satırı kendi detayını açar.
+  const detailHref = (code: string) => `${basePath}/${code}`;
   const createHref = basePath.startsWith("/editor/") ? "/editor/yeni-analiz-talebi" : "/admin/yeni-analiz-talebi";
   const showAnalystFilter = basePath.startsWith("/admin/");
 
@@ -597,7 +598,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
       label: PREFIX_LABELS[order.code.slice(0, 2)] ?? "Analiz Talebi",
       code:  order.code,
       sub:   `${order.customer} · ${order.date.split(" ")[0]}`,
-      href:  detailHref,
+      href:  detailHref(order.code),
     });
   }
   function archive(code: string)      { setArchivedSet(prev  => new Set(prev).add(code)); }
@@ -674,8 +675,8 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
                   return (
                     <tr key={`${order.code}-${(safePage - 1) * perPage + rowIndex}`} className="ao-row-link" role="link" tabIndex={0}
                       aria-label={`${title} — ${order.code} detayını aç`}
-                      onClick={() => router.push(detailHref)}
-                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); router.push(detailHref); } }}>
+                      onClick={() => router.push(detailHref(order.code))}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); router.push(detailHref(order.code)); } }}>
                       <td className="edu-summary-cell">
                         <span className="edu-name-link" title={title}>{title}</span>
                         <small title={order.code}>{order.code}</small>
@@ -688,7 +689,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
                       <td className="nowrap"><span className="aoc-muted">{order.analyst}</span></td>
                       <td className="edu-actions-cell" onClick={(e) => e.stopPropagation()}>
                         <OrderContextMenu
-                          detailHref={detailHref}
+                          detailHref={detailHref(order.code)}
                           isFavorite={isFav(order.code)}
                           favoritesOn={favoritesOn}
                           isMessageClosed={msgClosedSet.has(order.code)}

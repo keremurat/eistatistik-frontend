@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AssistantHeader } from "../../AssistantHeader";
-import { SharedOrderDetail } from "../../../admin/siparisler/DS260723008/OrderDetailContent";
+import { SharedOrderDetail } from "../../../admin/siparisler/OrderDetailContent";
+import { orderTitleFor } from "../../../admin/siparisler/orderTitles";
 
 export default async function AssistantOrderDetailPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -13,7 +14,7 @@ export default async function AssistantOrderDetailPage({ params }: { params: Pro
           <SharedOrderDetail
             audience="asistan"
             orderCode={code}
-            orderTitle="Yüksek lisans tezi veri analizi"
+            orderTitle={orderTitleFor(code)}
           />
         </Suspense>
       </main>
