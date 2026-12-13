@@ -9,17 +9,18 @@ import { ProfileMenu } from "../components/ProfileMenu";
 import { useAccess } from "../components/AccessProvider";
 import { CustomerNavIcon } from "../components/CustomerNavIcon";
 import { NavCaret } from "../components/NavCaret";
+import { MenuIcon, type MenuIconName } from "../components/MenuIcon";
 
 function NavIcon({ name }: { name: "home" | "orders" | "education" | "manage" | "calendar" }) {
   const mapped = name === "home" ? "overview" : name;
   return <CustomerNavIcon name={mapped} />;
 }
 
-const managementItems: { label: string; permission: string; href?: string; children?: [string, string][] }[] = [
-  { label: "Eğitim İçerikleri", permission: "egitim.yonetim", href: "/asistan/yonetim/egitim-listesi" },
-  { label: "Kullanıcılar", permission: "kullanici.listele", href: "/asistan/yonetim/kullanicilar" },
-  { label: "Duyurular", permission: "diger.duyuru", href: "/asistan/yonetim/duyurular" },
-  { label: "Görev Listesi", permission: "pano.listele", href: "/asistan/yonetim/gorev-listesi" },
+const managementItems: { label: string; icon: MenuIconName; permission: string; href?: string; children?: [string, string][] }[] = [
+  { label: "Eğitim içerikleri", icon: "education", permission: "egitim.yonetim", href: "/asistan/yonetim/egitim-listesi" },
+  { label: "Kullanıcılar", icon: "users", permission: "kullanici.listele", href: "/asistan/yonetim/kullanicilar" },
+  { label: "Duyurular", icon: "message", permission: "diger.duyuru", href: "/asistan/yonetim/duyurular" },
+  { label: "Görev listesi", icon: "manage", permission: "pano.listele", href: "/asistan/yonetim/gorev-listesi" },
 ];
 
 function AssistantManagementMenu() {
@@ -50,10 +51,10 @@ function AssistantManagementMenu() {
     {open && <div className="admin-menu" role="menu" onMouseEnter={openMenu}>
       {items.map(item => item.children ? <div className="admin-menu-item-wrap" key={item.label} onMouseEnter={() => setSubMenu(item.label)} onMouseLeave={() => setSubMenu(null)}>
         <button className={`admin-menu-item-btn${subMenu === item.label ? " open" : ""}`} role="menuitem" onClick={() => setSubMenu(value => value === item.label ? null : item.label)}>
-          {item.label}<span aria-hidden="true">›</span>
+          <MenuIcon name={item.icon} size={16} /><span>{item.label}</span><NavCaret side />
         </button>
         {subMenu === item.label && <div className="admin-submenu" role="menu">{item.children.map(([label, href]) => <Link key={href} href={href} role="menuitem" onClick={() => { setOpen(false); setSubMenu(null); }}>{label}</Link>)}</div>}
-      </div> : <Link key={item.href} href={item.href ?? "#"} role="menuitem" onClick={() => setOpen(false)}>{item.label}</Link>)}
+      </div> : <Link key={item.href} href={item.href ?? "#"} role="menuitem" onClick={() => setOpen(false)}><MenuIcon name={item.icon} size={16} />{item.label}</Link>)}
     </div>}
   </div>;
 }
@@ -79,7 +80,7 @@ function AssistantOrdersMenu() {
       <NavIcon name="orders" />Siparişler<NavCaret />
     </button>
     {open && <div className="education-dropdown" role="menu" onMouseEnter={openMenu}>
-      <Link href="/asistan/siparisler" role="menuitem" onClick={() => setOpen(false)}>Mevcut Siparişler / Analizler</Link>
+      <Link href="/asistan/siparisler" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="orders" size={16} />Siparişler ve analizler</Link>
     </div>}
   </div>;
 }
@@ -105,8 +106,8 @@ function AssistantEducationMenu() {
       <NavIcon name="education" />Eğitimler<NavCaret />
     </button>
     {open && <div className="education-dropdown" role="menu" onMouseEnter={openMenu}>
-      <Link href="/asistan/egitimler/yeni" role="menuitem" onClick={() => setOpen(false)}>Yeni eğitim satın al</Link>
-      <Link href="/asistan/egitimler/satin-alinan" role="menuitem" onClick={() => setOpen(false)}>Satın alınan eğitimlerim</Link>
+      <Link href="/asistan/egitimler/yeni" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="book" size={16} />Yeni eğitim satın al</Link>
+      <Link href="/asistan/egitimler/satin-alinan" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="education" size={16} />Satın alınan eğitimler</Link>
     </div>}
   </div>;
 }

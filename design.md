@@ -475,6 +475,21 @@ Profil dropdown'ıyla **aynı etkileşim sözleşmesini** paylaşır ve `profile
 
 ---
 
+### 4.2 Tek açılır menü dili — `styles/dropdowns.css`
+
+Üst bardaki bütün açılır kutular (profil, bildirim, favoriler, `Sipariş Yönetimi` / `Eğitimler` / `Yönetim`,
+yana açılan alt menüler, müşteri `Eğitimler`) her rolde aynı tasarımı kullanır; referans profil/bildirim menüsüdür.
+- **Yüzey:** `1px var(--line)` kenarlık, 12px radius, beyaz zemin, `0 18px 45px rgba(19,43,70,.16)` gölge,
+  `istabot-dropdown-in` girişi; liste menüleri en az 248px genişlik ve `.5rem` iç boşluk.
+- **Satır:** 42px yükseklik, `0 .7rem` iç boşluk, 8px radius, `#526a7d` yazı `.68rem/700`, hover `#f1f5f6` zemin +
+  lacivert yazı. Her satırda soldaki `MenuIcon` (16px, `#8a97a3`, hover mavi) bulunur.
+- **Metin:** cümle düzeni ("Siparişler ve analizler", "Satın alınan eğitimler"); BÜYÜK HARF yazılmaz.
+- **Başlık:** tek gruplu menüde tetikleyici adını tekrar eden başlık gösterilmez; çok gruplu menüde grup başlığı sade,
+  cümle düzeninde gri küçük metindir.
+- **Ok:** aşağı açılan için `NavCaret`, yana açılan alt menü satırı için `NavCaret side`.
+- Üst bar bağlantıları ve açılır menü tetikleyicileri aynı yazı boyutundadır (`.84rem/650`).
+- Bu kurallar `dropdowns.css` dosyasındadır ve en son yüklenir; menüye özel yeni yüzey/satır stili yazılmaz.
+
 ## 5. Sipariş detay sayfası düzeni
 
 Kaynak: [src/app/siparislerim/DS260723008/page.tsx](src/app/siparislerim/DS260723008/page.tsx).

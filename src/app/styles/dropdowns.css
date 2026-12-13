@@ -1,0 +1,43 @@
+/*
+ * Tek açılır menü dili (design.md §4.2). Üst bardaki bütün açılır kutular (profil, bildirim, favoriler,
+ * Sipariş Yönetimi / Eğitimler / Yönetim, alt menüler, müşteri Eğitimler) profil ve bildirim menüsünün
+ * yüzeyini ve satırını kullanır. Bu dosya en son yüklenir; eski menü kurallarının üzerine yazar.
+ */
+
+/* Üst bar menü yazıları tek boyutta (düz bağlantı ve açılır menü tetikleyicisi aynı). */
+@media (min-width:801px) {
+  .customer-shell .topbar :is(.main-nav > a,.education-nav-trigger,.admin-nav > a,.admin-nav-trigger) { font-size:.84rem; font-weight:650; }
+}
+
+/* Yüzey */
+.customer-shell :is(.profile-dropdown,.notification-dropdown,.favorites-dropdown,.admin-menu,.education-dropdown,.admin-submenu) {
+  border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 18px 45px rgba(19,43,70,.16);
+  animation:istabot-dropdown-in .2s ease-out;
+}
+.customer-shell :is(.admin-menu,.education-dropdown) { min-width:248px; padding:.5rem; display:grid; gap:0; }
+.customer-shell .admin-menu.admin-section-menu { display:block; }
+.customer-shell .admin-submenu { min-width:220px; padding:.5rem; }
+
+/* Satır: profil menüsü satırı */
+.customer-shell :is(.admin-menu a,.admin-menu .admin-menu-item-btn,.education-dropdown a,.admin-submenu a,.admin-menu .admin-management-group a) {
+  width:100%; min-height:42px; padding:0 .7rem; display:flex; align-items:center; gap:.65rem; border:0; border-radius:8px;
+  background:transparent; color:#526a7d; font:inherit; font-size:.68rem; font-weight:700; text-align:left;
+  transition:background-color .15s ease-out,color .15s ease-out;
+}
+.customer-shell .admin-menu .admin-menu-item-btn { justify-content:space-between; }
+.customer-shell :is(.admin-menu a,.admin-menu .admin-menu-item-btn,.education-dropdown a,.admin-submenu a,.admin-menu .admin-management-group a):hover,
+.customer-shell .admin-menu .admin-menu-item-btn.open { background:#f1f5f6; color:var(--navy); }
+.customer-shell :is(.admin-menu,.admin-submenu) a svg { flex:0 0 auto; color:#8a97a3; transition:color .15s ease-out; }
+.customer-shell :is(.admin-menu,.admin-submenu) a:hover svg { color:var(--blue); }
+
+/* Tek gruplu menülerde tetikleyicinin adını tekrar eden başlık gösterilmez. */
+.customer-shell .admin-section-menu .admin-management-group { margin:0; padding:0; }
+.customer-shell .admin-section-menu .admin-management-group > h2 { display:none; }
+/* Çok gruplu menüde (Yönetim) grup başlığı sade, cümle düzeninde. */
+.customer-shell .admin-management-menu .admin-management-group { padding:.25rem 0 .4rem; }
+.customer-shell .admin-management-group > h2 { margin:.2rem .7rem .3rem; color:#8493a0; font-size:.6rem; font-weight:700; letter-spacing:0; text-transform:none; }
+.customer-shell .admin-management-group > h2::before { content:none; }
+.customer-shell .admin-menu .admin-menu-item-btn > span:not(.nav-caret) { flex:1; }
+.customer-shell :is(.education-dropdown,.admin-submenu) a svg { flex:0 0 auto; color:#8a97a3; transition:color .15s ease-out; }
+.customer-shell :is(.education-dropdown,.admin-submenu) a:hover svg { color:var(--blue); }
+.customer-shell .admin-menu .admin-menu-item-btn > svg { flex:0 0 auto; color:#8a97a3; }

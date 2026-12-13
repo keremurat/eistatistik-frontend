@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CustomerNavIcon } from "./CustomerNavIcon";
 import { NavCaret } from "./NavCaret";
+import { MenuIcon } from "./MenuIcon";
 
 function LineBookIcon() {
   return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -38,8 +39,8 @@ export function CustomerEducationMenu({ lineIcon = false }: { lineIcon?: boolean
       {lineIcon ? <LineBookIcon /> : <CustomerNavIcon name="education" />}Eğitimler<NavCaret />
     </button>
     {open && <div className="education-dropdown" role="menu">
-      <Link href="/egitimler" role="menuitem" onClick={() => setOpen(false)}>Eğitimlerim</Link>
-      <Link href="/egitimler/katalog" role="menuitem" onClick={() => setOpen(false)}>Eğitim kataloğu</Link>
+      <Link href="/egitimler" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="education" size={16} />Eğitimlerim</Link>
+      <Link href="/egitimler/katalog" role="menuitem" onClick={() => setOpen(false)}><MenuIcon name="book" size={16} />Eğitim kataloğu</Link>
     </div>}
   </div>;
 }
