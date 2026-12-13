@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiRequestError, landingForRole, loginUser, registerUser } from "@/lib/api/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoMode } from "@/lib/demo";
@@ -25,9 +25,11 @@ function AuthIcon({ name, size = 18 }: { name: IconName; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export default function AuthPage() {
+/** `/giris?mod=kayit` kayıt sekmesini, diğer her durum giriş sekmesini açar. */
+export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod?: string | string[] }> }) {
+  const { mod } = use(searchParams);
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(mod === "kayit" ? "register" : "login");
   const [hasNavigated, setHasNavigated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);

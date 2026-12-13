@@ -72,7 +72,7 @@ export function EducationCatalog({ modules }: { modules: readonly EduModule[] })
             <h1 id="egitim-baslik">Alanına göre <span>modüler bir eğitim yolculuğu.</span></h1>
             <p className={styles.lead}>İçeriklerimiz alanlarına göre modüler biçimde düzenlendi; her modülün kartına tıklayarak kapsamına ulaşabilirsiniz. Yeni eğitimlerden haberdar olmak için web sitemizi ve sosyal medya hesaplarımızı takipte kalın.</p>
             <div className={styles.actions}>
-              <Link href="/giris" className={styles.primary}>Eğitim talebi oluştur <Icon name="arrow" size={18} /></Link>
+              <Link href="/giris?mod=kayit" className={styles.primary}>Eğitim talebi oluştur <Icon name="arrow" size={18} /></Link>
               <a href="#moduller" className={styles.secondary}>Modülleri gör</a>
             </div>
             <ul className={styles.proof}>{[`${modules.length} eğitim modülü`, "Sertifikalı programlar", "Uzman eğitmenler"].map((item) => <li key={item}><Icon name="check" size={15} />{item}</li>)}</ul>
@@ -132,7 +132,7 @@ export function EducationModuleDetail({ courseModule, detail }: { courseModule: 
               {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
             <div className={styles.actions}>
-              <Link href="/giris" className={styles.primary}>Katıl / Haber ver <Icon name="arrow" size={18} /></Link>
+              <Link href="/giris?mod=kayit" className={styles.primary}>Katıl / Haber ver <Icon name="arrow" size={18} /></Link>
               <a href="#icerik" className={styles.secondary}>İçeriği inceleyin</a>
             </div>
           </div>

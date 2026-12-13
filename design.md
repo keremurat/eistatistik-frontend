@@ -1233,6 +1233,8 @@ yapılır veya dosya silinir; aksi halde herkes demo yöneticisi olarak girebili
 
 ### 7.10 Gerçek registration ve doğrulama bekleme durumu — `/giris`
 
+`/giris?mod=kayit` kayıt sekmesini doğrudan açar; landing ve tanıtım sayfalarındaki `Talep oluştur`,
+`Analiz talebi oluştur`, `Eğitim talebi oluştur` gibi CTA'lar bu adrese, yalnızca `Giriş yap` bağlantısı `/giris`'e gider.
 Kayıt sekmesi aynı-origin Rails registration API'sini kullanır; demo localStorage
 hesabı veya kayıt sonrası otomatik session oluşturmaz.
 

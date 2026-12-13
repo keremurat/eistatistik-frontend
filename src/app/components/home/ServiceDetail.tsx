@@ -30,7 +30,7 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
               <h1 id="hizmet-baslik">{service.title} <span>{service.accent}</span></h1>
               <p className={styles.lead}>{service.lead}</p>
               <div className={styles.actions}>
-                <Link href="/giris" className={styles.primary}>{service.ctaLabel} <Icon name="arrow" size={18} /></Link>
+                <Link href="/giris?mod=kayit" className={styles.primary}>{service.ctaLabel} <Icon name="arrow" size={18} /></Link>
                 <a href="#kapsam" className={styles.secondary}>Kapsamı inceleyin</a>
               </div>
               <ul className={styles.proof}>{service.proof.map((item) => <li key={item}><Icon name="check" size={15} />{item}</li>)}</ul>
@@ -79,7 +79,7 @@ export function ServiceDetail({ service }: { service: ServiceDetailData }) {
               <header className={`${styles.processIntro} ${home.reveal}`}>
                 <h2>{service.process.title}</h2>
                 <p>{service.process.copy}</p>
-                <Link href="/giris" className={styles.textLink}>Çalışmanızı gönderin <Icon name="arrow" size={16} /></Link>
+                <Link href="/giris?mod=kayit" className={styles.textLink}>Çalışmanızı gönderin <Icon name="arrow" size={16} /></Link>
               </header>
               <ol className={styles.steps}>
                 {service.process.steps.map(([title, copy], index) => (
