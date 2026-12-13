@@ -10,7 +10,10 @@
 /* Sayfa başlığı */
 .customer-shell :is(.orders-hero, .fav-head:not(.cd-head), .analyst-calendar-hero, .education-heading, .favorite-category-create-header, .guide-create-header, .ur-page-header) h1,
 .customer-shell .admin-dash :is(.orders-hero, .favorite-category-create-header, .guide-create-header, .education-heading, .ur-page-header) h1,
-.customer-shell .fav-form-title {
+.customer-shell .fav-form-title,
+.customer-shell .request-one-hero h1,
+.customer-shell .analytics-title h1,
+.customer-shell .dash-page-head h1 {
   margin:0; color:var(--navy); font-size:var(--title-page); font-weight:500; line-height:1.2; letter-spacing:-.03em;
 }
 .customer-shell .fav-form-title { margin:.35rem 0 .1rem; }

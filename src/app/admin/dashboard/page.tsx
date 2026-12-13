@@ -9,7 +9,6 @@ export default function AdminDashboardPage() {
       <div className="dash-page">
         <header className="dash-page-head">
           <h1>Dashboard</h1>
-          <p>Sipariş, gelir ve ekip bugün nerede duruyor.</p>
         </header>
         <AdminAnalyticsSection />
       </div>
