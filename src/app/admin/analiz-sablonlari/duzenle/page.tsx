@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SablonForm } from "../SablonForm";
 import { Sablon, readSablonlar } from "../data";
+import { QueryParamGuard } from "../../../components/QueryParamGuard";
 
 function EditSablon() {
   const params = useSearchParams();
@@ -20,5 +21,5 @@ function EditSablon() {
 }
 
 export default function SablonDuzenlePage() {
-  return <Suspense fallback={null}><EditSablon /></Suspense>;
+  return <Suspense fallback={null}><QueryParamGuard name="id" /><EditSablon /></Suspense>;
 }

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AdminShell } from "../../AdminShell";
 import { BultenForm } from "../BultenForm";
 import { Bulten, readBultenler } from "../data";
+import { QueryParamGuard } from "../../../components/QueryParamGuard";
 
 function EditBulten() {
   const params = useSearchParams();
@@ -36,5 +37,5 @@ function EditBulten() {
 }
 
 export default function BultenDuzenlePage() {
-  return <Suspense fallback={null}><EditBulten /></Suspense>;
+  return <Suspense fallback={null}><QueryParamGuard name="id" /><EditBulten /></Suspense>;
 }

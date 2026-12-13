@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { HizmetForm } from "../HizmetForm";
 import { Hizmet, readHizmetler } from "../data";
+import { QueryParamGuard } from "../../../components/QueryParamGuard";
 
 function EditHizmet() {
   const params = useSearchParams();
@@ -20,5 +21,5 @@ function EditHizmet() {
 }
 
 export default function HizmetDuzenlePage() {
-  return <Suspense fallback={null}><EditHizmet /></Suspense>;
+  return <Suspense fallback={null}><QueryParamGuard name="id" /><EditHizmet /></Suspense>;
 }

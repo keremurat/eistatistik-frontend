@@ -28,3 +28,7 @@
   min-height:42px; border-radius:12px; font-size:.9rem; font-weight:650;
 }
 .customer-shell .settings-scroll .settings-save { min-height:42px; }
+
+/* Form alanları kendi kolonunu aşmaz (dar kolondaki sayı alanı taşmasın). */
+.customer-shell .fav-field { min-width:0; }
+.customer-shell .fav-field input { width:100%; min-width:0; box-sizing:border-box; }

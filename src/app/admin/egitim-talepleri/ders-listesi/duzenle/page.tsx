@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { AdminShell } from "../../../AdminShell";
 import { LessonDetail } from "../[id]/page";
+import { QueryParamGuard } from "../../../../components/QueryParamGuard";
 
 function EditFromQuery() {
   const params = useSearchParams();
@@ -13,7 +14,7 @@ function EditFromQuery() {
 export default function DersDuzenlePage() {
   return (
     <AdminShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={null}><QueryParamGuard name="id" />
         <EditFromQuery />
       </Suspense>
     </AdminShell>

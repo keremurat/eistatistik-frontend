@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { IcerikForm } from "../../IcerikForm";
 import { Icerik, readIcerikler } from "../../data";
+import { QueryParamGuard } from "../../../../components/QueryParamGuard";
 
 function EditIcerik() {
   const params = useSearchParams();
@@ -20,5 +21,5 @@ function EditIcerik() {
 }
 
 export default function IcerikDuzenlePage() {
-  return <Suspense fallback={null}><EditIcerik /></Suspense>;
+  return <Suspense fallback={null}><QueryParamGuard name="id" fallback="/admin/icerikler" /><EditIcerik /></Suspense>;
 }

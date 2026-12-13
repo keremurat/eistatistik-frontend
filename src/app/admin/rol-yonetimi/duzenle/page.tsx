@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { AdminShell } from "../../AdminShell";
 import { RoleDetail } from "../[key]/page";
+import { QueryParamGuard } from "../../../components/QueryParamGuard";
 
 function EditFromQuery() {
   const params = useSearchParams();
@@ -13,7 +14,7 @@ function EditFromQuery() {
 export default function RolDuzenlePage() {
   return (
     <AdminShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={null}><QueryParamGuard name="rol" />
         <EditFromQuery />
       </Suspense>
     </AdminShell>

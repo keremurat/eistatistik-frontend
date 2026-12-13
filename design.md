@@ -68,6 +68,9 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
    eklenirken önce buraya kaydı eklenir, menüyü çizen bileşen `useFlags()(anahtar)` ile ve yetkisiyle birlikte kontrol
    eder. Özellik Bayrakları ekranı bu kayıttan otomatik çizilir (gruplu, aranabilir, rol başına anahtar, grup aç/kapat,
    varsayılana dön); `manage.ozellikler` ve `profile.dashboard` yönetici için kilitlidir.
+   Bayrağı kapalı menünün sayfasına adresle de girilmez: `RouteAccess`, `flagForPath()` ile adresi bayrağa eşler ve
+   "Bu bölüm hesabınız için kapalı." uyarısıyla rolün anasayfasına döndürür. Düzenleme sayfaları numarasız açılırsa
+   (`QueryParamGuard`) listeye döner.
 8. **Özellik bayrakları** (`src/lib/features.ts`, yönetim ekranı `/admin/ozellikler`, yetki `diger.rol`): bir özellik
    rol bazında açılıp kapatılabiliyorsa bileşen `useFeature(anahtar)` ile kontrol eder ve kapalıysa hiç çizilmez.
    Mevcut bayraklar: `favorites` (Favoriler; müşteri için kullanılmaz) ve `price_visibility` (Fiyat bilgisi;

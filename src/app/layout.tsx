@@ -39,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="tr" className={`${inter.variable} h-full antialiased`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: UI_SCALE_SCRIPT }} /></head>
       <body className="min-h-full flex flex-col"><ToastProvider><AccessProvider><FavoritesProvider><RouteAccess /><FlagStyles /><AppBreadcrumbs />{children}</FavoritesProvider></AccessProvider><IamxChatbot /></ToastProvider></body>
     </html>

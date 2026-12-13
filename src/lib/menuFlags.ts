@@ -99,3 +99,46 @@ export function manageFlagForHref(href: string): string | undefined {
   const key = `manage.${slug}`;
   return MENU_FLAGS.some(flag => flag.key === key) ? key : undefined;
 }
+
+/**
+ * Adresten menü bayrağına (design.md §0.8): bayrağı o rol için kapalı bir menünün sayfasına adresle girilmesin diye
+ * `RouteAccess` kullanır. Eşleşmeyen adresler (anasayfa, detay sayfaları vb.) bayrakla kısıtlanmaz.
+ */
+export function flagForPath(pathname: string): string | undefined {
+  const path = pathname.replace(/\/$/, "");
+  const staff = path.match(/^\/(admin|editor|asistan)(\/.*)?$/);
+  const rest = staff ? staff[2] ?? "" : "";
+  const exact: [RegExp, string][] = [
+    [/^\/gorusmelerim(\/|$)/, "nav.meetings"],
+    [/^\/analizor\/gorusmeler(\/|$)/, "nav.meetings"],
+    [/^\/(hizmetler|yeni-analiz-talebi)(\/|$)/, "nav.services"],
+    [/^\/analizor\/takvim(\/|$)/, "nav.calendar"],
+    [/^\/siparislerim$/, "nav.orders"],
+    [/^\/analizor\/islerim$/, "nav.orders"],
+    [/^\/egitimler\/katalog(\/|$)/, "education.catalog"],
+    [/^\/egitimler$/, "education.mine"],
+    [/^\/(ayarlar|analizor\/ayarlar)$/, "profile.settings"],
+  ];
+  for (const [pattern, key] of exact) if (pattern.test(path)) return key;
+  if (!staff) return undefined;
+  const staffMap: [RegExp, string][] = [
+    [/^\/gorusmeler(\/|$)/, "nav.meetings"],
+    [/^\/takvim(\/|$)/, "nav.calendar"],
+    [/^\/siparisler$/, "orders.list"],
+    [/^\/yeni-analiz-talebi(\/|$)/, "orders.new"],
+    [/^\/arsiv(\/|$)/, "orders.archive"],
+    [/^\/egitimler\/satin-alinan(\/|$)/, "education.purchased"],
+    [/^\/egitimler\/yeni(\/|$)/, "education.buy"],
+    [/^\/egitimler\/istekler(\/|$)/, "education.requests"],
+    [/^\/egitimler\/arsiv(\/|$)/, "education.archive"],
+    [/^\/ayarlar$/, "profile.settings"],
+    [/^\/dashboard(\/|$)/, "profile.dashboard"],
+  ];
+  for (const [pattern, key] of staffMap) if (pattern.test(rest)) return key;
+  const segments = rest.split("/").filter(Boolean);
+  for (let length = Math.min(segments.length, 2); length > 0; length--) {
+    const key = manageFlagForHref(`/${staff![1]}/${segments.slice(0, length).join("/")}`);
+    if (key) return key;
+  }
+  return undefined;
+}
