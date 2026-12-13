@@ -1533,3 +1533,47 @@
 .customer-shell .feature-group-actions { display:flex; gap:1rem; }
 .customer-shell .feature-role-na i { width:44px; height:26px; display:grid; place-items:center; color:#c3ccd3; font-style:normal; }
 .customer-shell .feature-role-na { color:#b3bec7; }
+
+/* ===== Personel kabuğu mobil (≤800px): üst bar logo + araçlar, menü ekranın altında sabit; dashboard menüsü panel. ===== */
+.dash-menu-toggle { display:none; }
+@media (max-width:800px) {
+  .customer-shell .topbar:has(.admin-nav) { height:62px; padding:0 .8rem; grid-template-columns:auto 1fr; gap:.5rem; }
+  .customer-shell .topbar:has(.admin-nav) .top-actions { justify-self:end; gap:.1rem; }
+  .customer-shell .topbar .istabot-link { display:none; }
+  .customer-shell .admin-nav { position:fixed; left:0; right:0; bottom:0; z-index:50; height:62px; display:flex; align-items:stretch; justify-content:space-around; gap:0; overflow:visible; background:#132b46; border-top:1px solid rgba(255,255,255,.14); }
+  .customer-shell .admin-nav > a,.customer-shell .admin-nav-wrap,.customer-shell .admin-nav-trigger { flex:1; min-width:0; }
+  .customer-shell .admin-nav > a,.customer-shell .admin-nav-trigger { height:auto; padding:0 .2rem; flex-direction:column; justify-content:center; gap:.18rem; border-radius:0; background:transparent; color:rgba(255,255,255,.88); font-size:.58rem !important; text-align:center; white-space:normal; line-height:1.15; }
+  .customer-shell .admin-nav > a.active,.customer-shell .admin-nav-trigger.active,.customer-shell .admin-nav-trigger[aria-expanded="true"] { background:transparent; color:#fff; }
+  .customer-shell .admin-nav > a.active::after,.customer-shell .admin-nav-trigger.active::after { content:""; position:absolute; top:0; bottom:auto; left:30%; right:30%; height:2px; background:#fff; }
+  .customer-shell .admin-nav-trigger .nav-caret { display:none; }
+  .customer-shell .admin-nav .admin-menu { position:fixed; left:.8rem; right:.8rem; top:auto; bottom:70px; width:auto; min-width:0; max-height:60vh; overflow-y:auto; column-count:1; transform-origin:bottom center; animation-name:istabot-dropdown-up; }
+  .customer-shell .admin-nav .admin-submenu { position:static; margin:.2rem 0 .3rem 1.6rem; box-shadow:none; border:0; padding:0; min-width:0; }
+  .customer-shell > main.admin-dash { width:auto; margin:0 .6rem .6rem; padding:1rem .8rem 5.5rem; }
+  .customer-shell .orders-hero,.customer-shell .fav-head,.customer-shell .admin-orders-head { flex-wrap:wrap; }
+  .customer-shell .orders-hero > div,.customer-shell .fav-head > div { min-width:0; }
+  .customer-shell .ur-table-wrap { overflow-x:auto; }
+  .customer-shell .ur-table-wrap > table { min-width:720px; }
+
+  /* Yönetici dashboard: kenar menüsü üst şerit, menü "Menü" butonuyla açılan panel. */
+  .customer-shell.dash-app { flex-direction:column; }
+  .customer-shell.dash-app > main.admin-dash { margin:0 .6rem .6rem; padding-bottom:1.5rem; }
+  .dash-side { width:auto; flex:none; padding:.6rem .8rem; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.6rem; }
+  .dash-side .brand-logo { width:120px; }
+  .dash-side .dash-kicker { display:none; }
+  .dash-side .dash-menu-toggle { display:inline-flex; align-items:center; gap:.4rem; justify-self:start; min-height:36px; padding:0 .7rem; border:1px solid rgba(255,255,255,.28); border-radius:10px; background:transparent; color:#fff; font:inherit; font-size:.8rem; font-weight:650; }
+  .dash-side > nav,.dash-side > .dash-exit { display:none; }
+  .dash-side.menu-open > nav { position:fixed; left:.6rem; right:.6rem; top:62px; z-index:70; max-height:calc(var(--dvh-full) - 80px); display:flex; padding:.6rem; border-radius:12px; background:#132b46; box-shadow:0 18px 45px rgba(0,0,0,.3); overflow-y:auto; }
+  .dash-side.menu-open > .dash-exit { display:flex; position:fixed; left:.6rem; right:.6rem; bottom:.6rem; z-index:70; }
+  .dash-side-tools { grid-column:3; flex-wrap:nowrap; padding-top:0; border-top:0; }
+  .dash-side-tools .profile-menu-wrap { flex:none; }
+  .dash-side-tools .profile-copy,.dash-side-tools .profile-caret { display:none; }
+  .dash-side-tools :is(.profile-dropdown,.notification-dropdown,.favorites-dropdown) { position:fixed; left:.6rem; right:.6rem; top:62px; bottom:auto; width:auto; }
+}
+@media (max-width:800px) {
+  /* Grid öğesi içerik genişliğine uzamasın; sekme şeritleri kendi içinde kaysın. */
+  .customer-shell > main.admin-dash > *,.customer-shell > main.admin-dash > * > * { min-width:0; max-width:100%; }
+  .customer-shell .order-tabs { max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  .customer-shell .order-tabs::-webkit-scrollbar { display:none; }
+  .customer-shell > main.admin-dash .orders-page { width:auto; padding:0; }
+  .customer-shell .meetings-workspace { grid-template-columns:minmax(0,1fr); }
+}

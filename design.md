@@ -216,6 +216,13 @@ Daha küçük masaüstü ekranlarda bölüm gizlemek ya da kırpmak yerine büt�
   sığmayan düzen kilidi açar ve sayfa kaydırılır (ör. talep formu 801–1280px aralığında form + "Eklenen dosyalar" +
   "Talep özeti" kilitsiz akar). Bir paneli küçük ekranda `display:none` ile gizlemek yasaktır.
 
+**Mobil (≤800px), bütün roller:** üst barda yalnızca logo ve ikon araçları kalır (İstabot bağlantısı gizlenir); menü
+ekranın altında sabit 62px şerittir (müşteri/analizör `main-nav`, personel `admin-nav` aynı görünüm); açılır menüler
+alttan yukarı panel olarak açılır. Yönetici dashboard'unda kenar menüsü üst şeride dönüşür, gruplar `Menü` butonuyla
+açılan panelde gösterilir. Ana alanın çocukları içerik genişliğine uzamaz (`min-width:0`); sekme şeritleri ve geniş
+tablolar kendi içinde yatay kayar, sayfanın kendisi yatay kaymaz.
+
+
 ### Yönetim mega menüsü
 
 - Yönetici üst barındaki `Sipariş Yönetimi`, `Eğitimler` ve `Yönetim` açılır menüleri tek görsel

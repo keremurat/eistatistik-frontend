@@ -137,6 +137,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [openMenu, setOpenMenu]       = useState<MenuKey | null>(null);
   const [openSubMenu, setOpenSubMenu] = useState<string | null>(null);
   const [dataHidden, setDataHidden]   = useState(false);
+  // Mobilde yönetici dashboard menüsü panel olarak açılır (design.md §3.1 mobil).
+  const [deskMenuOpen, setDeskMenuOpen] = useState(false);
+  const [deskMenuPath, setDeskMenuPath] = useState("");
   const navRef          = useRef<HTMLElement>(null);
   const menuCloseTimer  = useRef<ReturnType<typeof setTimeout> | null>(null);
   const subCloseTimer   = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -195,9 +198,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className={`app-shell customer-shell${inAdminDesk ? " dash-app" : ""}`}>
       <a className="skip-link" href="#admin-main">İçeriğe geç</a>
       {inAdminDesk ? (
-        <aside className="dash-side">
+        <aside className={`dash-side${deskMenuOpen && deskMenuPath === pathname ? " menu-open" : ""}`}>
           <Link className="brand" href="/admin/dashboard" aria-label="Admin dashboard"><Image className="brand-logo" src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority /></Link>
           <p className="dash-kicker">Dashboard</p>
+          <button type="button" className="dash-menu-toggle" aria-expanded={deskMenuOpen && deskMenuPath === pathname} onClick={() => { setDeskMenuPath(pathname); setDeskMenuOpen(value => !(value && deskMenuPath === pathname)); }}><AdminIcon name={deskMenuOpen && deskMenuPath === pathname ? "close" : "manage"} size={18} />Menü</button>
           <nav aria-label="Yönetici navigasyonu">
             <Link className={pathname.startsWith("/admin/dashboard") ? "active" : ""} href="/admin/dashboard"><CustomerNavIcon name="dashboard" />Özet</Link>
             {visibleGroups.map((group) => {
