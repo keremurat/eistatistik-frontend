@@ -1526,10 +1526,16 @@ gerçek modda `client.ts` (`apiGet`/`apiSend`/`apiPage`) ile `/api/v1` uçların
 - Üst bar (`HomeHeader`), footer (`HomeFooter`), sayfa sonu kartı (`HomeCta`) ve görünür olunca açılma
   davranışı (`useLandingReveal`) ortaktır; bağlantılar `/#bölüm` biçimindedir, böylece her sayfadan çalışır.
   `/blog` aynı bileşenlerle ve anasayfanın içerik kartlarıyla (`InsightCover`, özet + okuma süresi) kurulur.
-- **Hero cihazları (`HeroMock`)**: sabit kompozisyondur, cihazlar yer değiştirmez. Sağda ince koyu metalik
-  çerçeveli (30px radius, 12px kenar, yan kamera noktası) tablet; solda önde ≈9:19,5 oranında telefon (dinamik ada,
-  alt çubuk) yalnızca tabletin çerçevesine biner, ekran içeriğini örtmez. Tablette sipariş sekmeleri, telefonda
-  mesajlaşma animasyonu sürer. Dar ekranlarda ekran içerikleri `zoom` ile orantılı küçültülür.
+- **Hero cihazları (`HeroDevices`, `heroDevices.module.css`)**: sağda masaüstü monitör (ince siyah çerçeve, gümüş kenar,
+  alüminyum boyun ve ayak, hafif içe dönük `rotateY(-7deg)`), solda açılı telefon (`rotateY(24deg) rotateX(6deg)
+  rotateZ(-4deg)`, sol kenar kalınlığı, yan tuşlar, dinamik ada, cam yansıması). Monitörde tarayıcı çubuğu + uygulama üst
+  barı + müşteri sipariş detayı; bölümler sırayla değişir (genel bakış → dosyalar → teslim edilen rapor → görüşmeler),
+  rapor teslim edilince sağ üstten bildirim kayar ve durum "Teslim edildi"ye döner. Telefonda analizörle yazışma: mesajlar
+  sırayla düşer, analizör mesajından önce "yazıyor" noktaları görünür. Sahne 3,4 sn'de bir öne geçen cihazı değiştirir:
+  telefon öne/arkaya geçerken yandan kavis çizer (z-sırası yolun ortasında, cihazlar üst üste değilken değişir), arkadaki
+  cihaz küçülür ve hafif söner. İç arayüzler `em` tabanlıdır, ölçü `.heroVisual` kapsayıcısının genişliğinden (`cqw`)
+  gelir; kutu her ekranda 128:100 oranındadır. Görünür değilken ve hareket azaltma tercihinde animasyon durur.
+  Kişisel/gerçek hesap verisi yoktur.
 - **Bölüm üst etiketi yok:** Landing, hizmet, eğitim ve davetli konuşmalar sayfalarında bölüm başlıklarının
   üstünde mavi büyük harf etiket (`.kicker`, ör. “Hizmetler”, “Nasıl çalışır?”) gösterilmez; bölüm doğrudan
   `h2` (hero'da `h1`) ile başlar.

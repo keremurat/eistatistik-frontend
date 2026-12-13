@@ -438,7 +438,6 @@
 .cta ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:2.25rem 0 0;padding:0;list-style:none}
 .cta li{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:.92rem;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 @media(max-width:760px){.cta{padding:0 1rem 4rem}.ctaPanel{padding:3rem 1.25rem}}
-.heroMock{position:absolute;inset:0;overflow:hidden}
 .phoneProgress .done i{background:#eaf4f8;color:#1775a9}
 .phoneProgress .current{border-color:#c5dff6;background:#eef6fd}
 .phoneProgress .current i{background:#1775a9;color:#fff}
@@ -459,110 +458,8 @@
 .mockReport td:last-child{color:#1775a9;font-weight:700;text-align:right}
 .mockReport em{display:inline-flex;width:fit-content;margin-top:.55rem;padding:.32rem .6rem;border-radius:8px;background:#1775a9;color:#fff;font-size:.66rem;font-style:normal;font-weight:700}
 @keyframes mockIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.mockMetrics,.mockStage,.msgThread article,.msgNote,.appMain{animation:none}.heroMock .analysisWindow,.heroMock .phoneWindow,.heroMock .laptopBezel{transition:none}}
+@media(prefers-reduced-motion:reduce){.mockMetrics,.mockStage,.msgThread article,.msgNote{animation:none}}
 @media(min-width:1001px){.heroInner{grid-template-columns:minmax(280px,.78fr) minmax(0,1.28fr);gap:clamp(1rem,2vw,2.25rem)}.heroVisual{width:min(100%,calc((100svh - 78px - 4rem) * 1.04));max-height:86%;aspect-ratio:128/100}}
-.heroMock .laptopBezel,.heroMock .analysisWindow,.heroMock .phoneWindow{transform-origin:0 0;transition:transform 1.5s cubic-bezier(.65,0,.3,1),opacity 1.5s ease,z-index 0s linear .55s}
-.heroMock .laptopBezel,.heroMock .analysisWindow{left:16%;right:auto;top:22px;width:82%;height:calc(100% - 34px);min-height:0}
-.heroMock .laptopBezel{position:absolute;z-index:2;border-radius:16px;background:transparent;box-shadow:0 0 0 11px #202b3a,0 28px 50px rgba(19,43,70,.16);pointer-events:none}
-.heroMock .analysisWindow{display:flex;flex-direction:column;border:0;border-radius:12px;box-shadow:none;background:#f3f6f7}
-.heroMock .analysisWindow:after{display:none}
-.heroMock .phoneWindow{left:0;right:auto;top:0;width:42%;height:100%;min-height:0}
-.heroMock[data-front="screen"] .laptopBezel,.heroMock[data-front="screen"] .analysisWindow{transform:translate(0,0) scale(1);opacity:1}
-.heroMock[data-front="screen"] .laptopBezel{z-index:3}
-.heroMock[data-front="screen"] .analysisWindow{z-index:4}
-.heroMock[data-front="screen"] .phoneWindow{z-index:1;transform:translate(0,0) scale(.76);opacity:1}
-.heroMock[data-front="phone"] .phoneWindow{z-index:4;transform:translate(0,0) scale(1);opacity:1}
-.heroMock[data-front="phone"] .laptopBezel,.heroMock[data-front="phone"] .analysisWindow{transform:translate(22%,14%) scale(.72);opacity:.96}
-.heroMock[data-front="phone"] .analysisWindow{z-index:2}
-.heroMock .analysisWindow{background:#f3f6f7}
-.appScreen{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6rem;padding:.7rem .75rem;overflow:hidden;background:#f3f6f7;color:#17283a}
-.appHero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.7rem .85rem;border:1px solid #dce5ea;border-radius:12px;background:#fff}
-.appFile{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#132b46;color:#fff}
-.appHero small{color:#788b9b;font-size:.46rem;font-weight:800;letter-spacing:.08em}
-.appHero strong{display:block;margin-top:.16rem;color:#132b46;font-size:clamp(.84rem,1.85cqw,1.12rem);letter-spacing:-.03em}
-.appHero em{display:flex;align-items:center;gap:.28rem;margin-top:.28rem;color:#9a7a59;font-size:.42rem;font-style:normal;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.appHero em i{width:6px;height:6px;border-radius:50%;background:#b66d2e;box-shadow:0 0 0 3px #f9eee3}
-.appHero b{display:block;margin-top:.12rem;color:#132b46;font-size:.58rem}
-.appAction,.appBanner>span{display:inline-flex;align-items:center;gap:.25rem;padding:.38rem .55rem;border-radius:7px;background:#132b46;color:#fff;font-size:.5rem;font-weight:800;white-space:nowrap}
-.appWork{flex:1;min-height:0;display:grid;grid-template-columns:minmax(118px,24%) minmax(0,1fr);align-items:stretch;gap:.6rem}
-.appMenu{min-height:0;padding:.4rem .3rem;overflow:hidden;border-radius:10px;background:#132b46;color:#aabccd}
-.appMenu>p{margin:.15rem .35rem .3rem;color:#7791a9;font-size:.4rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.appMenu>span{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:.28rem;padding:.26rem .35rem;border-radius:6px;font-size:.5rem;font-weight:700}
-.appMenu .menuOn{background:#fff;color:#132b46}
-.appMenu i{min-width:12px;height:12px;padding:0 3px;display:grid;place-items:center;border-radius:99px;background:#b97738;color:#fff;font-size:.42rem;font-style:normal}
-.appMain{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.5rem;overflow:hidden;animation:mockIn .4s ease}
-.appBanner{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.75rem .9rem;position:relative;overflow:hidden;border-radius:12px;background:#132b46;color:#fff}
-.appBanner>div{min-width:0;flex:1}
-.appBanner:after{content:"";position:absolute;width:90px;height:90px;right:22%;top:-62px;border:16px solid rgba(255,255,255,.05);border-radius:50%}
-.appBanner small{color:#83b6d1;font-size:.42rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.appBanner strong{display:block;margin-top:.2rem;font-size:clamp(.74rem,1.55cqw,.98rem);line-height:1.3}
-.appBanner p{margin:.28rem 0 0;color:#afc0ce;font-size:.56rem;line-height:1.4}
-.appBanner>span{position:relative;z-index:1;flex:none;background:#fff;color:#132b46}
-.appPanel{flex:1;min-height:0;display:flex;flex-direction:column;padding:.7rem .8rem .6rem;border:1px solid #dce5ea;border-radius:12px;background:#fff}
-.appPanel>small{color:#788b9b;font-size:.42rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.appPanel>strong{margin-top:.12rem;color:#132b46;font-size:.68rem}
-.appTimeline{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;margin:.7rem 0 0;padding:0  .2rem;list-style:none}
-.appTimeline li{min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center}
-.appTimeline li:before{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:#e0e8ed}
-.appTimeline li:first-child:before{display:none}
-.appTimeline i{display:grid;place-items:center;width:16px;height:16px;z-index:1;border:2px solid #d7e2e8;border-radius:50%;background:#f4f7f8;color:#fff}
-.stepDone i{border-color:#1775a9;background:#1775a9}
-.stepNow i{border:4px solid #eaf4f8;background:#1775a9;outline:2px solid #1775a9}
-.stepDone:before,.stepNow:before{background:#1775a9}
-.appTimeline b{margin-top:.35rem;color:#627689;font-size:.56rem;font-weight:700;line-height:1.25}
-.stepNow b{color:#132b46}
-.appTimeline small{color:#97a4af;font-size:.4rem;line-height:1.25}
-.appFileRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.55rem;padding:.5rem .65rem;border:1px solid #dce5ea;border-radius:10px;background:#fff}
-.appFileRow p{min-width:0;margin:0}
-.appFileRow b{display:block;overflow:hidden;color:#132b46;font-size:.55rem;white-space:nowrap;text-overflow:ellipsis}
-.appFileRow small{color:#8998a5;font-size:.46rem}
-.appFileRow>span{padding:.28rem .45rem;border:1px solid #dce5ea;border-radius:6px;color:#536b7d;font-size:.48rem;font-weight:700}
-.fileFilters,.payMethods{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
-.fileFilters b,.payMethods b{padding:.22rem .45rem;border-radius:99px;background:#132b46;color:#fff;font-size:.46rem}
-.fileFilters span,.payMethods span{padding:.22rem .45rem;border:1px solid #dce5ea;border-radius:99px;color:#6b7c8d;font-size:.46rem}
-.appPanel .appFileRow{margin-top:.45rem}
-.payLines{display:grid;gap:.35rem;margin:.55rem 0 0}
-.payLines div{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:.4rem;align-items:baseline}
-.payLines dt{color:#8796a3;font-size:.46rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.payLines dd{margin:0;overflow:hidden;color:#132b46;font-size:.58rem;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
-.payLines div:last-child dd{font-size:.72rem}
-.meetCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.55rem;margin-top:.55rem;padding:.55rem;border:1px solid #dce5ea;border-radius:10px}
-.meetCard>span{display:grid;justify-items:center;min-width:2.4rem;padding:.35rem .3rem;border-radius:8px;background:#f3f6f7;color:#132b46}
-.meetCard>span b{font-size:.9rem;line-height:1}
-.meetCard>span small{font-size:.42rem;font-weight:800;letter-spacing:.06em}
-.meetCard small{color:#8796a3;font-size:.46rem}
-.meetCard b{display:block;margin-top:.12rem;color:#132b46;font-size:.62rem}
-.meetCard p{margin:.12rem 0 0;color:#526a7d;font-size:.5rem}
-.meetCard em{padding:.28rem .45rem;border:1px solid #dce5ea;border-radius:6px;color:#536b7d;font-size:.46rem;font-style:normal;font-weight:700;white-space:nowrap}
-.heroMock .phoneWindow{display:flex;flex-direction:column;padding:1.15rem .55rem 1.15rem;overflow:hidden;background:#f7f9fa}
-.msgScreen{flex:1;min-height:0;display:flex;flex-direction:column;gap:.26rem;overflow:hidden}
-.msgGuide{display:grid;grid-template-columns:20px minmax(0,1fr);gap:.28rem;align-items:center;padding:.28rem;border:1px solid #c9dce7;border-radius:8px;background:#f3f8fb}
-.msgGuide>span{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#dcecf4;color:#1e709e}
-.msgGuide b{color:#132b46;font-size:.5rem;line-height:1.25}
-.msgGuide p{display:none}
-.msgComposer{border:1px solid #dce5ea;border-radius:8px;background:#fff}
-.msgComposer>small{display:block;padding:.32rem .4rem 0;color:#738796;font-size:.44rem;font-weight:800}
-.msgComposer>span{display:block;padding:.12rem .4rem .28rem;color:#9aa8b3;font-size:.5rem}
-.msgComposer>div{display:flex;justify-content:flex-end;padding:.22rem .3rem;border-top:1px solid #dce5ea}
-.msgComposer em{display:inline-flex;align-items:center;gap:.15rem;padding:.2rem .42rem;border-radius:5px;background:#aab5bd;color:#fff;font-size:.48rem;font-style:normal;font-weight:700}
-.msgWait{display:flex;align-items:center;gap:.28rem;margin:0;padding:.32rem .4rem;border-radius:6px;background:#f3f8fb;color:#718596;font-size:.46rem}
-.msgWait svg{flex:none;color:#2879a8}
-.msgWait b{color:#526b7e}
-.msgThread{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:.28rem;padding:.15rem .02rem 0;position:relative}
-.msgThread:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:#d9e4e9}
-.msgDay,.msgNote{align-self:center;z-index:1}
-.msgDay{padding:.12rem .4rem;border:1px solid #dce5ea;border-radius:99px;background:#f7f9fa;color:#7d8f9c;font-size:.44rem;font-weight:700}
-.msgNote{display:flex;align-items:center;gap:.25rem;margin:0;padding:.22rem .4rem;border:1px solid #dde7eb;border-radius:99px;background:#f7f9fa;color:#718796;font-size:.44rem;line-height:1.3;text-align:center;animation:mockIn .35s ease}
-.msgNote time{color:#9aa7b0}
-.msgYou,.msgExpert{z-index:1;max-width:92%;animation:mockIn .35s ease}
-.msgYou{align-self:flex-end;padding:.28rem .42rem;border:1px solid #cfe0e9;border-radius:10px 3px 10px 10px;background:#e7f2f7}
-.msgExpert{align-self:flex-start;display:flex;align-items:flex-start;gap:.28rem}
-.msgExpert>i{display:grid;place-items:center;width:18px;height:18px;flex:none;border-radius:5px;background:#132b46;color:#fff;font-size:.42rem;font-style:normal;font-weight:800}
-.msgExpert>div{padding:.28rem .42rem;border:1px solid #e1e8ec;border-radius:3px 10px 10px 10px;background:#fff}
-.msgYou b,.msgExpert b{color:#132b46;font-size:.48rem}
-.msgYou b small,.msgExpert b small{margin-left:.25rem;color:#96a3ae;font-weight:500}
-.msgYou p,.msgExpert p{margin:.08rem 0 0;color:#526a7d;font-size:.5rem;line-height:1.3}
-
 /* Sizden gelenler: telefon içinde video + iki sıra akan yorum kartı */
 .testimonials{padding:6.5rem 1.5rem 7rem;background:#fff;color:var(--ink);overflow:hidden}
 .testimonials .centerHead h2 span{color:#1775a9}
@@ -711,19 +608,9 @@
 .footer .footerBottom a:hover{color:#fff}
 @media(max-width:760px){.footerCard{width:calc(100% - 2rem);padding:3rem 0 1.4rem}.footer .footerMain{grid-template-columns:1fr;gap:2rem}.footer .footerBottom{flex-direction:column;gap:.8rem}}
 
-/* Hero cihaz kompozisyonu: sağda ince çerçeveli tablet, solda önde gerçek oranlı (≈9:19.5) telefon. Yer değiştirme yok. */
+/* Hero cihaz sahnesi: heroDevices.module.css. Kutu her genişlikte aynı orandadır (128:100). */
 .heroVisual.heroVisual{background:none}
-.heroMock.heroMock{overflow:visible;background:none}
-.heroMock.heroMock .laptopBezel,.heroMock.heroMock .analysisWindow,.heroMock.heroMock .phoneWindow{transform:none;opacity:1;transition:none}
-.heroMock.heroMock .laptopBezel{left:auto;right:0;top:5%;width:77%;height:82%;z-index:1;border-radius:30px;background:linear-gradient(155deg,#2b3542,#10161d 30%,#0b1016 70%,#232d39);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12),0 0 0 1px rgba(19,43,70,.12),0 44px 80px -36px rgba(19,43,70,.5),0 14px 28px -18px rgba(19,43,70,.35)}
-.heroMock.heroMock .laptopBezel:before{content:"";position:absolute;top:50%;left:6px;width:5px;height:5px;border-radius:99px;background:#1c2631;box-shadow:inset 0 0 0 1px #2e3a48;transform:translateY(-50%)}
-.heroMock.heroMock .analysisWindow{left:auto;right:12px;top:calc(5% + 12px);width:calc(77% - 24px);height:calc(82% - 24px);z-index:2;border:0;border-radius:19px;box-shadow:none;background:#f3f6f7}
-.heroMock.heroMock .phoneWindow{left:0;right:auto;top:auto;bottom:0;width:26%;height:auto;aspect-ratio:9/19.3;z-index:3;padding:2.1rem .5rem 1.4rem;border:8px solid #0d1117;border-radius:40px;background:#f7f9fa;box-shadow:0 0 0 1.5px #3a4554,0 0 0 3px #0d1117,0 40px 70px -30px rgba(19,43,70,.55),0 12px 24px -14px rgba(19,43,70,.4)}
-.heroMock.heroMock .phoneSpeaker{top:8px;width:34%;height:17px;border-radius:99px;background:#0d1117;z-index:2}
-.phoneHome{position:absolute;left:50%;bottom:6px;width:36%;height:4px;border-radius:99px;background:#141b23;opacity:.75;transform:translateX(-50%);pointer-events:none}
-@media(max-width:760px){.heroMock.heroMock .phoneWindow{width:34%;border-width:6px;border-radius:30px}.heroMock.heroMock .laptopBezel{border-radius:22px}.heroMock.heroMock .analysisWindow{right:9px;top:calc(5% + 9px);width:calc(77% - 18px);height:calc(82% - 18px);border-radius:14px}}
-@media(max-width:760px){.heroMock.heroMock .appScreen{zoom:.58}.heroMock.heroMock .msgScreen{zoom:.66}.heroMock.heroMock .phoneWindow{padding:1.5rem .4rem 1rem}}
-@media(min-width:761px) and (max-width:1100px){.heroMock.heroMock .appScreen{zoom:.8}.heroMock.heroMock .msgScreen{zoom:.85}}
+@media(max-width:1000px){.heroVisual.heroVisual{height:auto;min-height:0;max-height:none;aspect-ratio:128/100}}
 
 /* Blog kartları: kompakt ölçek (Hizmetler kartlarıyla aynı yoğunluk). */
 .insights .insightFeatured,.insights .insightCard{padding:6px;border-radius:22px}

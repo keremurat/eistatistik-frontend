@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./home.module.css";
 import { ServiceMock } from "./ServiceMock";
+import { HeroDevices } from "./HeroDevices";
 import { blogPosts, formatBlogDate, type BlogPost } from "../../blog/posts";
 import { requestSignupHref } from "@/lib/requestIntent";
 
@@ -192,207 +193,6 @@ const logos = [
   { src: "/davet-transparent/inonu.png", alt: "İnönü Üniversitesi" },
   { src: "/davet-transparent/ktü.png", alt: "Karadeniz Teknik Üniversitesi" },
 ];
-
-const orderBeats = [
-  { front: "screen", section: "overview" },
-  { front: "screen", section: "files" },
-  { front: "phone", section: "files" },
-  { front: "phone", section: "files" },
-  { front: "screen", section: "payment" },
-  { front: "screen", section: "meetings" },
-] as const;
-
-const orderMenu: { key: (typeof orderBeats)[number]["section"] | "messages" | "deliveries" | "invoice"; label: string; icon: IconName; badge?: string }[] = [
-  { key: "overview", label: "Genel bakış", icon: "home" },
-  { key: "files", label: "Sipariş Kalemleri", icon: "file" },
-  { key: "payment", label: "Ödeme", icon: "card", badge: "1" },
-  { key: "messages", label: "Yazışmalar", icon: "message" },
-  { key: "deliveries", label: "Teslimatlar", icon: "download" },
-  { key: "meetings", label: "Görüşmeler", icon: "calendar" },
-  { key: "invoice", label: "Proforma Faturanız", icon: "invoice" },
-];
-
-const orderSteps = [
-  ["Talep oluşturuldu", "23 Tem · 23:11", "done"],
-  ["Teklif hazırlandı", "24 Tem · 09:18", "now"],
-  ["Ödeme", "Bekleniyor", ""],
-  ["Analiz", "Sırada", ""],
-  ["Teslim", "Planlandı", ""],
-] as const;
-
-const chatScript = [
-  { kind: "expert" as const, time: "09:21", text: "Dosyanızı inceledim. Grupları birlikte netleştirelim." },
-  { kind: "you" as const, time: "09:34", text: "Güncel Excel dosyasını ekledim." },
-  { kind: "note" as const, time: "09:35", text: "orneklem_verileri.xlsx eklendi" },
-  { kind: "expert" as const, time: "09:41", text: "Aldım. İki grubu karşılaştırma için not ettim." },
-  { kind: "you" as const, time: "09:44", text: "Evet, grupları karşılaştırmak istiyorum." },
-  { kind: "expert" as const, time: "09:46", text: "Tamam. Ödeme sonrası teslimat 12 saat." },
-];
-
-function HeroMock() {
-  const [beat, setBeat] = useState(orderBeats.length - 1);
-  const [shownCount, setShownCount] = useState(chatScript.length);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let timer = 0;
-    const tick = () => setBeat((current) => (current + 1) % orderBeats.length);
-    const start = () => {
-      window.clearInterval(timer);
-      timer = window.setInterval(tick, 2800);
-    };
-    const stop = () => window.clearInterval(timer);
-    let chatTimer = 0;
-    const startChat = () => {
-      window.clearInterval(chatTimer);
-      chatTimer = window.setInterval(() => setShownCount((current) => (current > chatScript.length ? 1 : current + 1)), 1600);
-    };
-    const stopChat = () => window.clearInterval(chatTimer);
-    const sync = () => {
-      if (document.hidden) {
-        stop();
-        stopChat();
-      } else {
-        start();
-        startChat();
-      }
-    };
-    const frame = window.requestAnimationFrame(() => {
-      setBeat(0);
-      setShownCount(1);
-    });
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) sync();
-      else {
-        stop();
-        stopChat();
-      }
-    });
-    if (rootRef.current) observer.observe(rootRef.current);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      stop();
-      stopChat();
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, []);
-
-  const scene = orderBeats[beat];
-  const visibleThread = chatScript.slice(0, Math.min(shownCount, chatScript.length)).map((item, index) => ({ ...item, id: index }));
-  return <div ref={rootRef} className={styles.heroMock} data-section={scene.section}>
-    <div className={styles.laptopBezel} aria-hidden="true" />
-    <div className={styles.analysisWindow}>
-      <div className={styles.appScreen}>
-        <div className={styles.appHero}>
-          <span className={styles.appFile}><Icon name="file" size={14} /></span>
-          <div>
-            <small>DS260723008 · 23 TEMMUZ 2026</small>
-            <strong>Güç analizi danışmanlığı</strong>
-            <em><i />Mevcut durum</em>
-            <b>Ücret teklifiniz hazır</b>
-          </div>
-          <span className={styles.appAction}>Ödemeye git <Icon name="arrow" size={11} /></span>
-        </div>
-        <div className={styles.appWork}>
-          <aside className={styles.appMenu}>
-            <p>Sipariş menüsü</p>
-            {orderMenu.map((item) => <span className={item.key === scene.section ? styles.menuOn : ""} key={item.label}><Icon name={item.icon} size={11} />{item.label}{item.badge && <i>{item.badge}</i>}</span>)}
-          </aside>
-          <div className={styles.appMain} key={scene.section}>
-            {scene.section === "overview" && <>
-              <div className={styles.appBanner}>
-                <div>
-                  <small>Sonraki adım</small>
-                  <strong>Teklifinizi inceleyip ödemeyi tamamlayın</strong>
-                  <p>Ödemeniz onaylandığında analiz süreci otomatik olarak başlayacak.</p>
-                </div>
-                <span>5.000 TL öde <Icon name="arrow" size={11} /></span>
-              </div>
-              <div className={styles.appPanel}>
-                <small>Süreç</small>
-                <strong>Sipariş durumu</strong>
-                <ol className={styles.appTimeline}>
-                  {orderSteps.map(([label, when, state]) => <li className={state === "done" ? styles.stepDone : state === "now" ? styles.stepNow : ""} key={label}><i>{state === "done" ? <Icon name="check" size={9} /> : null}</i><b>{label}</b><small>{when}</small></li>)}
-                </ol>
-              </div>
-              <div className={styles.appFileRow}>
-                <Image src="/icons/icons8-microsoft-excel-2019-48.png" alt="" width={22} height={22} />
-                <p><b>orneklem_verileri.xlsx</b><small>1,8 MB · 23 Temmuz 2026</small></p>
-                <span>İndir</span>
-              </div>
-            </>}
-            {scene.section === "files" && <div className={styles.appPanel}>
-              <small>Sipariş kalemleri</small>
-              <strong>Çalışma dosyaları</strong>
-              <div className={styles.fileFilters}><b>Tümü · 2</b><span>Benim yüklediklerim</span><span>Uzman dosyaları</span></div>
-              <div className={styles.appFileRow}>
-                <Image src="/icons/icons8-microsoft-excel-2019-48.png" alt="" width={22} height={22} />
-                <p><b>orneklem_verileri.xlsx</b><small>Sizin yüklediğiniz · 23 Temmuz · 1,8 MB</small></p>
-                <span>İndir</span>
-              </div>
-              <div className={styles.appFileRow}>
-                <Image src="/icons/icons8-microsoft-word-2025-48.png" alt="" width={22} height={22} />
-                <p><b>analiz_plani.docx</b><small>Uzman tarafından · Bugün · 420 KB</small></p>
-                <span>İndir</span>
-              </div>
-            </div>}
-            {scene.section === "payment" && <div className={styles.appPanel}>
-              <small>Ödeme</small>
-              <strong>Havale / EFT</strong>
-              <div className={styles.payMethods}><b>Havale / EFT</b><span>Kredi kartı</span></div>
-              <dl className={styles.payLines}>
-                <div><dt>Banka</dt><dd>Akbank</dd></div>
-                <div><dt>IBAN</dt><dd>TR64 0004 6013 8988 8000 0143 16</dd></div>
-                <div><dt>Açıklama</dt><dd>DS260723008</dd></div>
-                <div><dt>Toplam</dt><dd>5.000 TL</dd></div>
-              </dl>
-            </div>}
-            {scene.section === "meetings" && <div className={styles.appPanel}>
-              <small>Görüşmeler</small>
-              <strong>Planlanan görüşmeler</strong>
-              <div className={styles.meetCard}>
-                <span><b>30</b><small>TEM</small></span>
-                <div>
-                  <small>11:00 · 30 dakika · Google Meet</small>
-                  <b>Analiz öncesi değerlendirme</b>
-                  <p>Analizör ile çevrim içi görüşme</p>
-                </div>
-                <em>Takvime ekle</em>
-              </div>
-            </div>}
-          </div>
-        </div>
-      </div>
-    </div>
-    <div className={styles.phoneWindow} aria-hidden="true">
-      <span className={styles.phoneSpeaker} />
-      <span className={styles.phoneHome} />
-      <div className={styles.msgScreen}>
-        <div className={styles.msgGuide}>
-          <span><Icon name="message" size={13} /></span>
-          <div><b>Yeni analiz talepleri için ayrı talep oluşturun</b><p>Bu alan mevcut siparişinizle ilgili soru, dosya ve bilgilendirmeler içindir.</p></div>
-        </div>
-        <div className={styles.msgComposer}>
-          <small>Mesajınız</small>
-          <span>Uzmanınıza mesajınızı yazın…</span>
-          <div><em>Gönder <Icon name="arrow" size={10} /></em></div>
-        </div>
-        <p className={styles.msgWait}><Icon name="clock" size={11} /><span><b>Yanıt süresi:</b> Mesai saatlerinde ortalama 1 saat.</span></p>
-        <div className={styles.msgThread}>
-          <span className={styles.msgDay}>Bugün</span>
-          {visibleThread.map((item) => {
-            if (item.kind === "note") return <p className={styles.msgNote} key={item.id}><Icon name="file" size={10} />{item.text} <time>{item.time}</time></p>;
-            if (item.kind === "you") return <article className={styles.msgYou} key={item.id}><b>Siz <small>{item.time}</small></b><p>{item.text}</p></article>;
-            return <article className={styles.msgExpert} key={item.id}><i>A</i><div><b>Analizör <small>{item.time}</small></b><p>{item.text}</p></div></article>;
-          })}
-        </div>
-      </div>
-    </div>
-  </div>;
-}
 
 function AnimatedHeadline() {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -589,7 +389,7 @@ export function HomeLanding() {
             </div>
 
             <div className={`${styles.heroVisual} ${styles.reveal}`} aria-label="eistatistik analiz çalışma alanı temsili">
-              <HeroMock />
+              <HeroDevices />
             </div>
           </div>
         </section>
