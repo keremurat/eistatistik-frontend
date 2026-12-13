@@ -9,7 +9,10 @@ import { WorkspaceNav } from "../../components/WorkspaceNav";
 import { use, useEffect, useRef, useState } from "react";
 import { pickParam, useParamState, type PageSearchParams } from "../../../lib/queryState";
 import { notFound } from "next/navigation";
-import { findCustomerOrder, type Order } from "../orders";
+import { getOrder, demoOrder } from "@/lib/api/orders";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { toCustomerView, type Order } from "../orderView";
 import { copyText } from "../../utils/clipboard";
 import { useToast } from "../../components/ToastProvider";
 import { useFeature } from "@/lib/features";
@@ -121,9 +124,10 @@ const heroAction: Record<Order["status"], { label: string; section: Section }> =
 
 export default function OrderDetailPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: PageSearchParams }) {
   const { code } = use(params);
-  const order = findCustomerOrder(code);
-  if (!order) notFound();
-  return <OrderDetail order={order} searchParams={searchParams} />;
+  const state = useResource(() => getOrder(code), [code], { demoInitial: () => demoOrder(code) });
+  if (state.error && "status" in state.error && state.error.status === 404) notFound();
+  if (!state.data) return <div className="app-shell customer-shell"><main className="detail-page order-detail"><ResourceStatus state={state} label="Sipariş" /></main></div>;
+  return <OrderDetail order={toCustomerView(state.data)} searchParams={searchParams} />;
 }
 
 function OrderDetail({ order, searchParams }: { order: Order; searchParams: PageSearchParams }) {

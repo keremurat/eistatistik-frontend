@@ -1,0 +1,14 @@
+// Demo sipariş verisi (backend bağlanınca kullanılmaz). Alan adları API sözleşmesiyle aynıdır (docs/api/orders.md).
+import type { OrderSummary } from "../orders";
+
+/** Demo müşterinin (Kerem Murat) siparişleri — `GET /orders` müşteri cevabı. */
+export const demoCustomerOrders: OrderSummary[] = [
+  { code: "DS260723008", title: "Güç analizi danışmanlığı", serviceType: "mentoring", statusGroup: "action", statusLabel: "Onayınız bekleniyor", statusDetail: "Ücret teklifi hazır", nextAction: "Teklifi incele", deliveryOption: "12 saat", createdAt: "2026-07-23T10:00:00+03:00", updatedAt: "2026-07-24T09:10:00+03:00" },
+  { code: "SA260723002", title: "Yüksek lisans tezi veri analizi", serviceType: "statistical-analysis", statusGroup: "active", statusLabel: "Ek analiz görüşmesi", statusDetail: "Bugün · 14:30", nextAction: "Görüşmeye katıl", deliveryOption: "2 iş günü", createdAt: "2026-07-23T10:00:00+03:00", updatedAt: "2026-07-24T14:30:00+03:00" },
+  { code: "SA260721001", title: "Regresyon analizi ve sonuç raporu", serviceType: "statistical-analysis", statusGroup: "active", statusLabel: "Analiz hazırlanıyor", statusDetail: "Son güncelleme 18 dk. önce", nextAction: "Süreci görüntüle", deliveryOption: "3 iş günü", createdAt: "2026-07-21T10:00:00+03:00", updatedAt: "2026-07-24T15:42:00+03:00" },
+  { code: "PA260723007", title: "Örneklem büyüklüğü ve power analizi", serviceType: "power-analysis", statusGroup: "completed", statusLabel: "Teslim edildi", statusDetail: "23 Temmuz · 23:04", nextAction: "Dosyaları aç", deliveryOption: "12 saat", createdAt: "2026-07-23T10:00:00+03:00", updatedAt: "2026-07-23T23:04:00+03:00" },
+  { code: "PR260723006", title: "Proforma fatura talebi", serviceType: "proforma-invoice", statusGroup: "completed", statusLabel: "Teslim edildi", statusDetail: "23 Temmuz · 23:01", nextAction: "Belgeyi aç", deliveryOption: "12 saat", createdAt: "2026-07-23T10:00:00+03:00", updatedAt: "2026-07-23T23:01:00+03:00" },
+  { code: "SA260721005", title: "Ölçek geçerlilik ve güvenilirlik analizi", serviceType: "statistical-analysis", statusGroup: "completed", statusLabel: "Teslim edildi", statusDetail: "22 Temmuz · 14:25", nextAction: "Dosyaları aç", deliveryOption: "24 saat", createdAt: "2026-07-21T10:00:00+03:00", updatedAt: "2026-07-22T14:25:00+03:00" },
+  { code: "SA260721003", title: "Normallik ve korelasyon analizi", serviceType: "statistical-analysis", statusGroup: "completed", statusLabel: "Teslim edildi", statusDetail: "22 Temmuz · 11:42", nextAction: "Dosyaları aç", deliveryOption: "2 iş günü", createdAt: "2026-07-21T10:00:00+03:00", updatedAt: "2026-07-22T11:42:00+03:00" },
+  { code: "SA260719004", title: "Akademik çalışma veri düzenleme", serviceType: "statistical-analysis", statusGroup: "completed", statusLabel: "Teslim edildi", statusDetail: "20 Temmuz · 16:10", nextAction: "Dosyaları aç", deliveryOption: "24 saat", createdAt: "2026-07-19T10:00:00+03:00", updatedAt: "2026-07-20T16:10:00+03:00" },
+];

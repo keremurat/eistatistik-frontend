@@ -8,12 +8,14 @@ import { NotificationMenu } from "../components/NotificationMenu";
 import { BrandLogo } from "../components/BrandLogo";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 import { SystemDropdown } from "../components/SystemDropdown";
-import { customerOrders, type Order, type OrderStatus } from "./orders";
+import { listOrders, demoOrders } from "@/lib/api/orders";
+import { toCustomerView, type Order, type OrderStatus } from "./orderView";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../components/ResourceStatus";
 import { pickParam, useParamState, type PageSearchParams } from "../../lib/queryState";
 
 type IconName = "arrow" | "bell" | "book" | "calendar" | "chevron" | "clock" | "file" | "home" | "message" | "more" | "plus" | "search" | "spark";
 type Tab = "all" | OrderStatus;
-const orders = customerOrders;
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -52,6 +54,8 @@ const tabKeys: Tab[] = ["all", "active", "action", "completed", "cancelled"];
 
 export default function OrdersPage({ searchParams }: { searchParams: PageSearchParams }) {
   const [activeTab, setActiveTab] = useParamState<Tab>(pickParam(use(searchParams).tab, tabKeys, "all"));
+  const ordersState = useResource(() => listOrders(), [], { demoInitial: demoOrders });
+  const orders = useMemo(() => (ordersState.data ?? []).map(toCustomerView), [ordersState.data]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
 
@@ -61,7 +65,7 @@ export default function OrdersPage({ searchParams }: { searchParams: PageSearchP
     active: orders.filter(order => order.status === "active").length,
     completed: orders.filter(order => order.status === "completed").length,
     cancelled: orders.filter(order => order.status === "cancelled").length,
-  }), []);
+  }), [orders]);
 
   const filteredOrders = useMemo(() => {
     const normalized = query.toLocaleLowerCase("tr");
@@ -70,7 +74,7 @@ export default function OrdersPage({ searchParams }: { searchParams: PageSearchP
       `${order.title} ${order.code}`.toLocaleLowerCase("tr").includes(normalized)
     );
     return [...result].sort((a, b) => sort === "oldest" ? a.updatedAt - b.updatedAt : b.updatedAt - a.updatedAt);
-  }, [activeTab, query, sort]);
+  }, [orders, activeTab, query, sort]);
 
   const actionOrders = filteredOrders.filter(order => order.status === "action");
   const activeOrders = filteredOrders.filter(order => order.status === "active");
@@ -105,6 +109,7 @@ export default function OrdersPage({ searchParams }: { searchParams: PageSearchP
           {tabs.map(tab => <button key={tab.key} className={activeTab === tab.key ? "active" : ""} onClick={() => setActiveTab(tab.key)}>{tab.label}<span>{counts[tab.key]}</span></button>)}
         </nav>
 
+        <ResourceStatus state={ordersState} label="Siparişler" />
         <section className="orders-board">
           <section className="orders-toolbar" aria-label="Sipariş arama ve sıralama">
             <label className="orders-search"><Icon name="search" size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Sipariş adı veya kodu ara…" aria-label="Siparişlerde ara" /></label>

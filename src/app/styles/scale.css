@@ -35,3 +35,4 @@
 /* Form alanları kendi kolonunu aşmaz (dar kolondaki sayı alanı taşmasın). */
 .customer-shell .fav-field { min-width:0; }
 .customer-shell .fav-field input { width:100%; min-width:0; box-sizing:border-box; }
+.customer-shell .resource-status { justify-items:center; text-align:center; }

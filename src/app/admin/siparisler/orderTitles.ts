@@ -1,4 +1,4 @@
-import { customerOrders } from "../../siparislerim/orders";
+import { demoCustomerOrders } from "@/lib/api/demo/orders";
 
 // Sipariş başlığı (demo): sunucu ve istemci sayfaları ortak kullanır.
 const KNOWN_TITLES: Record<string, string> = {
@@ -10,7 +10,7 @@ const KNOWN_TITLES: Record<string, string> = {
   SA260728002: "Ölçek geçerlilik ve güvenilirlik analizi",
   SA260720001: "Anket analizi",
   TA260731002: "Yeni analiz talebi",
-  ...Object.fromEntries(customerOrders.map((order) => [order.code, order.title])),
+  ...Object.fromEntries(demoCustomerOrders.map((order) => [order.code, order.title])),
 };
 const PREFIX_TITLES: Record<string, string> = { SA: "İstatistiksel veri analizi", PA: "Power ve örneklem analizi", DS: "Online mentörlük", PR: "Proforma fatura", TA: "Yeni analiz talebi", EA: "Ek analiz", TR: "Eğitim talebi" };
 
