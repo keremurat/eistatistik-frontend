@@ -5,14 +5,15 @@ import { FormEvent, useState } from "react";
 import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { TimePicker } from "../../components/TimePicker";
-import { Appointment, AppointmentStatus, assigneeOptions, customerOptions, parseAppointmentDate } from "./appointmentData";
+import { localParts } from "@/lib/api/dates";
+import type { Appointment, AppointmentInput, AppointmentParticipants, AppointmentStatus } from "@/lib/api/appointments";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
 const STATUS_OPTIONS = [
-  { value: "planlandi", label: "Planlandı" },
-  { value: "tamamlandi", label: "Tamamlandı" },
-  { value: "iptal", label: "İptal" },
+  { value: "planned", label: "Planlandı" },
+  { value: "completed", label: "Tamamlandı" },
+  { value: "cancelled", label: "İptal" },
 ];
 
 const ICONS = {
@@ -40,52 +41,82 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
   );
 }
 
+/** "gg.aa.yyyy" + "SS:DD" → yerel tarih. */
+export function parseAppointmentDate(date: string, time: string) {
+  const [day, month, year] = date.split(".").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  if (![day, month, year, hour, minute].every(Number.isFinite)) return null;
+  const value = new Date(year, month - 1, day, hour, minute);
+  return Number.isNaN(value.getTime()) ? null : value;
+}
+
+/** Form taslağını API girdisine çevirir; değişmeyen başlangıç/bitiş özgün değeriyle gönderilir. */
+export function draftToInput(value: AppointmentDraft, initial?: Appointment): AppointmentInput | null {
+  const start = parseAppointmentDate(value.startDate, value.startTime);
+  const end = parseAppointmentDate(value.endDate, value.endTime);
+  if (!start || !end) return null;
+  const sameStart = initial && isoToDate(initial.startsAt) === value.startDate && isoToTime(initial.startsAt) === value.startTime;
+  const sameEnd = initial && isoToDate(initial.endsAt) === value.endDate && isoToTime(initial.endsAt) === value.endTime;
+  return {
+    title: value.title,
+    customerId: Number(value.customerId),
+    assigneeId: Number(value.assigneeId),
+    startsAt: sameStart ? initial.startsAt : start.toISOString(),
+    endsAt: sameEnd ? initial.endsAt : end.toISOString(),
+    description: value.description,
+    status: value.status,
+  };
+}
+
 export function isoToDate(iso: string) {
-  const date = new Date(iso);
-  return `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
+  const [year, month, day] = localParts(iso).date.split("-");
+  return `${day}.${month}.${year}`;
 }
 
 export function isoToTime(iso: string) {
-  const date = new Date(iso);
-  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return localParts(iso).time;
 }
 
 function statusLabel(status: AppointmentStatus) {
   return STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "Planlandı";
 }
 
-function statusClass(status: AppointmentStatus) {
-  if (status === "iptal") return "user-chip iptal";
-  if (status === "tamamlandi") return "user-chip tamamlandi";
+export function statusClass(status: AppointmentStatus) {
+  if (status === "cancelled") return "user-chip iptal";
+  if (status === "completed") return "user-chip tamamlandi";
   return "user-chip devam";
 }
 
 export function AppointmentEditor({
   initial,
+  participants,
   basePath,
   submitLabel,
   onSubmit,
   onCancel,
 }: {
   initial?: Appointment;
+  participants: AppointmentParticipants;
   basePath: string;
   submitLabel: string;
   onSubmit: (value: AppointmentDraft) => void;
   onCancel?: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [customerId, setCustomerId] = useState(initial?.customerId ?? "");
-  const [assigneeId, setAssigneeId] = useState(initial?.assigneeId ?? "");
-  const [startDate, setStartDate] = useState(initial ? isoToDate(initial.start) : "");
-  const [startTime, setStartTime] = useState(initial ? isoToTime(initial.start) : "");
-  const [endDate, setEndDate] = useState(initial ? isoToDate(initial.end) : "");
-  const [endTime, setEndTime] = useState(initial ? isoToTime(initial.end) : "");
-  const [status, setStatus] = useState<AppointmentStatus>(initial?.status ?? "planlandi");
+  const [customerId, setCustomerId] = useState(initial ? String(initial.customer.id) : "");
+  const [assigneeId, setAssigneeId] = useState(initial ? String(initial.assignee.id) : "");
+  const [startDate, setStartDate] = useState(initial ? isoToDate(initial.startsAt) : "");
+  const [startTime, setStartTime] = useState(initial ? isoToTime(initial.startsAt) : "");
+  const [endDate, setEndDate] = useState(initial ? isoToDate(initial.endsAt) : "");
+  const [endTime, setEndTime] = useState(initial ? isoToTime(initial.endsAt) : "");
+  const [status, setStatus] = useState<AppointmentStatus>(initial?.status ?? "planned");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [meetRefreshed, setMeetRefreshed] = useState(false);
 
+  const customerOptions = participants.customers.map((person) => ({ value: String(person.id), label: person.name }));
+  const assigneeOptions = participants.assignees.map((person) => ({ value: String(person.id), label: person.name }));
   const customer = customerOptions.find((item) => item.value === customerId)?.label ?? "Seçilmedi";
   const assignee = assigneeOptions.find((item) => item.value === assigneeId)?.label ?? "Seçilmedi";
   const when = startTime && endTime ? `${startTime} – ${endTime}` : "—";
@@ -156,7 +187,7 @@ export function AppointmentEditor({
           </section>
           <div className="fav-actions">
             {error && <p role="alert">{error}</p>}
-            {onCancel && status !== "iptal" && (confirming ? (
+            {onCancel && status !== "cancelled" && (confirming ? (
               <>
                 <p>Bu işlem geri alınamaz.</p>
                 <button className="user-cancel" type="button" onClick={() => setConfirming(false)}>Vazgeç</button>
@@ -180,7 +211,7 @@ export function AppointmentEditor({
           <p className="llist-empty">{description.trim() || "Açıklama burada görünecek."}</p>
           {initial && (
             <div className="appt-meet">
-              <a href="https://meet.google.com/" target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />Meet linkine git</a>
+              <a href={initial.meetUrl ?? "https://meet.google.com/"} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />Meet linkine git</a>
               <button type="button" onClick={() => { setMeetRefreshed(true); window.setTimeout(() => setMeetRefreshed(false), 2000); }}>
                 <Icon name="refresh" size={16} />{meetRefreshed ? "Yenilendi" : "Yenile"}
               </button>

@@ -10,7 +10,11 @@ import { WorkspaceNav } from "../components/WorkspaceNav";
 import { TimeGreeting } from "../components/TimeGreeting";
 import { CustomerSessionGate } from "../components/CustomerSessionGate";
 import { ServiceMock, type ServiceMockKind } from "../components/home/ServiceMock";
-import { DashAgenda, DashHead, DashStats, DashUpdates, DashWorkList, type DashAgendaItem, type DashStat, type DashUpdate, type DashWorkItem } from "../components/home/DashboardParts";
+import { DashAgenda, DashHead, DashStats, DashSummary, DashUpdates, DashWorkList, toDashAgenda, toDashStats, toDashUpdates, toDashWork } from "../components/home/DashboardParts";
+import { ResourceStatus } from "../components/ResourceStatus";
+import { getDashboard, demoDashboard } from "@/lib/api/dashboard";
+import { useResource } from "@/lib/api/useResource";
+import { longDayLabel, nowFor, shortDayLabel } from "@/lib/api/dates";
 
 type IconName = "arrow" | "bell" | "book" | "calendar" | "check" | "chevron" | "clock" | "file" | "home" | "message" | "plus" | "search" | "spark";
 
@@ -42,37 +46,15 @@ const showcasedServices: Array<{ id: string; title: string; description: string;
   { id: "academic-mobile-app", title: "Akademik mobil uygulama", description: "Araştırma projenize özel mobil uygulama kapsamını birlikte oluşturalım.", mock: "app" },
 ];
 
-const o = (code: string, section?: string) => `/siparislerim/${code}${section ? `?section=${section}` : ""}`;
-
-const stats: DashStat[] = [
-  { value: "2", label: "Aktif analiz", href: "/siparislerim?tab=active", icon: "orders" },
-  { value: "1", label: "Bekleyen işlem", href: "/siparislerim?tab=action", icon: "clock", tone: "amber" },
-  { value: "2", label: "Yaklaşan görüşme", href: "/gorusmelerim?tab=upcoming", icon: "calendar", tone: "green" },
-];
-
-const agenda: DashAgendaItem[] = [
-  { time: "14:30", sub: "45 dk.", tone: "blue", type: "Görüşme", title: "Ek analiz değerlendirmesi", copy: "Yüksek lisans tezi veri analizi · SA260723002", meta: ["Google Meet", "Naci Yılmaz"], action: "Görüşmeye katıl", href: "/gorusmelerim?tab=today", primary: true },
-  { time: "Bugün", sub: "23:59", tone: "amber", type: "Onay bekliyor", title: "Ücret teklifini inceleyin", copy: "Güç analizi danışmanlığı · DS260723008", action: "Teklifi incele", href: o("DS260723008", "payment") },
-  { time: "Yeni", sub: "09:18", tone: "neutral", type: "Uzman mesajı", title: "Veri dosyanız incelendi", copy: "Regresyon analizi ve raporlama · SA260721001", action: "Mesajı aç", href: o("SA260721001", "messages") },
-];
-
-const analyses: DashWorkItem[] = [
-  { code: "SA260723002", name: "Yüksek lisans tezi veri analizi", status: "Görüşme bugün", tone: "blue", next: "14:30 · Google Meet", progress: 82, href: o("SA260723002", "appointments") },
-  { code: "SA260721001", name: "Regresyon analizi ve raporlama", status: "Analiz hazırlanıyor", tone: "blue", next: "Tahmini teslim · 29 Temmuz", progress: 58, href: o("SA260721001") },
-  { code: "DS260723008", name: "Güç analizi danışmanlığı", status: "Onayınız bekleniyor", tone: "amber", next: "Ücret teklifini inceleyin", progress: 24, href: o("DS260723008", "payment") },
-];
-
-const updates: DashUpdate[] = [
-  { id: "file", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", context: "Regresyon analizi", when: "18 dakika önce", href: o("SA260721001", "deliveries"), unread: true },
-  { id: "meeting", icon: "calendar", title: "Görüşmeniz planlandı", code: "SA260723002", context: "24 Temmuz, 14:30", when: "Dün", href: "/gorusmelerim?tab=upcoming", unread: true },
-  { id: "message", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", context: "Yüksek lisans tezi analizi", when: "Dün", href: o("SA260723002", "messages") },
-];
+const VIEWER = "musteri" as const;
 
 export default function DashboardPage() {
   const [activeService, setActiveService] = useState(0);
   const [showcasePaused, setShowcasePaused] = useState(false);
   const [slideDirection, setSlideDirection] = useState<"next" | "previous">("next");
   const service = showcasedServices[activeService];
+  const state = useResource(() => getDashboard(VIEWER), [], { demoInitial: () => demoDashboard(VIEWER) });
+  const data = state.data;
 
   useEffect(() => {
     if (showcasePaused) return;
@@ -116,12 +98,13 @@ export default function DashboardPage() {
       </header>
 
       <main id="main-content" className="dashboard cd-page">
-        <DashHead date="Cuma, 24 Temmuz 2026" title={<TimeGreeting name="Kerem" />} summary={<>Bugün <strong>14:30’da bir görüşmeniz</strong> var. Bir teklif de onayınızı bekliyor.</>} action={{ label: "Yeni analiz talebi", href: "/hizmetler", icon: "plus" }} />
+        {!data ? <ResourceStatus state={state} label="Anasayfa" /> : <>
+        <DashHead date={longDayLabel(data.date)} title={<TimeGreeting name="Kerem" />} summary={<DashSummary segments={data.summary} />} action={{ label: "Yeni analiz talebi", href: "/hizmetler", icon: "plus" }} />
 
-        <DashStats label="Günlük hesap özeti" items={stats} />
+        <DashStats label="Günlük hesap özeti" items={toDashStats(data.stats, VIEWER)} />
 
         <section className="cd-grid">
-          <DashAgenda id="cd-today-title" badge="24 Tem" items={agenda} />
+          <DashAgenda id="cd-today-title" badge={shortDayLabel(data.date)} items={toDashAgenda(data.agenda ?? [], VIEWER)} />
 
           <section
             className="fav-card cd-services"
@@ -165,22 +148,23 @@ export default function DashboardPage() {
           </section>
         </section>
 
-        <DashWorkList id="cd-analyses-title" title="Aktif analizler" link={{ label: "Tüm siparişler", href: "/siparislerim" }} items={analyses} />
+        <DashWorkList id="cd-analyses-title" title="Aktif analizler" link={{ label: "Tüm siparişler", href: "/siparislerim" }} items={toDashWork(data.workList ?? [], VIEWER)} />
 
         <section className="cd-lower">
-          <section className="fav-card cd-learning" aria-labelledby="cd-learning-title">
+          {data.learning && <section className="fav-card cd-learning" aria-labelledby="cd-learning-title">
             <span className="fav-mark" style={{ "--fav": "#287a55" } as React.CSSProperties}><Icon name="book" size={20} /></span>
             <div>
               <small>Eğitimim</small>
-              <h2 id="cd-learning-title">SPSS ile uygulamalı veri analizi</h2>
-              <p>Sonraki ders · Çoklu regresyon ve model kontrolü</p>
-              <div className="cd-progress cd-progress-wide"><i><u style={{ width: "64%" }} /></i><small>8 / 12 ders · %64</small></div>
+              <h2 id="cd-learning-title">{data.learning.title}</h2>
+              <p>Sonraki ders · {data.learning.nextLesson}</p>
+              <div className="cd-progress cd-progress-wide"><i><u style={{ width: `${data.learning.progress}%` }} /></i><small>{data.learning.completedLessons} / {data.learning.totalLessons} ders · %{data.learning.progress}</small></div>
             </div>
             <Link className="orders-create" href="/egitimler">Eğitime devam et <Icon name="arrow" size={15} /></Link>
-          </section>
+          </section>}
 
-          <DashUpdates items={updates} />
+          <DashUpdates items={toDashUpdates(data.updates, VIEWER, nowFor(VIEWER, "home"))} />
         </section>
+        </>}
       </main>
     </div>
     </CustomerSessionGate>

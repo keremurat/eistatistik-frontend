@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useParamState } from "@/lib/queryState";
+import type { AccountRole } from "@/lib/api/auth";
+import type { Meeting } from "@/lib/api/meetings";
+import { localParts } from "@/lib/api/dates";
+import { hrefFor } from "@/lib/api/targets";
 
 // Görüşmeler ekranı gövdesi (design.md §7.6.2.2 "Görüşmeler"): müşteri `/gorusmelerim` ve analizör
 // `/analizor/gorusmeler` aynı bileşeni kullanır. Solda durum sekmeleri + arama + liste, sağda çalışan takvim.
 // Takvimde güne tıklamak soldaki listeyi o güne süzer; ay okları ve "Bugün" gezinir.
 
-export type BoardMeeting = { id: number; date: string; time: string; duration: string; title: string; person: string; order: string; note: string; href: string };
+export type BoardMeeting = { id: number; date: string; time: string; duration: string; minutes: number; title: string; person: string; order: string; note: string; href: string };
 export type MeetingTab = "all" | "today" | "upcoming" | "completed";
 export const meetingTabs: MeetingTab[] = ["all", "today", "upcoming", "completed"];
 
@@ -31,6 +35,25 @@ function Icon({ name, size = 18 }: { name: "arrow" | "calendar" | "clock" | "sea
     chevron: <path d="m9 18 6-6-6-6" />,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
+/** API görüşmesini (`Meeting`) panonun satırına çevirir; kişi sütunu rolün karşı tarafıdır. */
+export function toBoardMeeting(meeting: Meeting, viewer: AccountRole): BoardMeeting {
+  const { date, time } = localParts(meeting.startsAt);
+  const person = viewer === "musteri" ? meeting.analyst.name : viewer === "analizor" ? meeting.customer.name : `${meeting.customer.name} · Analizör: ${meeting.analyst.name}`;
+  return { id: meeting.id, date, time, duration: `${meeting.durationMinutes} dk.`, minutes: meeting.durationMinutes, title: meeting.title, person, order: meeting.orderCode, note: meeting.note, href: hrefFor({ kind: "order", code: meeting.orderCode, section: "appointments" }, viewer) };
+}
+
+function VideoIcon() {
+  return <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2" /><path d="m17 10 4-2v8l-4-2" /></svg>;
+}
+
+/** Başlık alanındaki "Sıradaki görüşme" kartı: bugünden itibaren ilk görüşme. */
+export function NextMeetingCard({ meetings, today }: { meetings: BoardMeeting[]; today: string }) {
+  const next = [...meetings].filter(meeting => meeting.date >= today).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0];
+  if (!next) return null;
+  const { month, day } = parts(next.date);
+  return <aside className="next-meeting-card"><span className="next-meeting-icon"><VideoIcon /></span><div><small>Sıradaki görüşme</small><strong>{next.date === today ? "Bugün" : `${day} ${MONTHS[month]}`} · {next.time}</strong><p>{next.person} · {next.minutes} dakika</p></div><Link className="next-meeting-join" href={next.href}>Görüşmeye katıl</Link></aside>;
 }
 
 function monthCells(year: number, month: number) {

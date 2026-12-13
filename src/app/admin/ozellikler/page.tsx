@@ -14,9 +14,10 @@ function FlagRow({ flag }: { flag: FlagDefinition }) {
 
   function toggle(role: FeatureRole) {
     const next = active.includes(role) ? active.filter(item => item !== role) : [...active, role];
-    setFeatureRoles(flag.key, next);
     const label = FEATURE_ROLES.find(item => item.key === role)?.label ?? role;
-    toast.success(`${flag.label}: ${label} için ${next.includes(role) ? "açıldı" : "kapatıldı"}.`);
+    setFeatureRoles(flag.key, next)
+      .then(() => toast.success(`${flag.label}: ${label} için ${next.includes(role) ? "açıldı" : "kapatıldı"}.`))
+      .catch((error: Error) => toast.error(error.message));
   }
 
   return <li className="feature-row">
@@ -51,8 +52,9 @@ export default function FeatureFlagsPage() {
   }, [query]);
 
   function setGroup(flags: FlagDefinition[], open: boolean) {
-    flags.forEach(flag => setFeatureRoles(flag.key, open ? flag.eligible : flag.locked));
-    toast.success(open ? "Gruptaki bütün öğeler uygun rollerde açıldı." : "Gruptaki öğeler kapatıldı (kilitli olanlar hariç).");
+    Promise.all(flags.map(flag => setFeatureRoles(flag.key, open ? flag.eligible : flag.locked)))
+      .then(() => toast.success(open ? "Gruptaki bütün öğeler uygun rollerde açıldı." : "Gruptaki öğeler kapatıldı (kilitli olanlar hariç)."))
+      .catch((error: Error) => toast.error(error.message));
   }
 
   return (
@@ -60,7 +62,7 @@ export default function FeatureFlagsPage() {
       <div className="fav-page">
         <header className="fav-head">
           <div><h1>Özellik bayrakları <span>{ALL_FLAGS.length}</span></h1></div>
-          <button type="button" className="cd-action cd-action-quiet" onClick={() => { resetFeatureConfig(); toast.success("Bütün bayraklar varsayılana döndü."); }}><MenuIcon name="refresh" size={15} />Varsayılanlara dön</button>
+          <button type="button" className="cd-action cd-action-quiet" onClick={() => { resetFeatureConfig().then(() => toast.success("Bütün bayraklar varsayılana döndü.")).catch((error: Error) => toast.error(error.message)); }}><MenuIcon name="refresh" size={15} />Varsayılanlara dön</button>
         </header>
 
         <section className="fav-card feature-search-card" aria-label="Bayrak arama">

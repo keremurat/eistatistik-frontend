@@ -3,38 +3,29 @@
 import { useRouter } from "next/navigation";
 import { AdminShell } from "../../AdminShell";
 import { useToast } from "../../../components/ToastProvider";
-import { AppointmentDraft, AppointmentEditor } from "../AppointmentEditor";
-import { assigneeOptions, customerOptions, parseAppointmentDate, readAppointments, writeAppointments } from "../appointmentData";
+import { ResourceStatus } from "../../../components/ResourceStatus";
+import { AppointmentDraft, AppointmentEditor, draftToInput } from "../AppointmentEditor";
+import { createAppointment, listAppointmentParticipants, demoParticipants } from "@/lib/api/appointments";
+import { useResource } from "@/lib/api/useResource";
 
 export default function AddAppointmentPage() {
   const router = useRouter();
   const toast = useToast();
+  const participants = useResource(() => listAppointmentParticipants(), [], { demoInitial: demoParticipants });
 
   function create(value: AppointmentDraft) {
-    const customer = customerOptions.find((item) => item.value === value.customerId);
-    const assignee = assigneeOptions.find((item) => item.value === value.assigneeId);
-    const start = parseAppointmentDate(value.startDate, value.startTime);
-    const end = parseAppointmentDate(value.endDate, value.endTime);
-    if (!customer || !assignee || !start || !end) return;
-    writeAppointments([...readAppointments(), {
-      id: `RDV-${Date.now()}`,
-      title: value.title,
-      customerId: value.customerId,
-      customer: customer.label,
-      assigneeId: value.assigneeId,
-      assignee: assignee.label,
-      start: start.toISOString(),
-      end: end.toISOString(),
-      description: value.description,
-      status: "planlandi",
-    }]);
-    toast.success("Randevu oluşturuldu.");
-    router.push("/admin/randevular");
+    const input = draftToInput(value);
+    if (!input) return;
+    createAppointment({ ...input, status: "planned" })
+      .then(() => { toast.success("Randevu oluşturuldu."); router.push("/admin/randevular"); })
+      .catch((error: Error) => toast.error(error.message));
   }
 
   return (
     <AdminShell>
-      <AppointmentEditor basePath="/admin/randevular" submitLabel="Randevu oluştur" onSubmit={create} />
+      {participants.data
+        ? <AppointmentEditor participants={participants.data} basePath="/admin/randevular" submitLabel="Randevu oluştur" onSubmit={create} />
+        : <ResourceStatus state={participants} label="Randevu formu" />}
     </AdminShell>
   );
 }

@@ -6,5 +6,5 @@ import { StaffMeetingsContent } from "../../admin/gorusmeler/page";
 import type { PageSearchParams } from "../../../lib/queryState";
 
 export default function EditorMeetingsPage({ searchParams }: { searchParams: PageSearchParams }) {
-  return <AdminShell><StaffMeetingsContent basePath="/editor/siparisler" tab={use(searchParams).tab} /></AdminShell>;
+  return <AdminShell><StaffMeetingsContent role="editor" tab={use(searchParams).tab} /></AdminShell>;
 }

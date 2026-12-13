@@ -1,7 +1,7 @@
 // Özellik bayrakları (feature flags), design.md §0.8. Yönetici `/admin/ozellikler` ekranından her özelliği rol
-// bazında açar/kapatır. Şimdilik backend yok: yapılandırma tarayıcıda (`eistatistik_feature_config`) tutulur ve
-// varsayılanlar aşağıdadır. İleride `GET/PUT /api/v1/features` (`{ features: { anahtar: Rol[] } }`) bu kaydın
-// yerine geçer; kalıcı ve herkes için geçerli olması için backend'de saklanması gerekir.
+// bazında açar/kapatır. Yapılandırma `GET /features` ile yüklenir ve modül düzeyinde önbellekte tutulur (kancalar
+// senkron okur); değişiklik `PUT /features/:key`, varsayılana dönüş `DELETE /features` (docs/api/features.md).
+// Demo modda yapılandırma tarayıcıda (`eistatistik_feature_config`) tutulur. Varsayılanlar aşağıdadır.
 //
 // Yetki ile karıştırılmamalı: yetki "bu rol bu işlemi yapabilir mi" (permissions), bayrak "bu özellik bu rol için
 // açık mı" sorusunun cevabıdır. Bayrağı kapatmak yalnızca arayüzü gizler; hassas veri (ör. fiyat) için backend'in
@@ -9,9 +9,12 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { MENU_FLAGS } from "./menuFlags";
+import { isDemoMode } from "./demo";
+import { getFeatureConfig, resetFeatures, saveFeatureRoles, type FeatureConfig, type FlagRole } from "./api/features";
+import { rawDemoFeatureConfig, readDemoFeatureConfig } from "./api/demo/features";
 
 export type FeatureKey = "favorites" | "price_visibility";
-export type FeatureRole = "musteri" | "analizor" | "asistan" | "editor" | "admin";
+export type FeatureRole = FlagRole;
 
 export const FEATURE_ROLES: { key: FeatureRole; label: string }[] = [
   { key: "musteri", label: "Müşteri" },
@@ -57,18 +60,30 @@ export const ALL_FLAGS: FlagDefinition[] = [
 ];
 const FLAG_BY_KEY = new Map(ALL_FLAGS.map(flag => [flag.key, flag]));
 
-const CONFIG_KEY = "eistatistik_feature_config";
 const CHANGE_EVENT = "eistatistik-features";
+const emit = () => window.dispatchEvent(new Event(CHANGE_EVENT));
 
-type FeatureConfig = Partial<Record<string, FeatureRole[]>>;
+/* Gerçek mod önbelleği: oturumdaki rol için `GET /features` cevabı. Rol değişince (giriş/çıkış) yeniden yüklenir. */
+let liveConfig: FeatureConfig = {};
+let liveRaw = "";
+let liveFor: string | null | undefined;
+
+function loadLiveConfig(force = false) {
+  if (typeof window === "undefined" || isDemoMode) return;
+  const role = localStorage.getItem("eistatistik_role");
+  if (!force && liveFor === role) return;
+  liveFor = role;
+  if (!role) { liveConfig = {}; liveRaw = ""; emit(); return; }
+  getFeatureConfig()
+    .then(config => { if (liveFor !== role) return; liveConfig = config; liveRaw = JSON.stringify(config); emit(); })
+    .catch(() => { /* bayraklar yüklenemezse varsayılanlar geçerli kalır */ });
+}
 
 function readConfig(): FeatureConfig {
-  try {
-    return JSON.parse(localStorage.getItem(CONFIG_KEY) ?? "{}") as FeatureConfig;
-  } catch {
-    return {};
-  }
+  return isDemoMode ? readDemoFeatureConfig() : liveConfig;
 }
+
+const rawConfig = () => isDemoMode ? rawDemoFeatureConfig() : liveRaw;
 
 /** Özelliğin açık olduğu roller (kilitli roller her zaman dahil, uygun olmayanlar hiçbir zaman). */
 export function featureRoles(key: string, config: FeatureConfig = typeof window === "undefined" ? {} : readConfig()): FeatureRole[] {
@@ -79,9 +94,11 @@ export function featureRoles(key: string, config: FeatureConfig = typeof window 
   return definition.eligible.filter(role => roles.has(role));
 }
 
-export function setFeatureRoles(key: string, roles: FeatureRole[]) {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify({ ...readConfig(), [key]: roles }));
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+export function setFeatureRoles(key: string, roles: FeatureRole[]): Promise<void> {
+  if (!isDemoMode) { liveConfig = { ...liveConfig, [key]: roles }; liveRaw = JSON.stringify(liveConfig); }
+  const saved = saveFeatureRoles(key, roles);
+  emit();
+  return saved.catch(error => { loadLiveConfig(true); throw error; });
 }
 
 export function isFeatureEnabled(key: string, role?: string): boolean {
@@ -91,13 +108,15 @@ export function isFeatureEnabled(key: string, role?: string): boolean {
 }
 
 function subscribe(notify: () => void) {
+  loadLiveConfig();
+  const onAccess = () => { loadLiveConfig(); notify(); };
   window.addEventListener("storage", notify);
   window.addEventListener(CHANGE_EVENT, notify);
-  window.addEventListener("eistatistik-access", notify);
+  window.addEventListener("eistatistik-access", onAccess);
   return () => {
     window.removeEventListener("storage", notify);
     window.removeEventListener(CHANGE_EVENT, notify);
-    window.removeEventListener("eistatistik-access", notify);
+    window.removeEventListener("eistatistik-access", onAccess);
   };
 }
 
@@ -113,12 +132,14 @@ export function useFeatureRoles(key: string): string {
 }
 
 /** Bütün yapılandırmayı birden geri al (yönetim ekranı "Varsayılanlara dön"). */
-export function resetFeatureConfig() {
-  localStorage.removeItem(CONFIG_KEY);
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+export function resetFeatureConfig(): Promise<void> {
+  if (!isDemoMode) { liveConfig = {}; liveRaw = ""; }
+  const done = resetFeatures();
+  emit();
+  return done.finally(() => loadLiveConfig(true));
 }
 
-const snapshot = () => `${localStorage.getItem("eistatistik_role") ?? ""}|${localStorage.getItem(CONFIG_KEY) ?? ""}`;
+const snapshot = () => `${localStorage.getItem("eistatistik_role") ?? ""}|${rawConfig()}`;
 
 /**
  * Menü çizen bileşenler için: tek abonelikle `on(anahtar)` döner. Sunucu çıktısında ve ilk boyamada bütün menüler

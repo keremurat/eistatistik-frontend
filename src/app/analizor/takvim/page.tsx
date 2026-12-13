@@ -7,11 +7,18 @@ import { WorkspaceNav } from "../../components/WorkspaceNav";
 import { NotificationMenu } from "../../components/NotificationMenu";
 import { ProfileMenu } from "../../components/ProfileMenu";
 import { FavoritesMenu } from "../../components/FavoritesMenu";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { listCalendarEvents, demoCalendarEvents, type CalendarEvent } from "@/lib/api/calendar";
+import { useResource } from "@/lib/api/useResource";
+import { localParts, todayFor } from "@/lib/api/dates";
+import { hrefFor } from "@/lib/api/targets";
 
 type ViewMode = "month" | "week" | "day";
 type EventType = "meeting" | "delivery" | "task";
 type IconName = "calendar" | "clock" | "home" | "tasks" | "video";
-type ScheduleEvent = { id: number; date: string; time: string; title: string; meta: string; type: EventType; orderCode: string };
+type ScheduleEvent = { id: number; date: string; time: string; title: string; meta: string; type: EventType; href: string };
+
+const toScheduleEvent = (event: CalendarEvent): ScheduleEvent => ({ ...localParts(event.startsAt), id: event.id, title: event.title, meta: event.subtitle ?? event.orderCode, type: event.type, href: hrefFor(event.target, VIEWER) });
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -26,28 +33,13 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 
 // Analizör takvimi (design.md §7.6.2.2 "Takvim"): gerçek tarihlerle ay / hafta / gün görünümü. Oklar görünüme göre
 // bir ay, bir hafta ya da bir gün gezinir; ay hücresinde gün numarasının yanında o günün kayıt sayısı yazar.
-const TODAY = "2026-08-03";
+const VIEWER = "analizor" as const;
 const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const WEEKDAY_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const WEEKDAY_LONG = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 const hours = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 const MAX_IN_CELL = 2;
 
-const events: ScheduleEvent[] = [
-  { id: 1, date: "2026-08-03", time: "09:30", title: "Veri seti kontrolü", meta: "SA260803014 · Kerem Murat", type: "task", orderCode: "SA260803014" },
-  { id: 2, date: "2026-08-03", time: "14:30", title: "Analiz öncesi görüşme", meta: "Kerem Murat · Google Meet", type: "meeting", orderCode: "SA260803014" },
-  { id: 3, date: "2026-08-03", time: "17:00", title: "Analiz raporu teslimi", meta: "SA260803014", type: "delivery", orderCode: "SA260803014" },
-  { id: 11, date: "2026-08-03", time: "16:00", title: "Müşteri dosyasını incele", meta: "EA260729004 · Ada Duman", type: "task", orderCode: "EA260729004" },
-  { id: 4, date: "2026-08-05", time: "17:00", title: "Regresyon raporu teslimi", meta: "SA260801009 · Barış Ünal", type: "delivery", orderCode: "SA260801009" },
-  { id: 5, date: "2026-08-07", time: "11:00", title: "Ek analiz değerlendirmesi", meta: "Barış Ünal · Google Meet", type: "meeting", orderCode: "SA260801009" },
-  { id: 6, date: "2026-08-10", time: "10:00", title: "Sonuç tablolarını kontrol et", meta: "SA260801009", type: "task", orderCode: "SA260801009" },
-  { id: 7, date: "2026-08-12", time: "15:30", title: "Yöntem ve kapsam görüşmesi", meta: "Ada Duman · Google Meet", type: "meeting", orderCode: "SA260803014" },
-  { id: 8, date: "2026-08-14", time: "16:00", title: "Ek analiz teslimi", meta: "EA260729004", type: "delivery", orderCode: "EA260729004" },
-  { id: 9, date: "2026-08-18", time: "10:00", title: "Power analizi sonuç sunumu", meta: "Sena Lale · Google Meet", type: "meeting", orderCode: "PA260802006" },
-  { id: 10, date: "2026-08-21", time: "17:30", title: "Power analizi teslimi", meta: "PA260802006", type: "delivery", orderCode: "PA260802006" },
-  { id: 12, date: "2026-07-31", time: "13:00", title: "Analiz sonuçları görüşmesi", meta: "Hande Saygın · Google Meet", type: "meeting", orderCode: "SA260728002" },
-  { id: 13, date: "2026-09-02", time: "11:00", title: "Tez savunması hazırlık görüşmesi", meta: "Kerem Murat · Google Meet", type: "meeting", orderCode: "SA260803014" },
-];
 
 const toDate = (value: string) => { const [y, m, d] = value.split("-").map(Number); return new Date(y, m - 1, d); };
 const toIso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -62,22 +54,21 @@ function monthCells(cursor: Date) {
   return Array.from({ length: total }, (_, index) => addDays(start, index));
 }
 
-function eventHref(event: ScheduleEvent) {
-  const section = event.type === "task" ? "items" : event.type === "meeting" ? "appointments" : "delivery";
-  return `/analizor/islerim/${event.orderCode}?section=${section}`;
-}
-
 function EventPill({ event, compact = false }: { event: ScheduleEvent; compact?: boolean }) {
-  return <Link className={`analyst-cal-event ${event.type} ${compact ? "compact" : ""}`} href={eventHref(event)} title={`${event.time} · ${event.title}`} onClick={(clickEvent) => clickEvent.stopPropagation()}><span /><b>{event.time}</b><span>{event.title}</span></Link>;
+  return <Link className={`analyst-cal-event ${event.type} ${compact ? "compact" : ""}`} href={event.href} title={`${event.time} · ${event.title}`} onClick={(clickEvent) => clickEvent.stopPropagation()}><span /><b>{event.time}</b><span>{event.title}</span></Link>;
 }
 
 export default function AnalystCalendarPage() {
+  const TODAY = todayFor(VIEWER);
   const [view, setView] = useState<ViewMode>("month");
   const [selected, setSelected] = useState(TODAY);
   const [types, setTypes] = useState<Record<EventType, boolean>>({ meeting: true, delivery: true, task: true });
-  const visibleEvents = useMemo(() => events.filter(event => types[event.type]).sort((a, b) => a.time.localeCompare(b.time)), [types]);
-  const eventsOn = (date: string) => visibleEvents.filter(event => event.date === date);
   const cursor = toDate(selected);
+  const grid = monthCells(cursor);
+  const range = { from: toIso(grid[0]), to: toIso(grid[grid.length - 1]) };
+  const state = useResource(() => listCalendarEvents(VIEWER, range), [range.from, range.to], { demoInitial: () => demoCalendarEvents(VIEWER, range) });
+  const visibleEvents = useMemo(() => (state.data ?? []).map(toScheduleEvent).filter(event => types[event.type]).sort((a, b) => a.time.localeCompare(b.time)), [state.data, types]);
+  const eventsOn = (date: string) => visibleEvents.filter(event => event.date === date);
   const selectedEvents = eventsOn(selected);
   const week = Array.from({ length: 7 }, (_, index) => addDays(mondayOf(cursor), index));
 
@@ -124,11 +115,12 @@ export default function AnalystCalendarPage() {
         </div>
       </section>
 
+      <ResourceStatus state={state} label="Takvim" />
       <div className="analyst-calendar-workspace">
         <section className="analyst-calendar-main">
           {view === "month" && <div className="analyst-month-view">
             {WEEKDAY_SHORT.map(day => <span className="analyst-cal-day-head" key={day}>{day}</span>)}
-            {monthCells(cursor).map(date => {
+            {grid.map(date => {
               const iso = toIso(date);
               const other = date.getMonth() !== cursor.getMonth();
               const dayEvents = eventsOn(iso);
@@ -150,7 +142,7 @@ export default function AnalystCalendarPage() {
 
         <aside className="analyst-day-agenda">
           <header><p className="eyebrow">Seçili gün</p><div><strong>{cursor.getDate()}</strong><span>{MONTHS[cursor.getMonth()]}<small>{cursor.getFullYear()} · {WEEKDAY_LONG[cursor.getDay()]} · {selectedEvents.length} kayıt</small></span></div></header>
-          <div className="analyst-day-events">{selectedEvents.length ? selectedEvents.map(event => <Link className="analyst-day-event-link" href={eventHref(event)} key={event.id} aria-label={`${event.title} ayrıntılarını aç`}><span className={`agenda-event-icon ${event.type}`}>{event.type === "meeting" ? <Icon name="video" size={16} /> : event.type === "delivery" ? <Icon name="calendar" size={16} /> : <Icon name="tasks" size={16} />}</span><div><small>{event.time} · {event.type === "meeting" ? "Görüşme" : event.type === "delivery" ? "Teslim" : "İş"}</small><strong>{event.title}</strong><p>{event.meta}</p></div><span className="analyst-event-open" aria-hidden="true">→</span></Link>) : <div className="analyst-day-empty"><Icon name="calendar" size={23} /><strong>Programınız boş</strong><p>Bu gün için planlanmış bir etkinlik bulunmuyor.</p></div>}</div>
+          <div className="analyst-day-events">{selectedEvents.length ? selectedEvents.map(event => <Link className="analyst-day-event-link" href={event.href} key={event.id} aria-label={`${event.title} ayrıntılarını aç`}><span className={`agenda-event-icon ${event.type}`}>{event.type === "meeting" ? <Icon name="video" size={16} /> : event.type === "delivery" ? <Icon name="calendar" size={16} /> : <Icon name="tasks" size={16} />}</span><div><small>{event.time} · {event.type === "meeting" ? "Görüşme" : event.type === "delivery" ? "Teslim" : "İş"}</small><strong>{event.title}</strong><p>{event.meta}</p></div><span className="analyst-event-open" aria-hidden="true">→</span></Link>) : <div className="analyst-day-empty"><Icon name="calendar" size={23} /><strong>Programınız boş</strong><p>Bu gün için planlanmış bir etkinlik bulunmuyor.</p></div>}</div>
           <footer><div><span className="meeting" />Görüşme</div><div><span className="delivery" />Teslim</div><div><span className="task" />İş</div></footer>
         </aside>
       </div>

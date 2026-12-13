@@ -1,10 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { accountStorageKey } from "../lib/accountStorage";
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
+import { addFavorite, listFavorites, removeFavorite, type FavoriteRecord } from "@/lib/api/favorites";
+import { useResource } from "@/lib/api/useResource";
+import { hrefFor } from "@/lib/api/targets";
+import type { AccountRole } from "@/lib/api/auth";
+
+// Favori siparişler (design.md §4.3, docs/api/favorites.md): `GET/POST/DELETE /favorites`. Liste kök düzende bir kez
+// yüklenir; ekle/çıkar iyimser güncellenir, hata olursa sunucudaki liste yeniden istenir.
 
 export interface Favorite {
-  id: string;       // unique key (e.g. order code)
+  id: string;       // sipariş numarası (benzersiz anahtar)
   label: string;    // display name
   sub?: string;     // secondary line (customer name, date, etc.)
   code?: string;    // sipariş numarası (menüde çip olarak gösterilir)
@@ -19,27 +25,39 @@ interface FavCtx {
 
 const Ctx = createContext<FavCtx>({ favs: [], toggle: () => {}, isFav: () => false });
 
-const STORAGE_KEY = "admin_favorites_v2";
+function subscribeRole(notify: () => void) {
+  window.addEventListener("eistatistik-access", notify);
+  window.addEventListener("storage", notify);
+  return () => { window.removeEventListener("eistatistik-access", notify); window.removeEventListener("storage", notify); };
+}
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
-  const [favs, setFavs] = useState<Favorite[]>([]);
+  const role = useSyncExternalStore(subscribeRole, () => localStorage.getItem("eistatistik_role"), () => null);
+  // Sunucu çıktısıyla aynı boş listeyle başlar; kayıtlar hydration sonrasında gelir.
+  const state = useResource(() => role && role !== "musteri" ? listFavorites() : Promise.resolve<FavoriteRecord[]>([]), [role], { demoInitial: () => [] });
+  const { setData, reload } = state;
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(accountStorageKey(STORAGE_KEY));
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- aktif hesaba ait kayıt hydration sonrasında okunur
-      if (stored) setFavs(JSON.parse(stored));
-    } catch {}
-  }, []);
+  const favs = useMemo<Favorite[]>(() => (state.data ?? []).map(record => ({
+    id: record.orderCode,
+    label: record.title,
+    sub: record.subtitle ?? undefined,
+    code: record.orderCode,
+    href: hrefFor({ kind: "order", code: record.orderCode }, (role ?? "admin") as AccountRole),
+  })), [state.data, role]);
 
   const toggle = useCallback((item: Favorite) => {
-    setFavs(prev => {
-      const exists = prev.some(f => f.id === item.id);
-      const next   = exists ? prev.filter(f => f.id !== item.id) : [...prev, item];
-      try { localStorage.setItem(accountStorageKey(STORAGE_KEY), JSON.stringify(next)); } catch {}
-      return next;
-    });
-  }, []);
+    const exists = (state.data ?? []).some(record => record.orderCode === item.id);
+    if (exists) {
+      setData(current => (current ?? []).filter(record => record.orderCode !== item.id));
+      removeFavorite(item.id).catch(reload);
+    } else {
+      const optimistic: FavoriteRecord = { id: -Date.now(), orderCode: item.id, title: item.label, subtitle: item.sub ?? null, createdAt: new Date().toISOString() };
+      setData(current => [...(current ?? []), optimistic]);
+      addFavorite({ orderCode: item.id, title: item.label, subtitle: item.sub })
+        .then(saved => setData(current => (current ?? []).map(record => record.orderCode === saved.orderCode ? saved : record)))
+        .catch(reload);
+    }
+  }, [state.data, setData, reload]);
 
   const isFav = useCallback((id: string) => favs.some(f => f.id === id), [favs]);
 

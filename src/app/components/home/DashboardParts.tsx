@@ -1,8 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { useFeature } from "@/lib/features";
+import type { AccountRole } from "@/lib/api/auth";
+import type { DashboardAgendaItem, DashboardStat, DashboardStatKey, DashboardUpdate, DashboardWorkItem, TextSegment } from "@/lib/api/dashboard";
+import type { NotificationKind } from "@/lib/api/notifications";
+import { hrefFor } from "@/lib/api/targets";
+import { relativeTime } from "@/lib/api/dates";
 import { MenuIcon, type MenuIconName } from "../MenuIcon";
 
 /** Fiyatla ilgili satırlar (`price: true`) yalnızca `price_visibility` bayrağı açık rollerde gösterilir (design.md §0.8). */
@@ -150,4 +155,40 @@ export function TaskPlanCard({ id, href, counts, note }: { id: string; href: str
       <div className="cd-progress cd-progress-wide"><i><u style={{ width: `${ratio}%` }} /></i><small>İş planının %{ratio}’si tamamlandı · {note}</small></div>
     </footer>
   </section>;
+}
+
+/* ── API verisinden parçaların satırlarına (docs/api/dashboard.md). Bağlantılar `hrefFor(target, rol)` ile çözülür. ── */
+
+const STAT_STYLE: Record<DashboardStatKey, { icon: DashIconName; tone?: DashTone }> = {
+  active_orders: { icon: "orders" },
+  pending_actions: { icon: "clock", tone: "amber" },
+  upcoming_meetings: { icon: "calendar", tone: "green" },
+  open_tasks: { icon: "tasks", tone: "green" },
+  overdue_deliveries: { icon: "clock", tone: "red" },
+  pricing_pending: { icon: "card", tone: "amber" },
+  transfer_approvals: { icon: "check", tone: "green" },
+  awaiting_reply: { icon: "message" },
+};
+
+const UPDATE_ICON: Record<NotificationKind, DashIconName> = {
+  order_created: "orders", order_assigned: "orders", file_added: "file", file_uploaded: "upload", delivery_added: "upload",
+  message: "message", meeting_scheduled: "calendar", meeting_upcoming: "calendar", calendar_updated: "calendar", task_plan: "tasks",
+  price_offer: "card", payment_notice: "card", user_registered: "users", deadline_reminder: "clock", overdue_orders: "clock",
+};
+
+export const toDashStats = (stats: DashboardStat[], role: AccountRole): DashStat[] =>
+  stats.map(stat => ({ value: String(stat.value), label: stat.label, href: hrefFor(stat.target, role), ...STAT_STYLE[stat.key] }));
+
+export const toDashAgenda = (items: DashboardAgendaItem[], role: AccountRole): DashAgendaItem[] =>
+  items.map(item => ({ price: item.priceRelated, time: item.time, sub: item.sub, tone: item.tone, type: item.label, title: item.title, copy: item.copy, meta: item.meta, action: item.actionLabel, href: hrefFor(item.target, role), primary: item.primary }));
+
+export const toDashWork = (items: DashboardWorkItem[], role: AccountRole): DashWorkItem[] =>
+  items.map(item => ({ price: item.priceRelated, code: item.customerName ? `${item.orderCode} · ${item.customerName}` : item.orderCode, name: item.title, status: item.statusLabel, tone: item.tone, next: item.next, progress: item.progress ?? undefined, href: hrefFor(item.target, role) }));
+
+export const toDashUpdates = (items: DashboardUpdate[], role: AccountRole, now: string): DashUpdate[] =>
+  items.map(item => ({ price: item.priceRelated, id: item.id, icon: UPDATE_ICON[item.kind] ?? "bell", title: item.title, code: item.orderCode ?? undefined, context: item.context, when: relativeTime(item.occurredAt, now), href: hrefFor(item.target, role), unread: !item.read }));
+
+/** Özet cümlesi: `strong` parçalar kalın. */
+export function DashSummary({ segments }: { segments: TextSegment[] }) {
+  return <>{segments.map((segment, index) => segment.strong ? <strong key={index}>{segment.text}</strong> : <Fragment key={index}>{segment.text}</Fragment>)}</>;
 }

@@ -1,31 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { use } from "react";
+import { use, useMemo } from "react";
 import { pickParam, type PageSearchParams } from "../../lib/queryState";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { ProfileMenu } from "../components/ProfileMenu";
 import { BrandLogo } from "../components/BrandLogo";
-import { MeetingsBoard, meetingTabs, type BoardMeeting } from "../components/MeetingsBoard";
+import { MeetingsBoard, NextMeetingCard, meetingTabs, toBoardMeeting } from "../components/MeetingsBoard";
+import { ResourceStatus } from "../components/ResourceStatus";
+import { listMeetings, demoMeetings } from "@/lib/api/meetings";
+import { useResource } from "@/lib/api/useResource";
+import { todayFor } from "@/lib/api/dates";
 
-const TODAY = "2026-07-24";
-const detail = (code: string) => `/siparislerim/${code}?section=appointments`;
-
-const meetings: BoardMeeting[] = [
-  { id: 1, date: "2026-07-24", time: "14:30", duration: "45 dk.", title: "Ek analiz değerlendirmesi", person: "Naci Yılmaz", order: "SA260723002", note: "Ek analiz kapsamı ve tez bulgularının yorumu görüşülecek.", href: detail("SA260723002") },
-  { id: 2, date: "2026-07-28", time: "11:00", duration: "30 dk.", title: "Ara sonuç görüşmesi", person: "Naci Yılmaz", order: "SA260721001", note: "Regresyon modelinin ilk sonuçları birlikte değerlendirilecek.", href: detail("SA260721001") },
-  { id: 3, date: "2026-07-31", time: "15:30", duration: "30 dk.", title: "Teklif ve kapsam görüşmesi", person: "Ece Güner", order: "DS260723008", note: "Güç analizi danışmanlığının kapsamı ve ücret teklifi netleştirilecek.", href: detail("DS260723008") },
-  { id: 4, date: "2026-07-20", time: "13:00", duration: "40 dk.", title: "Analiz öncesi görüşme", person: "Naci Yılmaz", order: "SA260721001", note: "Görüşme tamamlandı; toplantı notları siparişinize eklendi.", href: detail("SA260721001") },
-];
-
-function VideoIcon() {
-  return <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2" /><path d="m17 10 4-2v8l-4-2" /></svg>;
-}
+const VIEWER = "musteri" as const;
 
 export default function CustomerMeetingsPage({ searchParams }: { searchParams: PageSearchParams }) {
   const tab = pickParam(use(searchParams).tab, meetingTabs, "all");
+  const state = useResource(() => listMeetings(VIEWER), [], { demoInitial: () => demoMeetings(VIEWER) });
+  const meetings = useMemo(() => (state.data ?? []).map(meeting => toBoardMeeting(meeting, VIEWER)), [state.data]);
+  const today = todayFor(VIEWER);
 
   return <div className="app-shell customer-shell">
     <a className="skip-link" href="#customer-meetings">İçeriğe geç</a>
@@ -42,10 +36,10 @@ export default function CustomerMeetingsPage({ searchParams }: { searchParams: P
     <main id="customer-meetings" className="orders-page analyst-meetings-page">
       <header className="orders-hero analyst-meetings-hero">
         <div><div className="orders-title"><h1>Görüşmeler</h1><span className="orders-count">{meetings.length} görüşme</span></div></div>
-        <aside className="next-meeting-card"><span className="next-meeting-icon"><VideoIcon /></span><div><small>Sıradaki görüşme</small><strong>Bugün · 14:30</strong><p>Naci Yılmaz · 45 dakika</p></div><Link className="next-meeting-join" href={detail("SA260723002")}>Görüşmeye katıl</Link></aside>
+        <NextMeetingCard meetings={meetings} today={today} />
       </header>
 
-      <MeetingsBoard meetings={meetings} today={TODAY} tab={tab} personLabel="Uzman" searchPlaceholder="Görüşme, uzman veya sipariş kodu ara…" />
+      {state.data ? <MeetingsBoard meetings={meetings} today={today} tab={tab} personLabel="Uzman" searchPlaceholder="Görüşme, uzman veya sipariş kodu ara…" /> : <ResourceStatus state={state} label="Görüşmeler" />}
     </main>
   </div>;
 }

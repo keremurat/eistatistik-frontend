@@ -9,7 +9,7 @@ export default function AssistantMeetingsPage({ searchParams }: { searchParams: 
   return <div className="app-shell customer-shell">
     <AssistantHeader />
     <main className="admin-dash">
-      <StaffMeetingsContent basePath="/asistan/siparisler" tab={use(searchParams).tab} />
+      <StaffMeetingsContent role="asistan" tab={use(searchParams).tab} />
     </main>
   </div>;
 }

@@ -4,6 +4,11 @@ import Link from "next/link";
 import { MenuIcon } from "./MenuIcon";
 import { useEffect, useRef, useState } from "react";
 import { useFeature, useFlags } from "@/lib/features";
+import type { AccountRole } from "@/lib/api/auth";
+import { listNotifications, demoNotifications, markAllNotificationsRead, markNotificationRead, REMINDER_KINDS, type NotificationKind } from "@/lib/api/notifications";
+import { useResource } from "@/lib/api/useResource";
+import { hrefFor } from "@/lib/api/targets";
+import { nowFor, relativeTime } from "@/lib/api/dates";
 
 type NotificationIconName = "bell" | "file" | "calendar" | "message" | "card";
 
@@ -11,93 +16,30 @@ function NotificationMenuIcon({ name, size = 17 }: { name: NotificationIconName;
   return <MenuIcon name={name} size={size} />;
 }
 
-type NotificationItem = {
-  id: string;
-  icon: NotificationIconName;
-  title: string;
-  /** İlgili sipariş numarası; varsa başlığın altında ilk sırada gösterilir. */
-  code?: string;
-  meta: string;
-  /** Fiyat/ödeme bildirimi: yalnızca `price_visibility` açık rollerde gösterilir. */
-  price?: boolean;
-  /** Olayın gerçekleştiği yer: liste sekmesi (`?tab=`) ya da sipariş bölümü (`?section=`). */
-  href: string;
-  read: boolean;
+export type NotificationRole = AccountRole;
+
+const KIND_ICON: Record<NotificationKind, NotificationIconName> = {
+  order_created: "file", order_assigned: "file", file_added: "file", file_uploaded: "file", delivery_added: "file",
+  message: "message", meeting_scheduled: "calendar", meeting_upcoming: "calendar", calendar_updated: "calendar", task_plan: "calendar",
+  price_offer: "card", payment_notice: "card", user_registered: "bell", deadline_reminder: "bell", overdue_orders: "bell",
 };
 
-export type NotificationRole = "musteri" | "analizor" | "asistan" | "editor" | "admin";
-
-type NotificationConfig = {
-  items: NotificationItem[];
-  allHref: string;
-};
-
-const customerOrder = (code: string) => `/siparislerim/${code}`;
-const adminOrder = (code: string) => `/admin/siparisler/${code}`;
-
-const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
-  musteri: {
-    allHref: "/dashboard",
-    items: [
-      { id: "musteri-dosya", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", meta: "Regresyon analizi · 18 dakika önce", href: `${customerOrder("SA260721001")}?section=deliveries`, read: false },
-      { id: "musteri-gorusme", icon: "calendar", title: "Görüşmeniz planlandı", code: "SA260723002", meta: "24 Temmuz, 14:30 · Google Meet", href: "/gorusmelerim?tab=upcoming", read: false },
-      { id: "musteri-mesaj", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", meta: "Yüksek lisans tezi analizi · Dün", href: `${customerOrder("SA260723002")}?section=messages`, read: true },
-      { id: "musteri-teklif", price: true, icon: "card", title: "Ücret teklifiniz hazır", code: "DS260723008", meta: "Güç analizi danışmanlığı · Dün", href: `${customerOrder("DS260723008")}?section=payment`, read: true },
-    ],
-  },
-  analizor: {
-    allHref: "/analizor/islerim",
-    items: [
-      { id: "analizor-is", icon: "file", title: "Yeni bir iş size atandı", code: "PA260802006", meta: "Power ve örneklem analizi · 8 dakika önce", href: "/analizor/islerim/PA260802006", read: false },
-      { id: "analizor-gorusme", icon: "calendar", title: "Görüşmeniz yaklaşıyor", code: "SA260803014", meta: "Bugün 14:30 · Kerem Murat", href: "/analizor/islerim/SA260803014?section=appointments", read: false },
-      { id: "analizor-mesaj", icon: "message", title: "Müşteri yeni yanıt gönderdi", code: "SA260803014", meta: "Kerem Murat · 36 dakika önce", href: "/analizor/islerim/SA260803014?section=messages", read: true },
-      { id: "analizor-teslim", icon: "bell", title: "Teslim süresi yaklaşıyor", meta: "2 çalışma bugün teslim edilecek", href: "/analizor/islerim?tab=delivery", read: true },
-    ],
-  },
-  asistan: {
-    allHref: "/asistan",
-    items: [
-      { id: "asistan-teslim", icon: "bell", title: "Teslim süresi geçen siparişler var", meta: "10 sipariş kontrol bekliyor", href: "/asistan/siparisler?tab=action", read: false },
-      { id: "asistan-yanit", icon: "message", title: "Müşteri yeni yanıt gönderdi", code: "SA260803014", meta: "Kerem Murat · 12 dakika önce", href: "/asistan/siparisler/SA260803014?section=messages", read: false },
-      { id: "asistan-odeme", price: true, icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/asistan/siparisler/DS260731008?section=payment", read: true },
-      { id: "asistan-takvim", icon: "calendar", title: "Bugünün iş planı hazır", meta: "14 açık görev", href: "/asistan/yonetim/gorev-listesi", read: true },
-    ],
-  },
-  admin: {
-    allHref: "/admin",
-    items: [
-      { id: "admin-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260731014", meta: "İstatistiksel veri analizi · 5 dakika önce", href: adminOrder("SA260731014"), read: false },
-      { id: "admin-odeme", price: true, icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", meta: "Dekont kontrolü gerekli · 14 dakika önce", href: `${adminOrder("DS260731008")}?section=payment`, read: false },
-      { id: "admin-kullanici", icon: "bell", title: "Yeni kullanıcı kaydı", meta: "Müşteri hesabı · 1 saat önce", href: "/admin/kullanici-yonetimi", read: true },
-      { id: "admin-takvim", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", meta: "Analizör görüşmesi · Dün", href: `${adminOrder("SA260803014")}?section=appointments`, read: true },
-    ],
-  },
-  editor: {
-    allHref: "/editor",
-    items: [
-      { id: "editor-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260807003", meta: "İstatistiksel veri analizi · 5 dakika önce", href: "/editor/siparisler/SA260807003", read: false },
-      { id: "editor-odeme", price: true, icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/editor/siparisler/DS260731008?section=payment", read: false },
-      { id: "editor-teslim", icon: "file", title: "Analizör teslimat dosyası ekledi", code: "SA260801009", meta: "Regresyon analizi · Dün", href: "/editor/siparisler/SA260801009?section=delivery", read: true },
-    ],
-  },
-};
+/** "Tüm bildirimleri gör" bağlantısı. */
+const ALL_HREF: Record<NotificationRole, string> = { musteri: "/dashboard", analizor: "/analizor/islerim", asistan: "/asistan", admin: "/admin", editor: "/editor" };
 
 export function NotificationMenu({ role = "musteri" }: { role?: NotificationRole }) {
   const [open, setOpen] = useState(false);
-  const [readIdsByRole, setReadIdsByRole] = useState<Record<NotificationRole, string[]>>({
-    musteri: [],
-    analizor: [],
-    asistan: [],
-    editor: [],
-    admin: [],
-  });
   const menuRef = useRef<HTMLDivElement>(null);
   const priceVisible = useFeature("price_visibility");
   const on = useFlags();
-  const config = notificationConfigs[role];
-  const notifications = config.items.filter((notification) => priceVisible || !notification.price).map((notification) => ({
+  const state = useResource(() => listNotifications(role), [role], { demoInitial: () => demoNotifications(role) });
+  const { setData, reload } = state;
+  const now = nowFor(role, "home");
+  const notifications = (state.data ?? []).filter((notification) => priceVisible || !notification.priceRelated).map((notification) => ({
     ...notification,
-    read: notification.read || readIdsByRole[role].includes(notification.id),
+    icon: KIND_ICON[notification.kind] ?? "bell",
+    href: hrefFor(notification.target, role),
+    meta: REMINDER_KINDS.includes(notification.kind) ? notification.context : `${notification.context} · ${relativeTime(notification.createdAt, now)}`,
   }));
   const unreadCount = notifications.filter((notification) => !notification.read).length;
 
@@ -118,14 +60,15 @@ export function NotificationMenu({ role = "musteri" }: { role?: NotificationRole
     };
   }, []);
 
-  const markAllRead = () => setReadIdsByRole((current) => ({
-    ...current,
-    [role]: config.items.map((notification) => notification.id),
-  }));
-  const markRead = (id: string) => setReadIdsByRole((current) => ({
-    ...current,
-    [role]: current[role].includes(id) ? current[role] : [...current[role], id],
-  }));
+  const markAllRead = () => {
+    setData((current) => (current ?? []).map((notification) => ({ ...notification, read: true })));
+    markAllNotificationsRead(role).catch(reload);
+  };
+  const markRead = (id: string) => {
+    if (state.data?.find((notification) => notification.id === id)?.read) return;
+    setData((current) => (current ?? []).map((notification) => notification.id === id ? { ...notification, read: true } : notification));
+    markNotificationRead(role, id).catch(reload);
+  };
 
   if (!on("tools.notifications")) return null;
 
@@ -158,12 +101,12 @@ export function NotificationMenu({ role = "musteri" }: { role?: NotificationRole
                 onClick={() => { markRead(notification.id); setOpen(false); }}
               >
                 <span className="notification-icon"><NotificationMenuIcon name={notification.icon} /></span>
-                <span className="notification-text"><strong>{notification.title}</strong><small>{notification.code && <b className="notification-code">{notification.code}</b>}{notification.meta}</small></span>
+                <span className="notification-text"><strong>{notification.title}</strong><small>{notification.orderCode && <b className="notification-code">{notification.orderCode}</b>}{notification.meta}</small></span>
                 {!notification.read && <span className="notification-unread-dot" aria-hidden="true" />}
               </Link>
             ))}
           </div>
-          <Link className="notification-dropdown-foot" href={config.allHref} role="menuitem" onClick={() => setOpen(false)}>Tüm bildirimleri gör</Link>
+          <Link className="notification-dropdown-foot" href={ALL_HREF[role]} role="menuitem" onClick={() => setOpen(false)}>Tüm bildirimleri gör</Link>
         </div>
       )}
     </div>
