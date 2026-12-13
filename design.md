@@ -552,6 +552,14 @@ Birden çok panel dikeyde `.detail-stack` (gap:1rem) ile dizilir.
   (ikon + h3 + açıklama + "Ödemeye git" butonu). Kompakt varyant `.locked-state.compact`.
 - **Dosya satırı:** `FileTypeIcon` (uzantıya göre PNG ikon) + ad/meta + indir butonu.
 
+**Sıkı düzen (personel sipariş detayı):** üst kart (`.admin-detail-hero`) kompakttır: başlık ~1.1rem, durum satırı,
+açıklama metni yok, 36px aksiyon butonları; asıl alan sekme içeriğidir. Sipariş dosyaları `auto-fill minmax(230px,1fr)`
+ızgarada 30px ikonlu küçük satırlardır. Yazışma akışı sıkıdır (mesajlar arası `.7rem`, balon `.55rem .8rem`, en fazla
+%64 genişlik). Görev/Görüşme Notları'nda `Görev ekle` butonu sekme haplarıyla aynı satırda sağdadır, ayrı kutuya
+alınmaz. Randevu tarih kutusu 46×48px, gün + normal yazılmış ay kısaltması ("30 / Tem"). Tarih aralığı seçici
+kendi boyutunda (300px) açılır, alanın genişliğine yayılmaz; tarihler `gg.aa.yyyy` biçimindedir. Analizör ücreti
+`price_visibility` bayrağına bağlıdır.
+
 **Proforma fatura sipariş detayında yoktur.** Proforma fatura ayrı bir hizmettir (`/hizmetler/proforma`,
 talep formunda `proforma-invoice`); hiçbir rolün sipariş detayında "Proforma Faturanız" bölümü, Özel Ayarlar'da
 proforma oluşturma paneli ya da proformaya giden bağlantı bulunmaz. Proforma siparişinin belgesi o siparişin

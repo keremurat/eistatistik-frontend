@@ -629,7 +629,7 @@ function MessagesSection() {
   );
 }
 
-const MONTH_LABELS = ["OCA", "ŞUB", "MAR", "NİS", "MAY", "HAZ", "TEM", "AĞU", "EYL", "EKİ", "KAS", "ARA"];
+const MONTH_LABELS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 type AppointmentEntry = { date: string; time: string; duration: string; channel: string; title: string };
 
 function AdminAppointmentsSection() {
@@ -734,7 +734,7 @@ function NotesSection() {
 
   function fmtNow() {
     const d = new Date();
-    return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    return `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
   }
 
   function saveTask() {
@@ -768,17 +768,15 @@ function NotesSection() {
           <button className={tab === "task"    ? "active" : ""} onClick={() => setTab("task")}>Görev</button>
           <button className={tab === "meeting" ? "active" : ""} onClick={() => setTab("meeting")}>Görüşme Notları</button>
         </div>
+        {tab === "task" && <button className="notes-add-btn" type="button" onClick={() => setAdding((v) => !v)}>
+          <Icon name="plus" size={14} />{adding ? "Vazgeç" : "Görev ekle"}
+        </button>}
       </div>
 
       {/* ── Görev sekmesi ── */}
       {tab === "task" && (
         <div className="order-tab-content-wrap">
           <div className="notes-tab-body">
-            <div className="notes-toolbar">
-              <button className="notes-add-btn" type="button" onClick={() => setAdding((v) => !v)}>
-                <Icon name="plus" size={14} />{adding ? "Vazgeç" : "Görev Ekle"}
-              </button>
-            </div>
 
             {adding && (
               <div className="notes-add-form">
@@ -995,7 +993,7 @@ function DateRangePicker({ value, onChange }: { value: { start: Date; end: Date 
   function openCalendar() {
     if (btnRef.current) {
       const r = cssRect(btnRef.current);
-      setPopupPos({ top: r.bottom + 6, left: r.left, width: Math.max(310, r.width) });
+      setPopupPos({ top: r.bottom + 6, left: r.left, width: 300 });
     }
     setViewYear(value.start.getFullYear());
     setViewMonth(value.start.getMonth());
@@ -1003,7 +1001,7 @@ function DateRangePicker({ value, onChange }: { value: { start: Date; end: Date 
   }
 
   function reset() { setPhase("start"); setTempStart(null); setHover(null); }
-  function fmt(d: Date) { return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}/${d.getFullYear()}`; }
+  function fmt(d: Date) { return `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`; }
   function sameDay(a: Date, b: Date) { return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
 
   function handleDay(day: Date) {
@@ -1296,15 +1294,16 @@ type LogEntry = { name: string; fee: string; assignedAt: string; range: string }
 
 function AnalystSection() {
   const toast = useToast();
+  const priceVisible = useFeature("price_visibility");
   const [tab,       setTab]       = useState<"assign" | "review">("assign");
   const [analyst,   setAnalyst]   = useState("YASİN YILDIRIM");
   const [fee,       setFee]       = useState("");
   const [dateRange, setDateRange] = useState({ start: new Date(2026, 6, 31), end: new Date(2026, 7, 6) });
   const [log,       setLog]       = useState<LogEntry[]>([
-    { name: "YASİN YILDIRIM", fee: "0.0", assignedAt: "31/07/2026 14:37", range: "07/31/2026 – 08/06/2026" },
+    { name: "YASİN YILDIRIM", fee: "0.0", assignedAt: "31.07.2026 14:37", range: "31.07.2026 – 06.08.2026" },
   ]);
 
-  function fmtDate(d: Date) { return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}/${d.getFullYear()}`; }
+  function fmtDate(d: Date) { return `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`; }
   function fmtNow() {
     const d = new Date();
     return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
@@ -1330,13 +1329,13 @@ function AnalystSection() {
               <label>Analizör Adı</label>
               <AnalystDropdown value={analyst} onChange={setAnalyst} />
             </div>
-            <div className="analyst-field">
+            {priceVisible && <div className="analyst-field">
               <label>Analizör Ücreti</label>
               <div className="analyst-price-wrap">
                 <input type="number" value={fee} onChange={(e) => setFee(e.target.value)} placeholder="0.0" min="0" step="0.01" />
                 <span>₺</span>
               </div>
-            </div>
+            </div>}
             <div className="analyst-field">
               <label>Başlama ve Bitirme Zamanı</label>
               <DateRangePicker value={dateRange} onChange={setDateRange} />
@@ -1351,7 +1350,7 @@ function AnalystSection() {
               <thead>
                 <tr>
                   <th>Analizör Adı</th>
-                  <th>Analizör Ücreti</th>
+                  {priceVisible && <th>Analizör Ücreti</th>}
                   <th>Atanma Zamanı</th>
                   <th>Başlama ve Bitirme Zamanı</th>
                 </tr>
@@ -1360,7 +1359,7 @@ function AnalystSection() {
                 {log.map((entry, i) => (
                   <tr key={i}>
                     <td>{entry.name}</td>
-                    <td><MaskedNum>{entry.fee}</MaskedNum></td>
+                    {priceVisible && <td><MaskedNum>{entry.fee}</MaskedNum></td>}
                     <td>{entry.assignedAt}</td>
                     <td>{entry.range}</td>
                   </tr>
