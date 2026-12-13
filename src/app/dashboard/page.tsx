@@ -10,6 +10,7 @@ import { WorkspaceNav } from "../components/WorkspaceNav";
 import { TimeGreeting } from "../components/TimeGreeting";
 import { CustomerSessionGate } from "../components/CustomerSessionGate";
 import { ServiceMock, type ServiceMockKind } from "../components/home/ServiceMock";
+import { DashAgenda, DashHead, DashStats, DashUpdates, DashWorkList, type DashAgendaItem, type DashStat, type DashUpdate, type DashWorkItem } from "../components/home/DashboardParts";
 
 type IconName = "arrow" | "bell" | "book" | "calendar" | "check" | "chevron" | "clock" | "file" | "home" | "message" | "plus" | "search" | "spark";
 
@@ -41,23 +42,31 @@ const showcasedServices: Array<{ id: string; title: string; description: string;
   { id: "academic-mobile-app", title: "Akademik mobil uygulama", description: "Araştırma projenize özel mobil uygulama kapsamını birlikte oluşturalım.", mock: "app" },
 ];
 
-const analyses = [
-  { code: "SA260723002", name: "Yüksek lisans tezi veri analizi", status: "Görüşme bugün", tone: "blue", next: "14:30 · Google Meet", progress: 82, href: "/siparislerim" },
-  { code: "SA260721001", name: "Regresyon analizi ve raporlama", status: "Analiz hazırlanıyor", tone: "blue", next: "Tahmini teslim · 29 Temmuz", progress: 58, href: "/siparislerim" },
-  { code: "DS260723008", name: "Güç analizi danışmanlığı", status: "Onayınız bekleniyor", tone: "amber", next: "Ücret teklifini inceleyin", progress: 24, href: "/siparislerim/DS260723008" },
+const D = "/siparislerim/DS260723008";
+
+const stats: DashStat[] = [
+  { value: "2", label: "Aktif analiz", href: "/siparislerim?tab=active", icon: "file" },
+  { value: "1", label: "Bekleyen işlem", href: "/siparislerim?tab=action", icon: "clock", tone: "amber" },
+  { value: "2", label: "Yaklaşan görüşme", href: "/gorusmelerim?tab=upcoming", icon: "calendar", tone: "green" },
 ];
 
-const agenda = [
-  { time: "14:30", sub: "45 dk.", tone: "blue", type: "Görüşme", title: "Ek analiz değerlendirmesi", copy: "Yüksek lisans tezi veri analizi", meta: ["Google Meet", "Naci Murat"], action: "Görüşmeye katıl", href: "/siparislerim", primary: true },
-  { time: "Bugün", sub: "23:59", tone: "amber", type: "Onay bekliyor", title: "Ücret teklifini inceleyin", copy: "Güç analizi danışmanlığı · DS260723008", meta: [], action: "Teklifi incele", href: "/siparislerim/DS260723008", primary: false },
-  { time: "Yeni", sub: "09:18", tone: "neutral", type: "Uzman mesajı", title: "Veri dosyanız incelendi", copy: "Uzmanınız kısa bir açıklama ekledi.", meta: [], action: "Mesajı aç", href: "/siparislerim", primary: false },
-] as const;
+const agenda: DashAgendaItem[] = [
+  { time: "14:30", sub: "45 dk.", tone: "blue", type: "Görüşme", title: "Ek analiz değerlendirmesi", copy: "Yüksek lisans tezi veri analizi · SA260723002", meta: ["Google Meet", "Naci Murat"], action: "Görüşmeye katıl", href: "/gorusmelerim?tab=today", primary: true },
+  { time: "Bugün", sub: "23:59", tone: "amber", type: "Onay bekliyor", title: "Ücret teklifini inceleyin", copy: "Güç analizi danışmanlığı · DS260723008", action: "Teklifi incele", href: `${D}?section=payment` },
+  { time: "Yeni", sub: "09:18", tone: "neutral", type: "Uzman mesajı", title: "Veri dosyanız incelendi", copy: "Regresyon analizi ve raporlama · SA260721001", action: "Mesajı aç", href: `${D}?section=messages` },
+];
 
-const updates = [
-  { icon: "file", title: "Raporunuza yeni dosya eklendi", meta: "Regresyon analizi · 18 dakika önce" },
-  { icon: "calendar", title: "Görüşmeniz planlandı", meta: "24 Temmuz, 14:30 · Dün" },
-  { icon: "message", title: "Uzmanınız mesaj gönderdi", meta: "Yüksek lisans tezi analizi · Dün" },
-] as const;
+const analyses: DashWorkItem[] = [
+  { code: "SA260723002", name: "Yüksek lisans tezi veri analizi", status: "Görüşme bugün", tone: "blue", next: "14:30 · Google Meet", progress: 82, href: `${D}?section=appointments` },
+  { code: "SA260721001", name: "Regresyon analizi ve raporlama", status: "Analiz hazırlanıyor", tone: "blue", next: "Tahmini teslim · 29 Temmuz", progress: 58, href: D },
+  { code: "DS260723008", name: "Güç analizi danışmanlığı", status: "Onayınız bekleniyor", tone: "amber", next: "Ücret teklifini inceleyin", progress: 24, href: `${D}?section=payment` },
+];
+
+const updates: DashUpdate[] = [
+  { id: "file", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", context: "Regresyon analizi", when: "18 dakika önce", href: `${D}?section=deliveries`, unread: true },
+  { id: "meeting", icon: "calendar", title: "Görüşmeniz planlandı", code: "SA260723002", context: "24 Temmuz, 14:30", when: "Dün", href: "/gorusmelerim?tab=upcoming", unread: true },
+  { id: "message", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", context: "Yüksek lisans tezi analizi", when: "Dün", href: `${D}?section=messages` },
+];
 
 export default function DashboardPage() {
   const [activeService, setActiveService] = useState(0);
@@ -107,39 +116,12 @@ export default function DashboardPage() {
       </header>
 
       <main id="main-content" className="dashboard cd-page">
-        <header className="fav-head cd-head">
-          <div>
-            <p className="cd-date">Cuma, 24 Temmuz 2026</p>
-            <h1><TimeGreeting name="Kerem" /></h1>
-            <p>Bugün <strong>14:30’da bir görüşmeniz</strong> var. Bir teklif de onayınızı bekliyor.</p>
-          </div>
-          <Link className="orders-create" href="/hizmetler"><Icon name="plus" size={18} />Yeni analiz talebi</Link>
-        </header>
+        <DashHead date="Cuma, 24 Temmuz 2026" title={<TimeGreeting name="Kerem" />} summary={<>Bugün <strong>14:30’da bir görüşmeniz</strong> var. Bir teklif de onayınızı bekliyor.</>} action={{ label: "Yeni analiz talebi", href: "/hizmetler", icon: "plus" }} />
 
-        <section className="cd-stats" aria-label="Günlük hesap özeti">
-          <Link className="fav-card cd-stat" href="/siparislerim"><span className="fav-mark"><Icon name="file" size={19} /></span><span><strong>3</strong><small>Aktif analiz</small></span><Icon name="chevron" size={16} /></Link>
-          <Link className="fav-card cd-stat" href="/siparislerim/DS260723008" style={{ "--fav": "#b66d2e" } as React.CSSProperties}><span className="fav-mark"><Icon name="clock" size={19} /></span><span><strong>1</strong><small>Bekleyen işlem</small></span><Icon name="chevron" size={16} /></Link>
-          <Link className="fav-card cd-stat" href="/siparislerim" style={{ "--fav": "#287a55" } as React.CSSProperties}><span className="fav-mark"><Icon name="calendar" size={19} /></span><span><strong>2</strong><small>Yaklaşan görüşme</small></span><Icon name="chevron" size={16} /></Link>
-        </section>
+        <DashStats label="Günlük hesap özeti" items={stats} />
 
         <section className="cd-grid">
-          <section className="fav-card cd-today" aria-labelledby="cd-today-title">
-            <header className="cd-card-head"><h2 id="cd-today-title">Bugün</h2><span className="fav-count">24 Tem</span></header>
-            <ol className="cd-agenda">
-              {agenda.map((item) => (
-                <li key={item.title} className={`cd-tone-${item.tone}`}>
-                  <div className="cd-agenda-time"><strong>{item.time}</strong><small>{item.sub}</small></div>
-                  <div className="cd-agenda-body">
-                    <span className="cd-chip">{item.type}</span>
-                    <h3>{item.title}</h3>
-                    <p>{item.copy}</p>
-                    {item.meta.length > 0 && <div className="cd-agenda-meta">{item.meta.map((meta) => <span key={meta}>{meta}</span>)}</div>}
-                  </div>
-                  <Link className={item.primary ? "orders-create cd-action" : "cd-action cd-action-quiet"} href={item.href}>{item.action} <Icon name="arrow" size={15} /></Link>
-                </li>
-              ))}
-            </ol>
-          </section>
+          <DashAgenda id="cd-today-title" badge="24 Tem" items={agenda} />
 
           <section
             className="fav-card cd-services"
@@ -183,22 +165,7 @@ export default function DashboardPage() {
           </section>
         </section>
 
-        <section className="fav-card cd-analyses" aria-labelledby="cd-analyses-title">
-          <header className="cd-card-head"><h2 id="cd-analyses-title">Aktif analizler</h2><Link className="cd-text-link" href="/siparislerim">Tüm siparişler <Icon name="arrow" size={15} /></Link></header>
-          <ul className="fav-list cd-analysis-list">
-            {analyses.map((item) => (
-              <li key={item.code}>
-                <Link href={item.href}>
-                  <span className="fav-mark"><Icon name="file" size={18} /></span>
-                  <span className="fav-copy"><strong>{item.name}</strong><small>{item.code}</small></span>
-                  <span className={`cd-status cd-tone-${item.tone}`}><span className="cd-chip">{item.status}</span><small>{item.next}</small></span>
-                  <span className="cd-progress" aria-label={`İlerleme %${item.progress}`}><i><u style={{ width: `${item.progress}%` }} /></i><small>%{item.progress}</small></span>
-                  <Icon name="chevron" size={16} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <DashWorkList id="cd-analyses-title" title="Aktif analizler" link={{ label: "Tüm siparişler", href: "/siparislerim" }} items={analyses} />
 
         <section className="cd-lower">
           <section className="fav-card cd-learning" aria-labelledby="cd-learning-title">
@@ -212,14 +179,7 @@ export default function DashboardPage() {
             <Link className="orders-create" href="/egitimler">Eğitime devam et <Icon name="arrow" size={15} /></Link>
           </section>
 
-          <section className="fav-card cd-updates" aria-labelledby="cd-updates-title">
-            <header className="cd-card-head"><h2 id="cd-updates-title">Son güncellemeler</h2><button type="button" className="cd-text-link">Tümünü okundu işaretle</button></header>
-            <ul className="fav-list">
-              {updates.map((item) => (
-                <li key={item.title}><Link href="/siparislerim"><span className="fav-mark"><Icon name={item.icon} size={17} /></span><span className="fav-copy"><strong>{item.title}</strong><small>{item.meta}</small></span><Icon name="chevron" size={16} /></Link></li>
-              ))}
-            </ul>
-          </section>
+          <DashUpdates items={updates} />
         </section>
       </main>
     </div>

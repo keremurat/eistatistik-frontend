@@ -1082,9 +1082,9 @@ Liste, aşağıdaki ortak ekran-duyarlı sayfalama sözleşmesini kullanır.
 
 ### 7.6.2.2 Rol ekranlarında İstabot dili (müşteri, analizör, asistan, editör, yönetici üst bar)
 
-Yönetim masasının §7.6.2.1 sözlüğü üst bar kabuğundaki iş ekranlarına da uygulanır. Rol anasayfalarından
-**müşteri anasayfası** (`/dashboard`) yeni dile geçmiştir; analizör, asistan, editör ve yönetici anasayfaları
-(`daily-brief` + `assistant-workspace` / `admin-home`) henüz eski düzendedir.
+Yönetim masasının §7.6.2.1 sözlüğü üst bar kabuğundaki iş ekranlarına da uygulanır. **Tüm rol anasayfaları**
+(`/dashboard`, `/analizor`, `/asistan`, `/editor`, `/admin`) müşteri anasayfasının `cd-*` diline geçmiştir; lacivert
+`daily-brief`, `assistant-workspace`, `home-task-row` artık anasayfalarda kullanılmaz.
 
 **Müşteri anasayfası (`main.dashboard.cd-page`):** lacivert `daily-brief` kartı kullanılmaz. Sıra: sade `fav-head`
 başlık (gri tarih, `TimeGreeting` h1, tek cümle özet, sağda `orders-create` “Yeni analiz talebi”) → `.cd-stats` üç
@@ -1093,7 +1093,28 @@ başlık (gri tarih, `TimeGreeting` h1, tek cümle özet, sağda `orders-create`
 çerçeveli aksiyon), sağda `Hizmetlerimiz` karuseli (landing `ServiceMock` önizlemesi, otomatik döner, hover/focus'ta
 durur) → `Aktif analizler` `fav-list` satırları (durum çipi + ilerleme çubuğu) → `.cd-lower`: eğitim ilerlemesi ve
 `Son güncellemeler`. Büyük harfli eyebrow etiketleri kullanılmaz. Çip tonları: mavi `#eaf4f8/#1775a9`, amber
-`#fff8ef/#b66d2e`, nötr `#f4f5f6/#526b7e`. `main` kaydırma kabı olduğundan grid satırları `max-content`'tir. Kurallar `app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır:
+`#fff8ef/#b66d2e`, nötr `#f4f5f6/#526b7e`, yeşil `#e6f5ec/#287a55`, kırmızı `#fff3f2/#c85a51`. `main` kaydırma kabı olduğundan grid satırları `max-content`'tir.
+
+**Diğer rol anasayfaları** aynı parçaları `components/home/DashboardParts.tsx` üzerinden kullanır; yeni parça yazılmaz:
+`DashHead` (başlık) → `DashStats` (3 kart; 4 kart için `.cd-stats-4`) → `.cd-grid` (`DashAgenda` "Bugün" +
+`DashUpdates` ya da `TaskPlanCard` "İş planı") → `DashWorkList` (teslim planı / takip edilmesi gerekenler) →
+`DashUpdates`. Yönetici anasayfası ayrıca etkileşimli "Sipariş istatistikleri" panosunu (`home-stat-grid`) korur;
+yönetici/editör sayfası `AdminShell` içinde olduğundan kök `div.cd-page.cd-staff`'tır.
+
+**Doğrudan yönlendirme sözleşmesi (`src/lib/queryState.ts`):** anasayfadaki her kart, satır, bildirim ve aksiyon
+olayın gerçekleştiği yere gider; genel listeye bırakılmaz.
+- Liste ekranları `?tab=` ile ilgili sekmede açılır: müşteri `/siparislerim?tab=active|action|completed|cancelled`,
+  `/gorusmelerim?tab=today|upcoming|completed`; analizör `/analizor/islerim?tab=new|active|waiting|delivery|completed`,
+  `/analizor/gorusmeler?tab=…`; personel `…/siparisler?tab=action|active|completed|cancelled`.
+- Detay ekranları `?section=` ile ilgili bölümde açılır: müşteri `files|payment|messages|deliveries|appointments|invoice`,
+  personel `items|pricing|payment|messages|analyst|delivery|appointments|…`.
+- "Aktif analiz" kartı → aktif sekmesi, "Bekleyen işlem" → bekleyen/onay sekmesi, "Yaklaşan görüşme" → görüşmeler
+  yaklaşan sekmesi. Kart sayısı, gittiği sekmedeki sayıyla aynı olmalıdır.
+- `DashUpdates` ve bildirim menüsü satırı: üstte ne olduğu, altta sipariş numarası çipi (`.cd-code` /
+  `.notification-code`) + bağlam + zaman; tıklanınca o siparişin ilgili bölümü açılır.
+- Müşteri `Görüşmeler` sekmesi (`/gorusmelerim`, yetki `menu.gorusme`) analizör görüşmeler ekranının kalıbını kullanır.
+
+Kurallar `app-shell.css` içinde `.customer-shell` kapsamıyla tanımlıdır:
 
 - **Sayfa başlığı:** liste/katalog ekranları müşteri `Siparişlerim` kalıbını kullanır:
   `header.orders-hero > div > .orders-title (h1 + .orders-count) + p` açıklama, sağda `.orders-create`.

@@ -108,7 +108,7 @@ const analyzerPerms = new Set([
 ]);
 
 const customerPerms = new Set([
-  "menu.siparis","menu.egitim","menu.dashboard","menu.hizmet",
+  "menu.siparis","menu.egitim","menu.dashboard","menu.hizmet","menu.gorusme",
   "siparis.listele","siparis.goruntule","siparis.olustur","siparis.eft","siparis.kredi",
   "egitim.listele","egitim.goruntule","egitim.icerik",
   "diger.takvim",

@@ -21,7 +21,10 @@ type NotificationItem = {
   id: string;
   icon: NotificationIconName;
   title: string;
+  /** İlgili sipariş numarası; varsa başlığın altında ilk sırada gösterilir. */
+  code?: string;
   meta: string;
+  /** Olayın gerçekleştiği yer: liste sekmesi (`?tab=`) ya da sipariş bölümü (`?section=`). */
   href: string;
   read: boolean;
 };
@@ -33,46 +36,53 @@ type NotificationConfig = {
   allHref: string;
 };
 
+const customerOrder = "/siparislerim/DS260723008";
+const adminOrder = "/admin/siparisler/DS260723008";
+
 const notificationConfigs: Record<NotificationRole, NotificationConfig> = {
   musteri: {
     allHref: "/dashboard",
     items: [
-      { id: "musteri-dosya", icon: "file", title: "Raporunuza yeni dosya eklendi", meta: "Regresyon analizi · 18 dakika önce", href: "/siparislerim/DS260723008", read: false },
-      { id: "musteri-gorusme", icon: "calendar", title: "Görüşmeniz planlandı", meta: "24 Temmuz, 14:30 · Google Meet", href: "/siparislerim/DS260723008", read: false },
-      { id: "musteri-mesaj", icon: "message", title: "Uzmanınız mesaj gönderdi", meta: "Yüksek lisans tezi analizi · Dün", href: "/siparislerim/DS260723008", read: true },
-      { id: "musteri-teklif", icon: "card", title: "Ücret teklifiniz hazır", meta: "Güç analizi danışmanlığı · Dün", href: "/siparislerim/DS260723008", read: true },
+      { id: "musteri-dosya", icon: "file", title: "Raporunuza yeni dosya eklendi", code: "SA260721001", meta: "Regresyon analizi · 18 dakika önce", href: `${customerOrder}?section=deliveries`, read: false },
+      { id: "musteri-gorusme", icon: "calendar", title: "Görüşmeniz planlandı", code: "SA260723002", meta: "24 Temmuz, 14:30 · Google Meet", href: "/gorusmelerim?tab=upcoming", read: false },
+      { id: "musteri-mesaj", icon: "message", title: "Uzmanınız mesaj gönderdi", code: "SA260723002", meta: "Yüksek lisans tezi analizi · Dün", href: `${customerOrder}?section=messages`, read: true },
+      { id: "musteri-teklif", icon: "card", title: "Ücret teklifiniz hazır", code: "DS260723008", meta: "Güç analizi danışmanlığı · Dün", href: `${customerOrder}?section=payment`, read: true },
     ],
   },
   analizor: {
     allHref: "/analizor/islerim",
     items: [
-      { id: "analizor-is", icon: "file", title: "Yeni bir iş size atandı", meta: "Power ve örneklem analizi · 8 dakika önce", href: "/analizor/islerim", read: false },
-      { id: "analizor-gorusme", icon: "calendar", title: "Görüşmeniz yaklaşıyor", meta: "Bugün 14:30 · Kerem Murat", href: "/analizor/gorusmeler", read: false },
-      { id: "analizor-mesaj", icon: "message", title: "Müşteri yeni yanıt gönderdi", meta: "SA260803014 · 36 dakika önce", href: "/analizor/islerim", read: true },
-      { id: "analizor-teslim", icon: "bell", title: "Teslim süresi yaklaşıyor", meta: "2 çalışma bugün teslim edilecek", href: "/analizor/takvim", read: true },
+      { id: "analizor-is", icon: "file", title: "Yeni bir iş size atandı", code: "PA260802006", meta: "Power ve örneklem analizi · 8 dakika önce", href: "/analizor/islerim/PA260802006", read: false },
+      { id: "analizor-gorusme", icon: "calendar", title: "Görüşmeniz yaklaşıyor", code: "SA260803014", meta: "Bugün 14:30 · Kerem Murat", href: "/analizor/islerim/SA260803014?section=appointments", read: false },
+      { id: "analizor-mesaj", icon: "message", title: "Müşteri yeni yanıt gönderdi", code: "SA260803014", meta: "Kerem Murat · 36 dakika önce", href: "/analizor/islerim/SA260803014?section=messages", read: true },
+      { id: "analizor-teslim", icon: "bell", title: "Teslim süresi yaklaşıyor", meta: "2 çalışma bugün teslim edilecek", href: "/analizor/islerim?tab=delivery", read: true },
     ],
   },
   asistan: {
     allHref: "/asistan",
     items: [
-      { id: "asistan-teslim", icon: "bell", title: "Teslim süresi geçen siparişler var", meta: "10 sipariş kontrol bekliyor", href: "/asistan", read: false },
-      { id: "asistan-yanit", icon: "message", title: "Yeni müşteri yanıtları alındı", meta: "3 yazışma işlem bekliyor", href: "/asistan", read: false },
-      { id: "asistan-ek-analiz", icon: "file", title: "Ek analiz talepleri güncellendi", meta: "53 açık talep bulunuyor", href: "/asistan", read: true },
-      { id: "asistan-takvim", icon: "calendar", title: "Bugünün iş planı hazır", meta: "14 açık görev", href: "/asistan", read: true },
+      { id: "asistan-teslim", icon: "bell", title: "Teslim süresi geçen siparişler var", meta: "10 sipariş kontrol bekliyor", href: "/asistan/siparisler?tab=action", read: false },
+      { id: "asistan-yanit", icon: "message", title: "Müşteri yeni yanıt gönderdi", code: "SA260803014", meta: "Kerem Murat · 12 dakika önce", href: "/asistan/siparisler/SA260803014?section=messages", read: false },
+      { id: "asistan-odeme", icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/asistan/siparisler/DS260731008?section=payment", read: true },
+      { id: "asistan-takvim", icon: "calendar", title: "Bugünün iş planı hazır", meta: "14 açık görev", href: "/asistan/yonetim/gorev-listesi", read: true },
     ],
   },
   admin: {
     allHref: "/admin",
     items: [
-      { id: "admin-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", meta: "İstatistiksel veri analizi · 5 dakika önce", href: "/admin/siparisler", read: false },
-      { id: "admin-odeme", icon: "card", title: "Ödeme bildirimi bekliyor", meta: "Dekont kontrolü gerekli · 14 dakika önce", href: "/admin/siparisler", read: false },
+      { id: "admin-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260731014", meta: "İstatistiksel veri analizi · 5 dakika önce", href: adminOrder, read: false },
+      { id: "admin-odeme", icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", meta: "Dekont kontrolü gerekli · 14 dakika önce", href: `${adminOrder}?section=payment`, read: false },
       { id: "admin-kullanici", icon: "bell", title: "Yeni kullanıcı kaydı", meta: "Müşteri hesabı · 1 saat önce", href: "/admin/kullanici-yonetimi", read: true },
-      { id: "admin-takvim", icon: "calendar", title: "Takvim ataması güncellendi", meta: "Analizör görüşmesi · Dün", href: "/admin/takvim", read: true },
+      { id: "admin-takvim", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", meta: "Analizör görüşmesi · Dün", href: `${adminOrder}?section=appointments`, read: true },
     ],
   },
   editor: {
     allHref: "/editor",
-    items: [],
+    items: [
+      { id: "editor-siparis", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260807003", meta: "İstatistiksel veri analizi · 5 dakika önce", href: "/editor/siparisler/SA260807003", read: false },
+      { id: "editor-odeme", icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", meta: "Dekont kontrolü bekliyor · 40 dakika önce", href: "/editor/siparisler/DS260731008?section=payment", read: false },
+      { id: "editor-teslim", icon: "file", title: "Analizör teslimat dosyası ekledi", code: "SA260801009", meta: "Regresyon analizi · Dün", href: "/editor/siparisler/SA260801009?section=delivery", read: true },
+    ],
   },
 };
 
@@ -148,7 +158,7 @@ export function NotificationMenu({ role = "musteri" }: { role?: NotificationRole
                 onClick={() => { markRead(notification.id); setOpen(false); }}
               >
                 <span className="notification-icon"><NotificationMenuIcon name={notification.icon} /></span>
-                <span className="notification-text"><strong>{notification.title}</strong><small>{notification.meta}</small></span>
+                <span className="notification-text"><strong>{notification.title}</strong><small>{notification.code && <b className="notification-code">{notification.code}</b>}{notification.meta}</small></span>
                 {!notification.read && <span className="notification-unread-dot" aria-hidden="true" />}
               </Link>
             ))}

@@ -57,7 +57,7 @@
 .next-meeting-card > div > small { color:var(--blue); font-size:.52rem; font-weight:850; letter-spacing:.1em; }
 .next-meeting-card > div > strong { color:var(--navy); font-size:.76rem; }
 .next-meeting-card > div > p { margin:0; color:#7b8c99; font-size:.59rem; }
-.next-meeting-card > button { min-height:39px; padding:0 .75rem; display:flex; align-items:center; gap:.35rem; border:0; border-radius:8px; background:var(--navy); color:#fff; font-size:.63rem; font-weight:800; white-space:nowrap; }
+.next-meeting-card > :is(button,a) { min-height:39px; padding:0 .75rem; display:flex; align-items:center; gap:.35rem; border:0; border-radius:8px; background:var(--navy); color:#fff; font-size:.63rem; font-weight:800; white-space:nowrap; }
 .meetings-workspace { margin-top:1rem; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(340px,.65fr); align-items:start; gap:1rem; }
 .meeting-schedule,.meeting-calendar-card { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:0 8px 25px rgba(19,43,70,.035); }
 .meeting-schedule > header { min-height:78px; padding:1.2rem 1.4rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
@@ -78,10 +78,10 @@
 .meeting-time span { display:grid; gap:.18rem; }
 .meeting-time strong { color:var(--navy); font-size:.7rem; }
 .meeting-time small { color:#8998a5; font-size:.56rem; }
-.meeting-schedule-row > button { min-height:37px; padding:0 .7rem; display:flex; align-items:center; gap:.35rem; border:1px solid var(--line); border-radius:7px; background:#fff; color:#50697c; font-size:.61rem; font-weight:800; white-space:nowrap; }
-.meeting-schedule-row > button.primary { border-color:var(--navy); background:var(--navy); color:#fff; }
-.meeting-schedule-row > button:hover { border-color:#9eb8c8; color:var(--blue); }
-.meeting-schedule-row > button.primary:hover { background:var(--navy-deep); color:#fff; }
+.meeting-schedule-row > :is(button,a) { min-height:37px; padding:0 .7rem; display:flex; align-items:center; gap:.35rem; border:1px solid var(--line); border-radius:7px; background:#fff; color:#50697c; font-size:.61rem; font-weight:800; white-space:nowrap; }
+.meeting-schedule-row > :is(button,a).primary { border-color:var(--navy); background:var(--navy); color:#fff; }
+.meeting-schedule-row > :is(button,a):hover { border-color:#9eb8c8; color:var(--blue); }
+.meeting-schedule-row > :is(button,a).primary:hover { background:var(--navy-deep); color:#fff; }
 .meeting-calendar-card { padding:1.35rem; position:sticky; top:88px; }
 .meeting-calendar-card .weekdays { margin-top:1.1rem; }
 .meeting-calendar-card .calendar-grid { margin-top:.65rem; }
@@ -221,10 +221,10 @@
   .analyst-work-row .order-state,.analyst-work-row .delivery-cell,.analyst-work-row .progress-cell { grid-column:1; }
   .analyst-work-row > .context-action { grid-column:2; grid-row:2/5; align-self:center; }
   .next-meeting-card { grid-template-columns:auto 1fr; }
-  .next-meeting-card > button { grid-column:1/-1; justify-content:center; }
+  .next-meeting-card > :is(button,a) { grid-column:1/-1; justify-content:center; }
   .meeting-schedule-row { grid-template-columns:auto 1fr; padding:1rem; }
   .meeting-time { grid-column:2; }
-  .meeting-schedule-row > button { grid-column:1/-1; justify-content:center; }
+  .meeting-schedule-row > :is(button,a) { grid-column:1/-1; justify-content:center; }
   .analyst-calendar-hero { align-items:flex-start; flex-direction:column; }
   .calendar-hero-actions { width:100%; align-items:stretch; flex-direction:column; }
   .calendar-hero-actions > div button { flex:1; }

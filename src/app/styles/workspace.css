@@ -986,3 +986,21 @@ button:focus-visible,a:focus-visible { outline:3px solid #69b9dc; outline-offset
 .customer-shell > main.dashboard.cd-page { grid-template-rows:none; grid-auto-rows:max-content; align-content:start; }
 .customer-shell .cd-page > * { min-height:auto; }
 .customer-shell .cd-learning .cd-progress small { color:#6b7280; font-weight:600; }
+
+/* ===== Rol anasayfaları (ortak `DashboardParts`): müşteri dilinin analizör/asistan/editör/yönetici uyarlaması. ===== */
+.customer-shell .cd-stats.cd-stats-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.customer-shell .cd-tone-green { --cd-tone:#287a55; --cd-soft:#e6f5ec; }
+.customer-shell .cd-tone-red { --cd-tone:#c85a51; --cd-soft:#fff3f2; }
+.customer-shell .cd-updates .fav-copy small { display:flex; flex-wrap:wrap; align-items:center; gap:.1rem .45rem; }
+.customer-shell .cd-code { padding:.05rem .4rem; border-radius:5px; background:#eaf4f8; color:#1775a9; font-size:.72rem; font-weight:650; letter-spacing:.01em; }
+.customer-shell .cd-updates li { position:relative; }
+.customer-shell .cd-updates li.cd-unread::before { content:""; width:6px; height:6px; position:absolute; top:50%; left:.4rem; border-radius:99px; background:#1775a9; transform:translateY(-50%); }
+/* Yönetici/editör anasayfası AdminShell içinde: kabuk `main` değil, içteki `.cd-page` kaydırılır. */
+.customer-shell .admin-dash > .cd-page,.customer-shell .cd-page.cd-staff { padding-top:.35rem; }
+@media (max-width:1100px) { .customer-shell .cd-stats.cd-stats-4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:760px) { .customer-shell .cd-stats.cd-stats-4 { grid-template-columns:1fr; } }
+.customer-shell .cd-plan { display:flex; flex-direction:column; }
+.customer-shell .cd-plan .fav-list { flex:1; }
+.customer-shell .cd-plan-count { color:#132b46; font-size:1.25rem; font-weight:650; letter-spacing:-.02em; }
+.customer-shell .cd-plan-foot { padding:.9rem 1.1rem 1rem; border-top:1px solid #eef0f3; }
+.customer-shell .cd-plan-foot .cd-progress u { background:#287a55; }

@@ -4,12 +4,22 @@ import Link from "next/link";
 import { useState } from "react";
 import { AdminShell, useDataHidden } from "./AdminShell";
 import { TimeGreeting } from "../components/TimeGreeting";
+import { DashHead, DashStats, DashUpdates, TaskPlanCard, type DashIconName, type DashTone, type DashUpdate } from "../components/home/DashboardParts";
 
-const pulse = [
-  { label: "Teslim tarihi geçen", value: "13" },
-  { label: "Ücretlendirme bekleyen", value: "1" },
-  { label: "Havale onayı", value: "0" },
-  { label: "Cevap bekleyen", value: "0" },
+const D = "/admin/siparisler/DS260723008";
+
+const pulse: { value: string; label: string; href: string; icon: DashIconName; tone?: DashTone }[] = [
+  { value: "13", label: "Teslim tarihi geçen", href: "/admin/siparisler?tab=active", icon: "clock", tone: "red" },
+  { value: "1", label: "Ücretlendirme bekleyen", href: "/admin/siparisler?tab=action", icon: "card", tone: "amber" },
+  { value: "0", label: "Havale onayı", href: "/admin/siparisler?tab=action", icon: "check", tone: "green" },
+  { value: "0", label: "Cevap bekleyen", href: "/admin/siparisler?tab=active", icon: "message" },
+];
+
+const updates: DashUpdate[] = [
+  { id: "order", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260731014", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: D, unread: true },
+  { id: "payment", icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", context: "Dekont kontrolü gerekli", when: "14 dakika önce", href: `${D}?section=payment`, unread: true },
+  { id: "user", icon: "users", title: "Yeni kullanıcı kaydı", context: "Müşteri hesabı", when: "1 saat önce", href: "/admin/kullanici-yonetimi" },
+  { id: "calendar", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", context: "Analizör görüşmesi", when: "Dün", href: `${D}?section=appointments` },
 ];
 
 type Task = { title: string; meta: string; urgent?: boolean };
@@ -47,11 +57,12 @@ const taskGroups: { key: string; title: string; tone: string; items: Task[] }[] 
 ];
 
 type OrderItem = { code: string; title: string; who: string; when: string; urgent?: boolean };
-type StatGroup = { id: string; label: string; hint: string; href: string; items: OrderItem[] };
+type StatGroup = { id: string; label: string; hint: string; href: string; section?: string; items: OrderItem[] };
 
 const statGroups: StatGroup[] = [
   {
     id: "due",
+    section: "overview",
     label: "Teslim edilecekler",
     hint: "Teslim tarihi yaklaşan",
     href: "/admin/siparisler",
@@ -65,6 +76,7 @@ const statGroups: StatGroup[] = [
   },
   {
     id: "late",
+    section: "analyst",
     label: "Teslim tarihi geçen",
     hint: "Süresi dolmuş sipariş",
     href: "/admin/siparisler",
@@ -77,6 +89,7 @@ const statGroups: StatGroup[] = [
   },
   {
     id: "price",
+    section: "pricing",
     label: "Ücretlendirilecekler",
     hint: "Teklif bekleyen talep",
     href: "/admin/siparisler",
@@ -86,6 +99,7 @@ const statGroups: StatGroup[] = [
   },
   {
     id: "transfer-order",
+    section: "payment",
     label: "Havale onayı",
     hint: "Sipariş",
     href: "/admin/siparisler",
@@ -100,6 +114,7 @@ const statGroups: StatGroup[] = [
   },
   {
     id: "extra-free",
+    section: "pricing",
     label: "Ek analiz",
     hint: "Ücretsiz",
     href: "/admin/siparisler",
@@ -110,6 +125,7 @@ const statGroups: StatGroup[] = [
   },
   {
     id: "extra-paid",
+    section: "pricing",
     label: "Ek analiz",
     hint: "Ücretli",
     href: "/admin/siparisler",
@@ -120,6 +136,7 @@ const statGroups: StatGroup[] = [
   },
   {
     id: "reply",
+    section: "messages",
     label: "Cevap bekleyen",
     hint: "Yazışması açık sipariş",
     href: "/admin/siparisler",
@@ -133,55 +150,20 @@ export default function AdminHomePage() {
 
 function AnalysisHome() {
   const hidden = useDataHidden();
+  const count = (key: string) => taskGroups.find((group) => group.key === key)?.items.length ?? 0;
 
   return (
-    <div className="admin-home">
-      <section className="daily-brief admin-brief">
-        <div className="brief-copy">
-          <p className="eyebrow light">CUMA · 31 TEMMUZ 2026</p>
-          <h1><TimeGreeting name="Kerem" /></h1>
-          <p>Sipariş, görüşme, eğitim ve ekip bugün aynı panelde.</p>
-        </div>
-        <div className="brief-stats" aria-label="Günün özeti">
-          {pulse.map((item) => <div key={item.label}><strong>{hidden ? "•••" : item.value}</strong><span>{item.label}</span></div>)}
-        </div>
+    <div className="cd-page cd-staff admin-home">
+      <DashHead date="Cuma, 31 Temmuz 2026" title={<TimeGreeting name="Kerem" />} summary={hidden ? "Veriler gizlendi." : <>Bugün <strong>13 teslimi geçen sipariş</strong> ve <strong>1 ücretlendirme</strong> bekliyor.</>} action={{ label: "Siparişler", href: "/admin/siparisler", icon: "file" }} />
+      <DashStats label="Günün özeti" items={pulse.map((item) => ({ ...item, value: hidden ? "•••" : item.value }))} />
+
+      <section className="cd-grid">
+        {hidden ? <section className="fav-card"><p className="home-detail-empty">Veriler gizlendi.</p></section> : <DashUpdates id="admin-updates-title" items={updates} />}
+        <TaskPlanCard id="admin-plan-title" href="/admin/gorev-isleri/gorev-listesi" counts={hidden ? { todo: 0, doing: 0, done: 0 } : { todo: count("todo"), doing: count("doing"), done: count("done") }} note={hidden ? "Veriler gizlendi." : `${count("todo")} görevin ${taskGroups[0].items.filter((item) => item.urgent).length} tanesi acil.`} />
       </section>
 
-      <TaskRow hidden={hidden} />
       <StatBoard hidden={hidden} />
     </div>
-  );
-}
-
-function TaskRow({ hidden }: { hidden: boolean }) {
-  return (
-    <section className="home-band" aria-label="Görevler">
-      <div className="home-band-title">
-        <h2>Görevler</h2>
-        <Link href="/admin/gorev-isleri/gorev-listesi">Tüm görevler</Link>
-      </div>
-      <div className="home-task-row">
-        {taskGroups.map((group) => (
-          <article key={group.key} className="analytics-card home-task-card">
-            <div className="home-task-top">
-              <h3><i style={{ background: group.tone }} />{group.title}</h3>
-              <strong>{hidden ? "•" : group.items.length}</strong>
-            </div>
-            <ul>
-              {group.items.map((item) => (
-                <li key={item.title + item.meta}>
-                  <Link href="/admin/gorev-isleri/gorev-listesi">
-                    <b>{item.title}</b>
-                    <small>{hidden ? "Gizli" : item.meta}</small>
-                  </Link>
-                  {item.urgent && !hidden && <WarnIcon label="Teslim tarihi yakın" />}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -235,7 +217,7 @@ function StatBoard({ hidden }: { hidden: boolean }) {
             {urgentCount > 0 && <li className="home-sheet-note">{urgentCount} kaydın teslimi bugün ya da geçmiş.</li>}
             {group.items.map((item) => (
               <li key={item.code}>
-                <Link href={group.href}>
+                <Link href={group.section ? `${D}?section=${group.section}` : group.href}>
                   <b>{item.title}</b>
                   <small>{item.code} · {item.who}</small>
                 </Link>

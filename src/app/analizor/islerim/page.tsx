@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
+import { pickParam, useParamState, type PageSearchParams } from "../../../lib/queryState";
 import { NotificationMenu } from "../../components/NotificationMenu";
 import { ProfileMenu } from "../../components/ProfileMenu";
 import { WorkspaceNav } from "../../components/WorkspaceNav";
@@ -51,8 +52,8 @@ const filters: { key: WorkFilter; label: string }[] = [
   { key: "waiting", label: "Yanıt bekleyen" }, { key: "delivery", label: "Teslime yakın" }, { key: "completed", label: "Tamamlanan" },
 ];
 
-export default function AnalystWorksPage() {
-  const [filter, setFilter] = useState<WorkFilter>("all");
+export default function AnalystWorksPage({ searchParams }: { searchParams: PageSearchParams }) {
+  const [filter, setFilter] = useParamState<WorkFilter>(pickParam(use(searchParams).tab, filters.map(item => item.key), "all"));
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("urgent");
 

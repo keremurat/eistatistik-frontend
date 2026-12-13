@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
+import { pickParam, useParamState, type PageSearchParams } from "../../../lib/queryState";
 import { WorkspaceNav } from "../../components/WorkspaceNav";
 import { NotificationMenu } from "../../components/NotificationMenu";
 import { ProfileMenu } from "../../components/ProfileMenu";
@@ -56,8 +57,8 @@ const calendarDays = [
   { day: 1, muted: true }, { day: 2, muted: true }, { day: 3, muted: true }, { day: 4, muted: true }, { day: 5, muted: true }, { day: 6, muted: true },
 ];
 
-export default function AnalystMeetingsPage() {
-  const [filter, setFilter] = useState<MeetingFilter>("all");
+export default function AnalystMeetingsPage({ searchParams }: { searchParams: PageSearchParams }) {
+  const [filter, setFilter] = useParamState<MeetingFilter>(pickParam(use(searchParams).tab, filters.map(item => item.key), "all"));
   const [query, setQuery] = useState("");
   const [selectedDay, setSelectedDay] = useState(4);
 

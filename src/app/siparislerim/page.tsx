@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ProfileMenu } from "../components/ProfileMenu";
@@ -8,6 +8,7 @@ import { NotificationMenu } from "../components/NotificationMenu";
 import { BrandLogo } from "../components/BrandLogo";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 import { SystemDropdown } from "../components/SystemDropdown";
+import { pickParam, useParamState, type PageSearchParams } from "../../lib/queryState";
 
 type IconName = "arrow" | "bell" | "book" | "calendar" | "chevron" | "clock" | "file" | "home" | "message" | "more" | "plus" | "search" | "spark";
 type OrderStatus = "action" | "active" | "completed" | "cancelled";
@@ -59,8 +60,18 @@ const tabs: { key: Tab; label: string }[] = [
   { key: "completed", label: "Teslim edilen" }, { key: "cancelled", label: "İptal edilen" },
 ];
 
-export default function OrdersPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("all");
+/** Satır aksiyonu, sipariş detayında işin yapıldığı bölümü açar. */
+const actionSection: Record<string, string | undefined> = {
+  "Teklifi incele": "payment",
+  "Görüşmeye katıl": "appointments",
+  "Dosyaları aç": "deliveries",
+  "Belgeyi aç": "invoice",
+};
+
+const tabKeys: Tab[] = ["all", "active", "action", "completed", "cancelled"];
+
+export default function OrdersPage({ searchParams }: { searchParams: PageSearchParams }) {
+  const [activeTab, setActiveTab] = useParamState<Tab>(pickParam(use(searchParams).tab, tabKeys, "all"));
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
 
@@ -155,7 +166,7 @@ function OrderGroup({ title, eyebrow, orders: groupOrders, subdued = false, ungr
             <div className="order-identity"><span className="order-file"><Icon name="file" size={18} /></span><span><strong>{order.title}</strong><small>{order.code} · {order.created}</small></span></div>
             <div className="order-state"><span className={`state-dot ${order.status}`} /><span><strong>{order.statusLabel}</strong><small>{order.detail}</small></span></div>
             <div className="delivery-cell"><Icon name="clock" size={16} /><span><strong>{order.delivery}</strong><small>Siparişte seçilen süre</small></span></div>
-            <div className="order-actions"><Link href="/siparislerim/DS260723008" className={order.status === "action" ? "context-action primary" : "context-action"}>{order.action}<Icon name="arrow" size={15} /></Link><button className="more-action" aria-label={`${order.title} diğer işlemler`}><Icon name="more" size={19} /></button></div>
+            <div className="order-actions"><Link href={`/siparislerim/DS260723008${actionSection[order.action] ? `?section=${actionSection[order.action]}` : ""}`} className={order.status === "action" ? "context-action primary" : "context-action"}>{order.action}<Icon name="arrow" size={15} /></Link><button className="more-action" aria-label={`${order.title} diğer işlemler`}><Icon name="more" size={19} /></button></div>
           </article>
         ))}
       </div>

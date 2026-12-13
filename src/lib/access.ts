@@ -32,6 +32,7 @@ const staffSections: [string, string][] = [
 
 const customerRoutes: [string, string][] = [
   ["/siparislerim", "menu.siparis"],
+  ["/gorusmelerim", "menu.gorusme"],
   ["/yeni-analiz-talebi", "siparis.olustur"],
   ["/hizmetler", "menu.hizmet"],
   ["/egitimler", "menu.egitim"],

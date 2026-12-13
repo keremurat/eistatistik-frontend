@@ -6,7 +6,8 @@ import { ProfileMenu } from "../../components/ProfileMenu";
 import { NotificationMenu } from "../../components/NotificationMenu";
 import { BrandLogo } from "../../components/BrandLogo";
 import { WorkspaceNav } from "../../components/WorkspaceNav";
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
+import { pickParam, useParamState, type PageSearchParams } from "../../../lib/queryState";
 import { copyText } from "../../utils/clipboard";
 import { useToast } from "../../components/ToastProvider";
 
@@ -106,8 +107,10 @@ function FileTypeIcon({ filename }: { filename: string }) {
   );
 }
 
-export default function OrderDetailPage() {
-  const [section, setSection] = useState<Section>("overview");
+const sectionKeys: Section[] = ["overview", "files", "payment", "messages", "deliveries", "appointments", "invoice", "extra"];
+
+export default function OrderDetailPage({ searchParams }: { searchParams: PageSearchParams }) {
+  const [section, setSection] = useParamState<Section>(pickParam(use(searchParams).section, sectionKeys, "overview"));
   const [paymentMethod, setPaymentMethod] = useState<"transfer" | "card">("transfer");
   const isDelivered = false;
   const visibleNav = isDelivered ? [...navItems, { key: "extra" as Section, label: "Ek analiz", icon: "spark" as IconName }] : navItems;

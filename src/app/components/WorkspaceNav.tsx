@@ -23,6 +23,7 @@ export function WorkspaceNav({ kind }: { kind: "customer" | "analyst" }) {
   return <nav className="main-nav" aria-label="Ana navigasyon">
     {can("menu.dashboard") && <Link className={pathname === "/dashboard" ? "active" : ""} href="/dashboard"><CustomerNavIcon name="overview" />Genel bakış</Link>}
     {can("menu.siparis") && <Link className={pathname.startsWith("/siparislerim") ? "active" : ""} href="/siparislerim"><CustomerNavIcon name="orders" />Siparişlerim</Link>}
+    {can("menu.gorusme") && <Link className={pathname.startsWith("/gorusmelerim") ? "active" : ""} href="/gorusmelerim"><CustomerNavIcon name="meetings" />Görüşmeler</Link>}
     {can("menu.egitim") && <CustomerEducationMenu />}
     {can("menu.hizmet") && <Link className={pathname.startsWith("/hizmetler") || pathname.startsWith("/yeni-analiz-talebi") ? "active" : ""} href="/hizmetler"><CustomerNavIcon name="services" />Hizmetler</Link>}
   </nav>;

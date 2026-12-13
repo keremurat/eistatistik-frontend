@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
+import { pickParam, useParamState, type PageSearchParams, type QueryValue } from "../../../lib/queryState";
 import { AdminShell } from "../AdminShell";
 import { kisiAdi } from "../../lib/nameFormat";
 import { useFavorites } from "../FavoritesContext";
@@ -491,13 +492,13 @@ function OrderContextMenu({ detailHref, isFavorite, isMessageClosed, onFavoriteT
 const FALLBACK_PER_PAGE = 6;   // masaüstü ölçümü hazır olana / mobilde kullanılır
 const ROW_HEIGHT = 64;         // .edu-table sabit satır yüksekliği (globals.css)
 
-export default function AdminOrdersPage() {
-  return <AdminShell><SharedOrdersList /></AdminShell>;
+export default function AdminOrdersPage({ searchParams }: { searchParams: PageSearchParams }) {
+  return <AdminShell><SharedOrdersList tab={use(searchParams).tab} /></AdminShell>;
 }
 
-export function SharedOrdersList({ basePath = "/admin/siparisler" }: { basePath?: string }) {
+export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { basePath?: string; tab?: QueryValue }) {
   const router = useRouter();
-  const [activeTab,      setActiveTab]      = useState<TabKey>("all");
+  const [activeTab,      setActiveTab]      = useParamState<TabKey>(pickParam(tab, tabs.map((item) => item.key), "all"));
   const [query,          setQuery]          = useState("");
   const [analystFilter,  setAnalystFilter]  = useState("all");
   const { isFav, toggle: toggleFav }         = useFavorites();
