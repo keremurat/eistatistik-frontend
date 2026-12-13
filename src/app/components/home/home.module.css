@@ -650,3 +650,14 @@
 .cmpCta a{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:0 1.4rem;border-radius:12px;background:#132b46;color:#fff;font-size:.92rem;font-weight:650;transition:background-color .2s ease}
 .cmpCta a:hover{background:#1775a9}
 @media(max-width:760px){.cmpWrap{overflow-x:auto;border-radius:18px}.cmpTable{min-width:620px;font-size:.85rem}.cmpTable thead th,.cmpTable tbody th,.cmpTable td{padding:.95rem 1rem}}
+
+/* Hizmet kartı hover: eski `.serviceCard:hover>a svg` kaydırması önizleme SVG'lerine uygulanmaz. */
+.services .serviceCard:hover>.serviceCardInner .serviceMedia svg{transform:none;transition:none}
+.services .serviceCard>.serviceCardInner .serviceOpen svg{transition:transform .2s ease}
+.services .serviceCard:hover>.serviceCardInner .serviceOpen svg{transform:translateX(2px)}
+/* Önizleme canlanması: halka değerine kadar dolar, faktör yükleri sırayla uzar. */
+@keyframes serviceArcDraw{from{stroke-dashoffset:89}to{stroke-dashoffset:0}}
+@keyframes serviceBarGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.services .serviceCard:hover [data-anim="arc"]{animation:serviceArcDraw 1.1s cubic-bezier(.22,1,.36,1)}
+.services .serviceCard:hover [data-anim="bar"]{transform-origin:left center;animation:serviceBarGrow .9s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){.services .serviceCard:hover [data-anim]{animation:none}}

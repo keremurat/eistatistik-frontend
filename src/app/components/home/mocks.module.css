@@ -67,7 +67,7 @@
 .finding{margin:.75em 0 0;padding:.6em .75em;border-left:.25em solid #489cea;border-radius:0 .6em .6em 0;background:#f4f5f6;color:#3f556a;font-size:.95em}
 
 .ring{position:relative;width:8.5em;height:8.5em;justify-self:center}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring svg{width:100%;height:100%}
 .ring circle{fill:none;stroke:#eef0f3;stroke-width:3.4}
 .ring .ringValue{stroke:#489cea;stroke-linecap:round}
 .ring > div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}

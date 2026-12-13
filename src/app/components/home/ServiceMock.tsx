@@ -100,10 +100,10 @@ function Scale() {
   return (
     <Window title="Güvenilirlik · Ölçek A" badge="AMOS">
       <div className={styles.split}>
-        <div className={styles.ring}><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" /><circle className={styles.ringValue} cx="18" cy="18" r="15" pathLength="100" strokeDasharray="89 100" /></svg><div><strong>.89</strong><small>Cronbach α</small></div></div>
+        <div className={styles.ring}><svg viewBox="0 0 36 36"><g transform="rotate(-90 18 18)"><circle cx="18" cy="18" r="15" /><circle className={styles.ringValue} data-anim="arc" cx="18" cy="18" r="15" pathLength="100" strokeDasharray="89 100" /></g></svg><div><strong>.89</strong><small>Cronbach α</small></div></div>
         <div className={styles.loadings}>
           <small>Faktör yükleri</small>
-          {items.map(([name, value]) => <div key={name}><span>{name}</span><i><u style={{ width: `${value * 100}%` }} /></i><b>{value.toFixed(2).slice(1)}</b></div>)}
+          {items.map(([name, value], index) => <div key={name}><span>{name}</span><i><u data-anim="bar" style={{ width: `${value * 100}%`, animationDelay: `${index * 70}ms` }} /></i><b>{value.toFixed(2).slice(1)}</b></div>)}
         </div>
       </div>
       <div className={styles.chips}><span>KMO = .87</span><span>CFI = .96</span><span className={styles.ok}>RMSEA = .048</span></div>
