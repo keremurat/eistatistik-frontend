@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { notFound, usePathname, useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import { MaskedNum } from "../AdminShell";
 import { DatePicker } from "../../components/DatePicker";
@@ -12,11 +12,22 @@ import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
 import { copyText } from "../../utils/clipboard";
 import { useFavorites } from "../FavoritesContext";
-import { saveOrderDiscount, saveOrderTask } from "../orderActionData";
 import { cssRect } from "../../../lib/uiZoom";
 import { NavCaret } from "../../components/NavCaret";
 import { useFeature } from "@/lib/features";
 import { useParamState } from "@/lib/queryState";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import {
+  confirmOrderPayment, createAnalystAssignment, createOrderAppointment, createOrderDelivery, createOrderDiscountCode, createOrderNote, createOrderTask,
+  dayAndMonth, deleteOrderTask, demoAppointments, demoAssignableAnalysts, demoAssignees, demoAssignments, demoFiles, demoMessages, demoNotes,
+  demoOrderDetail, demoPayment, demoSettings, demoTasks, formatAmount, formatDate, formatDay, formatDayTime, formatFileSize, formatShortDayTime,
+  formatTime, getOrderDetail, getOrderPayment, getOrderSettings, isToday, isoToTrDate, listAnalystAssignments, listAssignableAnalysts,
+  listOrderAppointments, listOrderFiles, listOrderMessages, listOrderNotes, listOrderTasks, listTaskAssignees, parseTrAmount, sendOrderMessage,
+  trDateToIso, updateOrderPrice, updateOrderSettings, uploadOrderFiles,
+  type AnalystAssignment, type OrderAppointment, type OrderDetail, type OrderFile, type OrderMessage, type OrderNote, type OrderSettings,
+  type OrderStatusGroup, type OrderTask,
+} from "@/lib/api/orders";
 
 type AdminSection = "overview" | "settings" | "items" | "pricing" | "payment" | "messages" | "results" | "analyst" | "delivery" | "notes" | "appointments";
 type IconName = "arrow" | "assign" | "back" | "card" | "chart" | "check" | "chevron" | "clock" | "cloudUp" | "copy" | "download" | "eye" | "file" | "invoice" | "link" | "list" | "message" | "note" | "package" | "percent" | "plus" | "search" | "settings" | "star" | "tag" | "upload" | "user" | "video" | "x";
@@ -120,27 +131,15 @@ const adminSidebarItems = sidebarItems;
 const analystSidebarItems = sidebarItems.filter((item) => ["overview", "items", "messages", "results", "delivery", "notes", "appointments"].includes(item.key));
 const staffSidebarItems = sidebarItems.filter((item) => item.key !== "settings");
 
-// Süreç adımları (design.md §5): tamamlanan ve süren her adımın altında gerçekleştiği tarih ve saat yazar;
-// henüz gelmemiş adımda bekleme durumu ya da planlanan tarih gösterilir.
-const timelineSteps = [
-  { label: "Sipariş Verildi",  sub: "31 Tem · 09:02",          state: "done"    as const },
-  { label: "Ücret Belirlendi", sub: "31 Tem · 09:18",          state: "done"    as const },
-  { label: "Ödeme Yapıldı",   sub: "31 Tem · 11:40",          state: "done"    as const },
-  { label: "Yapılıyor",       sub: "1 Ağu · 10:05",           state: "current" as const },
-  { label: "Yapıldı",         sub: "Bekleniyor",              state: ""        as const },
-  { label: "Teslim Edildi",   sub: "Planlanan · 6 Ağu",       state: ""        as const },
-];
+const DOT: Record<OrderStatusGroup, string> = { action: "state-dot action", active: "state-dot", completed: "state-dot completed", cancelled: "state-dot cancelled" };
+const T_STATUS: Record<OrderStatusGroup, string> = { action: "t-status action", active: "t-status active", completed: "t-status completed", cancelled: "t-status cancelled" };
 
-const assigneeOptions = [
-  { value: "KEREM MURAT", label: "Kerem Murat" },
-  { value: "NACİ YILMAZ", label: "Naci Yılmaz" },
-  { value: "SÜMEYYE İNAN", label: "Sümeyye İnan" },
-  { value: "MEHMET MEŞE", label: "Mehmet Meşe" },
-  { value: "ALİHSAN ŞÜKÜR", label: "Alihsan Şükür" },
-  { value: "EMRE KAYA", label: "Emre Kaya" },
-];
+function openFile(file: { url?: string | null }) {
+  if (file.url) window.open(file.url, "_blank", "noopener");
+}
 
 function DiscountModal({ orderCode, onClose, onSaved }: { orderCode: string; onClose: () => void; onSaved: (message: string) => void }) {
+  const toast = useToast();
   const [code, setCode] = useState(() => `${orderCode.slice(0, 4)}${Math.floor(1000 + Math.random() * 9000)}`);
   const [type, setType] = useState<"percentage" | "amount">("percentage");
   const [value, setValue] = useState("10");
@@ -149,9 +148,10 @@ function DiscountModal({ orderCode, onClose, onSaved }: { orderCode: string; onC
   function save() {
     const numericValue = Number(value.replace(",", "."));
     if (!code.trim() || !Number.isFinite(numericValue) || numericValue <= 0 || !expiresAt) return;
-    saveOrderDiscount({ id: crypto.randomUUID(), orderCode, code: code.trim().toUpperCase(), type, value: numericValue, expiresAt, createdAt: new Date().toISOString() });
-    onSaved(`${code.trim().toUpperCase()} indirim kodu siparişe tanımlandı.`);
-    onClose();
+    const normalized = code.trim().toUpperCase();
+    createOrderDiscountCode(orderCode, { code: normalized, type, value: numericValue, expiresOn: trDateToIso(expiresAt) ?? expiresAt })
+      .then(() => { onSaved(`${normalized} indirim kodu siparişe tanımlandı.`); onClose(); })
+      .catch((error: Error) => toast.error(error.message));
   }
 
   const invalid = !code.trim() || Number(value.replace(",", ".")) <= 0 || !expiresAt;
@@ -175,6 +175,9 @@ function DiscountModal({ orderCode, onClose, onSaved }: { orderCode: string; onC
 }
 
 function AssignmentModal({ orderCode, orderTitle, onClose, onSaved }: { orderCode: string; orderTitle: string; onClose: () => void; onSaved: (message: string) => void }) {
+  const toast = useToast();
+  const assignees = useResource(() => listTaskAssignees(), [], { demoInitial: demoAssignees });
+  const assigneeOptions = (assignees.data ?? []).map((person) => ({ value: person.name.toLocaleUpperCase("tr"), label: person.name }));
   const [title, setTitle] = useState(`${orderCode} siparişini takip et`);
   const [assignee, setAssignee] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -182,9 +185,10 @@ function AssignmentModal({ orderCode, orderTitle, onClose, onSaved }: { orderCod
 
   function save() {
     if (!title.trim() || !assignee || !dueDate) return;
-    saveOrderTask({ id: crypto.randomUUID(), orderCode, title: title.trim(), assignee, dueDate, description: description.trim(), createdAt: new Date().toISOString() });
-    onSaved(`Görev ${assigneeOptions.find((item) => item.value === assignee)?.label ?? assignee} kullanıcısına atandı.`);
-    onClose();
+    const person = (assignees.data ?? []).find((item) => item.name.toLocaleUpperCase("tr") === assignee);
+    createOrderTask(orderCode, { title: title.trim(), assignee: { id: person?.id, name: person?.name ?? assignee }, dueOn: trDateToIso(dueDate), description: description.trim() })
+      .then(() => { onSaved(`Görev ${assigneeOptions.find((item) => item.value === assignee)?.label ?? assignee} kullanıcısına atandı.`); onClose(); })
+      .catch((error: Error) => toast.error(error.message));
   }
 
   return <div className="admin-modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -203,12 +207,24 @@ function AssignmentModal({ orderCode, orderTitle, onClose, onSaved }: { orderCod
   </div>;
 }
 
+type Audience = "admin" | "analizor" | "asistan" | "editor";
+
 /* ─── Paylaşılan sipariş detay çalışma alanı ──────────────────── */
-export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006", orderTitle = "Yetişkinlerde Oral Hijyen Davranışları, Algılanan Engeller ve Motivasyon: Kesitsel Bir Anket Çalışması" }: { audience?: "admin" | "analizor" | "asistan" | "editor"; orderCode?: string; orderTitle?: string }) {
+export function SharedOrderDetail({ audience = "admin", orderCode }: { audience?: Audience; orderCode: string }) {
+  const scope = audience === "analizor" ? "analyst" : "staff";
+  const state = useResource(() => getOrderDetail(orderCode, scope), [orderCode, scope], { demoInitial: () => demoOrderDetail(orderCode, scope) });
+  if (state.error && "status" in state.error && state.error.status === 404) notFound();
+  if (!state.data) return <div className="detail-page shared-order-detail order-detail"><ResourceStatus state={state} label="Sipariş" /></div>;
+  return <OrderDetailWorkspace audience={audience} order={state.data} />;
+}
+
+function OrderDetailWorkspace({ audience, order }: { audience: Audience; order: OrderDetail }) {
+  const orderCode = order.code;
+  const orderTitle = order.title;
   const params  = useSearchParams();
   const pathname = usePathname();
   const [paymentMethod, setPaymentMethod] = useState<"transfer" | "card">("transfer");
-  const [servicePrice, setServicePrice] = useState("7.700,00");
+  const [servicePrice, setServicePrice] = useState(order.price ? formatAmount(order.price, 2) : "");
   const [actionModal, setActionModal] = useState<"discount" | "assignment" | null>(null);
   const toast = useToast();
   const { isFav, toggle: toggleFavorite } = useFavorites();
@@ -240,13 +256,13 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
               <div>
                 <div className="detail-title-topline">
                   <Link className="back-link detail-hero-back" href={backHref}><Icon name="back" size={14} />{audience === "analizor" ? "İşlerime dön" : "Siparişlere dön"}</Link>
-                  <p className="eyebrow keep-case">{orderCode} · 04.08.2026 10:36</p>
+                  <p className="eyebrow keep-case">{orderCode} · {formatDayTime(order.updatedAt)}</p>
                 </div>
                 <h1>{orderTitle}</h1>
               </div>
             </div>
             <div className="admin-hero-meta">
-              <span className="admin-hero-status"><span className="state-dot" /><strong>Yapılıyor</strong></span>
+              <span className="admin-hero-status"><span className={DOT[order.statusGroup]} /><strong>{order.statusLabel}</strong></span>
               <span className="admin-hero-note">Siparişle ilgili detaylara sekmelere tıklayarak ulaşabilirsiniz.</span>
             </div>
           </div>
@@ -261,27 +277,30 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
           <aside className="detail-sidebar">
             <p>Sipariş menüsü</p>
             <nav>
-              {visibleSidebarItems.map((item) => (
-                <button key={item.key} className={section === item.key ? "active" : ""} onClick={() => setSection(item.key)}>
-                  <Icon name={item.icon} size={16} />{item.label}
-                  {item.badge ? <i>{item.badge}</i> : <span />}
-                </button>
-              ))}
+              {visibleSidebarItems.map((item) => {
+                const badge = item.key === "messages" ? order.unreadMessageCount : undefined;
+                return (
+                  <button key={item.key} className={section === item.key ? "active" : ""} onClick={() => setSection(item.key)}>
+                    <Icon name={item.icon} size={16} />{item.label}
+                    {badge ? <i>{badge}</i> : <span />}
+                  </button>
+                );
+              })}
             </nav>
           </aside>
 
           <section className="detail-content">
-            {section === "overview"  && <OverviewSection onSection={setSection} priceVisible={priceVisible} sections={visibleSidebarItems.map((item) => item.key)} />}
-            {audience === "admin" && section === "settings" && <SpecialSettingsSection orderTitle={orderTitle} />}
-            {section === "items"     && <FilesSection />}
-            {audience !== "analizor" && priceVisible && section === "pricing" && <PricingSection price={servicePrice} onSave={setServicePrice} />}
-            {audience !== "analizor" && priceVisible && section === "payment" && <PaymentSection method={paymentMethod} onMethod={setPaymentMethod} price={servicePrice} />}
-            {section === "messages"  && <MessagesSection />}
-            {section === "results"   && <AnalysisResultsSection />}
-            {audience !== "analizor" && section === "analyst" && <AnalystSection />}
-            {section === "delivery"  && <DeliverySection />}
-            {section === "notes"   && <NotesSection />}
-            {section === "appointments" && <AdminAppointmentsSection />}
+            {section === "overview"  && <OverviewSection order={order} onSection={setSection} priceVisible={priceVisible} sections={visibleSidebarItems.map((item) => item.key)} />}
+            {audience === "admin" && section === "settings" && <SpecialSettingsSection orderCode={orderCode} orderTitle={orderTitle} />}
+            {section === "items"     && <FilesSection orderCode={orderCode} />}
+            {audience !== "analizor" && priceVisible && section === "pricing" && <PricingSection orderCode={orderCode} price={servicePrice} onSave={setServicePrice} />}
+            {audience !== "analizor" && priceVisible && section === "payment" && <PaymentSection orderCode={orderCode} method={paymentMethod} onMethod={setPaymentMethod} price={servicePrice} />}
+            {section === "messages"  && <MessagesSection orderCode={orderCode} />}
+            {section === "results"   && <AnalysisResultsSection orderCode={orderCode} />}
+            {audience !== "analizor" && section === "analyst" && <AnalystSection order={order} />}
+            {section === "delivery"  && <DeliverySection orderCode={orderCode} />}
+            {section === "notes"   && <NotesSection orderCode={orderCode} />}
+            {section === "appointments" && <AdminAppointmentsSection orderCode={orderCode} />}
           </section>
         </div>
         {actionModal === "discount" && <DiscountModal orderCode={orderCode} onClose={() => setActionModal(null)} onSaved={toast.success} />}
@@ -291,21 +310,16 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
 }
 
 /* ─── Sipariş Ayrıntıları ─────────────────────────────────────── */
-function OverviewSection({ onSection, priceVisible, sections }: { onSection: (s: AdminSection) => void; priceVisible: boolean; sections: AdminSection[] }) {
-  const orderFiles = [
-    { name: "Çalışma Planı.docx", size: "0.02 MB" },
-    { name: "Makale 1.pdf",        size: "1.36 MB" },
-    { name: "Makale 2.pdf",        size: "8.95 MB" },
-    { name: "Çalışma Planı.docx", size: "0.02 MB" },
-  ];
+function OverviewSection({ order, onSection, priceVisible, sections }: { order: OrderDetail; onSection: (s: AdminSection) => void; priceVisible: boolean; sections: AdminSection[] }) {
+  const files = useResource(() => listOrderFiles(order.code, "request"), [order.code], { demoInitial: () => demoFiles(order.code, "request") });
   return (
     <div className="detail-stack">
       <section className="detail-panel">
         <div className="detail-timeline six-steps">
-          {timelineSteps.map((step) => (
-            <div key={step.label} className={step.state}>
+          {(order.timeline ?? []).map((step) => (
+            <div key={step.label} className={step.state === "pending" ? "" : step.state}>
               <span>{step.state === "done" && <Icon name="check" size={13} />}</span>
-              <strong>{step.label}</strong><small>{step.sub || " "}</small>
+              <strong>{step.label}</strong><small>{(step.at ? formatShortDayTime(step.at) : step.note) || " "}</small>
             </div>
           ))}
         </div>
@@ -313,29 +327,29 @@ function OverviewSection({ onSection, priceVisible, sections }: { onSection: (s:
 
       <section className="detail-panel">
         <dl className="detail-facts">
-          <div><dt>Müşteri Adı Soyadı</dt><dd className="order-detail-customer">ECE GÜNER</dd></div>
-          <div><dt>Sipariş Tarihi</dt><dd>31.07.2026</dd></div>
-          <div><dt>Teslimat Tarihi</dt><dd>06.08.2026</dd></div>
-          {priceVisible && <div><dt>Ücretlendirme</dt><dd className="order-detail-paid"><MaskedNum>7.700,00 TL (Ödendi)</MaskedNum></dd></div>}
-          <div><dt>Teslimat Şekli</dt><dd>Power analizi için tek bir teslimat şekli bulunmaktadır</dd></div>
-          <div><dt>Teslimat Süresi</dt><dd><MaskedNum>4 iş günü analiz süresi ve 5. iş günü sonu teslimat</MaskedNum></dd></div>
+          <div><dt>Müşteri Adı Soyadı</dt><dd className="order-detail-customer">{order.customer?.name ?? "—"}</dd></div>
+          <div><dt>Sipariş Tarihi</dt><dd>{formatDay(order.createdAt)}</dd></div>
+          <div><dt>Teslimat Tarihi</dt><dd>{isoToTrDate(order.deliveryDueOn) || "—"}</dd></div>
+          {priceVisible && order.price && <div><dt>Ücretlendirme</dt><dd className="order-detail-paid"><MaskedNum>{formatAmount(order.price, 2)} TL ({order.price.paid ? "Ödendi" : "Ödenmedi"})</MaskedNum></dd></div>}
+          <div><dt>Teslimat Şekli</dt><dd>{order.deliveryMethod ?? order.deliveryOption}</dd></div>
+          <div><dt>Teslimat Süresi</dt><dd><MaskedNum>{order.deliveryDuration ?? order.deliveryOption}</MaskedNum></dd></div>
         </dl>
       </section>
 
       <section className="detail-panel">
         <PanelHeading eyebrow="DOSYALAR" title="Sipariş Dosyaları" />
-        <div className="admin-files-grid">
-          {orderFiles.map((file, i) => (
-            <div key={i} className="admin-file-row">
+        {!files.data ? <ResourceStatus state={files} label="Dosyalar" /> : <div className="admin-files-grid">
+          {files.data.map((file, i) => (
+            <div key={`${file.id}-${i}`} className="admin-file-row">
               <FileTypeIcon filename={file.name} />
-              <div className="admin-file-info"><strong>{file.name}</strong><small>{file.size}</small></div>
+              <div className="admin-file-info"><strong>{file.name}</strong><small>{(file.size / (1024 * 1024)).toFixed(2)} MB</small></div>
               <div className="admin-file-btns">
-                <button aria-label="Önizle"><Icon name="eye" size={15} /></button>
-                <button aria-label="İndir"><Icon name="download" size={15} /></button>
+                <button aria-label="Önizle" onClick={() => openFile(file)}><Icon name="eye" size={15} /></button>
+                <button aria-label="İndir" onClick={() => openFile(file)}><Icon name="download" size={15} /></button>
               </div>
             </div>
           ))}
-        </div>
+        </div>}
       </section>
 
       <section className="detail-panel">
@@ -343,14 +357,14 @@ function OverviewSection({ onSection, priceVisible, sections }: { onSection: (s:
         <div className="order-detail-table-scroll">
           <table className="admin-table">
             <thead><tr><th>ID</th><th>Sipariş Kodu</th><th>Başlık</th>{priceVisible && <th>Ücret</th>}<th>Oluşturulma</th><th>Durum</th></tr></thead>
-            <tbody><tr>
-              <td>26737</td>
-              <td><strong className="order-detail-code">PA260731006</strong></td>
-              <td>Yetişkinlerde Oral Hijyen Davranışları, Algılanan Engeller ve Motivasyon</td>
-              {priceVisible && <td className="order-detail-numeric"><MaskedNum>7.700,00 TL</MaskedNum></td>}
-              <td>31.07.2026</td>
-              <td><span className="t-status active">Yapılıyor</span></td>
-            </tr></tbody>
+            <tbody>{(order.linkedOrders ?? []).map((linked) => <tr key={linked.code}>
+              <td>{linked.id ?? "—"}</td>
+              <td><strong className="order-detail-code">{linked.code}</strong></td>
+              <td>{linked.title}</td>
+              {priceVisible && <td className="order-detail-numeric"><MaskedNum>{linked.price ? `${formatAmount(linked.price, 2)} TL` : "—"}</MaskedNum></td>}
+              <td>{formatDay(linked.createdAt)}</td>
+              <td><span className={T_STATUS[linked.statusGroup]}>{linked.statusLabel}</span></td>
+            </tr>)}</tbody>
           </table>
         </div>
       </section>
@@ -373,23 +387,34 @@ const WORK_TYPES = ["Tez", "Makale", "Proje", "Derleme", "Seminer", "Sunum", "Ra
 const ORDER_STATUSES = ["Ücret Belirlendi", "Ödeme Yapıldı", "Yapılıyor", "Yapıldı", "Teslim Edildi", "Ek Analiz İstendi", "Transfer Onayı Bekliyor", "Transfer Reddedildi", "İptal Edildi"];
 const DELIVERY_TYPES = ["Program çıktıları", "Tablolaştırılmış sonuçlar", "Tablolar ve akademik yorum"];
 const DELIVERY_DURATIONS = ["12 saat"];
-const RELATED_ORDERS = ["PA260731006 · Yetişkinlerde Oral Hijyen Davranışları", "SA260723002 · Yüksek lisans tezi veri analizi"];
 
-function SpecialSettingsSection({ orderTitle }: { orderTitle: string }) {
+function SpecialSettingsSection({ orderCode, orderTitle }: { orderCode: string; orderTitle: string }) {
+  const state = useResource(() => getOrderSettings(orderCode), [orderCode], { demoInitial: demoSettings });
+  if (!state.data) return <div className="detail-stack special-settings"><ResourceStatus state={state} label="Özel ayarlar" /></div>;
+  return <SpecialSettingsForm orderCode={orderCode} orderTitle={orderTitle} settings={state.data} />;
+}
+
+function SpecialSettingsForm({ orderCode, orderTitle, settings }: { orderCode: string; orderTitle: string; settings: OrderSettings }) {
   const toast = useToast();
-  const [workType, setWorkType] = useState("");
-  const [orderStatus, setOrderStatus] = useState("Teslim Edildi");
-  const [deliveryType, setDeliveryType] = useState("Tablolar ve akademik yorum");
-  const [deliveryDuration, setDeliveryDuration] = useState("12 saat");
-  const [deliveryDate, setDeliveryDate] = useState("23.07.2026");
-  const [createCertificate, setCreateCertificate] = useState(false);
-  const [certificateTitle, setCertificateTitle] = useState("Kerem Murat");
-  const [certificateName, setCertificateName] = useState("Kerem Murat");
-  const [certificateDate, setCertificateDate] = useState("23.07.2026");
-  const [relatedOrder, setRelatedOrder] = useState("");
+  const linkedLabel = (code: string | null) => { const linked = settings.linkableOrders.find((item) => item.code === code); return linked ? `${linked.code} · ${linked.title}` : ""; };
+  const relatedOrderOptions = settings.linkableOrders.map((item) => `${item.code} · ${item.title}`);
+  const [workType, setWorkType] = useState(settings.workType ?? "");
+  const [orderStatus, setOrderStatus] = useState(settings.status);
+  const [deliveryType, setDeliveryType] = useState(settings.deliveryType);
+  const [deliveryDuration, setDeliveryDuration] = useState(settings.deliveryDuration);
+  const [deliveryDate, setDeliveryDate] = useState(isoToTrDate(settings.deliveryDate));
+  const [createCertificate, setCreateCertificate] = useState(settings.certificate.enabled);
+  const [certificateTitle, setCertificateTitle] = useState(settings.certificate.title);
+  const [certificateName, setCertificateName] = useState(settings.certificate.name);
+  const [certificateDate, setCertificateDate] = useState(isoToTrDate(settings.certificate.date));
+  const [relatedOrder, setRelatedOrder] = useState(linkedLabel(settings.linkedOrderCode));
 
   function saveSettings() {
-    toast.success("Özel ayarlar kaydedildi.");
+    updateOrderSettings(orderCode, {
+      workType: workType || null, status: orderStatus, deliveryType, deliveryDuration, deliveryDate: trDateToIso(deliveryDate),
+      certificate: { enabled: createCertificate, title: certificateTitle, name: certificateName, date: trDateToIso(certificateDate) },
+      linkedOrderCode: relatedOrder ? relatedOrder.split(" · ")[0] : null,
+    }).then(() => toast.success("Özel ayarlar kaydedildi.")).catch((error: Error) => toast.error(error.message));
   }
 
   return (
@@ -402,7 +427,7 @@ function SpecialSettingsSection({ orderTitle }: { orderTitle: string }) {
       </CollapsibleSettingsPanel>
 
       <CollapsibleSettingsPanel id="invoice" eyebrow="FATURA" title="Fatura Durumu">
-        <div className="special-settings-status"><span><Icon name="invoice" size={17} /></span><div><strong>Fatura henüz oluşturulmamış</strong><small>Sipariş için oluşturulmuş bir satış faturası bulunmuyor.</small></div><button type="button" disabled>Faturayı iptal et</button></div>
+        <div className="special-settings-status"><span><Icon name="invoice" size={17} /></span><div><strong>{settings.invoice.status === "issued" ? "Fatura oluşturuldu" : "Fatura henüz oluşturulmamış"}</strong><small>{settings.invoice.status === "issued" ? "Sipariş için satış faturası oluşturuldu." : "Sipariş için oluşturulmuş bir satış faturası bulunmuyor."}</small></div><button type="button" disabled>Faturayı iptal et</button></div>
       </CollapsibleSettingsPanel>
 
       <CollapsibleSettingsPanel id="delivery" eyebrow="TESLİMAT" title="Teslimat Ayarları">
@@ -428,7 +453,7 @@ function SpecialSettingsSection({ orderTitle }: { orderTitle: string }) {
       </CollapsibleSettingsPanel>
 
       <CollapsibleSettingsPanel id="related-order" eyebrow="BAĞLANTI" title="Bağlantılı Sipariş">
-        <div className="settings-panel-body"><div className="form-field"><label>İlişkili sipariş</label><CustomDropdown value={relatedOrder} onChange={setRelatedOrder} options={RELATED_ORDERS} placeholder="Sipariş seçin" /></div></div>
+        <div className="settings-panel-body"><div className="form-field"><label>İlişkili sipariş</label><CustomDropdown value={relatedOrder} onChange={setRelatedOrder} options={relatedOrderOptions} placeholder="Sipariş seçin" /></div></div>
         <footer className="settings-actions"><span className="settings-note">Değişiklikler kaydedilene kadar müşteriye yansımaz.</span><button className="settings-save" type="button" onClick={saveSettings}><Icon name="settings" size={16} />Değişiklikleri kaydet</button></footer>
       </CollapsibleSettingsPanel>
     </div>
@@ -436,23 +461,33 @@ function SpecialSettingsSection({ orderTitle }: { orderTitle: string }) {
 }
 
 /* ─── Sipariş Kalemleri ───────────────────────────────────────── */
-function FilesSection() {
+function FilesSection({ orderCode }: { orderCode: string }) {
   const [fileFilter, setFileFilter] = useState<"all" | "customer" | "expert">("all");
-  const [workFiles, setWorkFiles] = useState([
-    { name: "orneklem_verileri.xlsx", owner: "customer" as const, meta: "Müşteri yükledi · 31.07.2026 · 1,8 MB" },
-    { name: "analiz_plani.docx",      owner: "expert"   as const, meta: "Uzman tarafından · Bugün · 420 KB" },
-  ]);
+  const files = useResource(() => listOrderFiles(orderCode, "work"), [orderCode], { demoInitial: () => demoFiles(orderCode, "work") });
+  // Bu oturumda yüklenenler "Uzman · Şimdi" olarak gösterilir.
+  const [justUploaded, setJustUploaded] = useState<Set<OrderFile["id"]>>(new Set());
   const [uploadMessage, setUploadMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const visible = workFiles.filter((f) => fileFilter === "all" || f.owner === fileFilter);
+  const workFiles = files.data ?? [];
+  const owner = (file: OrderFile) => file.uploadedBy.role === "customer" ? "customer" : "expert";
+  const visible = workFiles.filter((f) => fileFilter === "all" || owner(f) === fileFilter);
 
-  function fmtSize(b: number) { return b < 1024*1024 ? `${Math.max(1,Math.round(b/1024))} KB` : `${(b/(1024*1024)).toLocaleString("tr-TR",{maximumFractionDigits:1})} MB`; }
+  function meta(file: OrderFile) {
+    if (justUploaded.has(file.id)) return `Uzman · Şimdi · ${formatFileSize(file.size)}`;
+    const when = isToday(file.uploadedAt) ? "Bugün" : formatDay(file.uploadedAt);
+    return owner(file) === "customer" ? `Müşteri yükledi · ${when} · ${formatFileSize(file.size)}` : `Uzman tarafından · ${when} · ${formatFileSize(file.size)}`;
+  }
   function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    const valid = files.filter((f) => f.size <= 25*1024*1024);
-    if (valid.length) { setWorkFiles((cur) => [...valid.map((f) => ({ name: f.name, owner: "expert" as const, meta: `Uzman · Şimdi · ${fmtSize(f.size)}` })), ...cur]); setUploadMessage({ type: "success", text: `${valid.length} dosya eklendi.` }); }
-    if (valid.length !== files.length) setUploadMessage({ type: "error", text: "Bazı dosyalar 25 MB sınırını aşıyor." });
+    const selected = Array.from(e.target.files ?? []);
+    const valid = selected.filter((f) => f.size <= 25*1024*1024);
     e.target.value = "";
+    if (valid.length) {
+      uploadOrderFiles(orderCode, valid, "work").then((uploaded) => {
+        setJustUploaded((current) => new Set([...current, ...uploaded.map((file) => file.id)]));
+        files.setData((current) => [...uploaded, ...(current ?? [])]);
+        setUploadMessage(valid.length !== selected.length ? { type: "error", text: "Bazı dosyalar 25 MB sınırını aşıyor." } : { type: "success", text: `${valid.length} dosya eklendi.` });
+      }).catch((error: Error) => setUploadMessage({ type: "error", text: error.message }));
+    } else if (selected.length) setUploadMessage({ type: "error", text: "Bazı dosyalar 25 MB sınırını aşıyor." });
   }
   return (
     <div className="detail-stack">
@@ -460,18 +495,18 @@ function FilesSection() {
         <div className="file-toolbar">
           <div role="group">
             <button className={fileFilter==="all"      ? "active":""} onClick={()=>setFileFilter("all")}>Tümü · {workFiles.length}</button>
-            <button className={fileFilter==="customer" ? "active":""} onClick={()=>setFileFilter("customer")}>Müşteri · {workFiles.filter(f=>f.owner==="customer").length}</button>
-            <button className={fileFilter==="expert"   ? "active":""} onClick={()=>setFileFilter("expert")}>Uzman · {workFiles.filter(f=>f.owner==="expert").length}</button>
+            <button className={fileFilter==="customer" ? "active":""} onClick={()=>setFileFilter("customer")}>Müşteri · {workFiles.filter(f=>owner(f)==="customer").length}</button>
+            <button className={fileFilter==="expert"   ? "active":""} onClick={()=>setFileFilter("expert")}>Uzman · {workFiles.filter(f=>owner(f)==="expert").length}</button>
           </div>
           <input ref={fileInputRef} className="visually-hidden-file-input" type="file" multiple onChange={handleFiles} />
           <button className="upload-button" onClick={() => fileInputRef.current?.click()}><Icon name="upload" size={16} />Dosya yükle</button>
         </div>
         {uploadMessage && <p className={`file-upload-message ${uploadMessage.type}`} role="status">{uploadMessage.text}</p>}
-        <div className="work-files">
+        {!files.data ? <ResourceStatus state={files} label="Dosyalar" /> : <div className="work-files">
           {visible.map((file, i) => (
-            <article key={i}><FileTypeIcon filename={file.name} /><div><strong>{file.name}</strong><small>{file.meta}</small></div><button aria-label="İndir"><Icon name="download" size={17} /></button></article>
+            <article key={`${file.id}-${i}`}><FileTypeIcon filename={file.name} /><div><strong>{file.name}</strong><small>{meta(file)}</small></div><button aria-label="İndir" onClick={() => openFile(file)}><Icon name="download" size={17} /></button></article>
           ))}
-        </div>
+        </div>}
       </section>
       <div className="upload-zone clickable-upload" role="button" tabIndex={0} aria-label="Dosya seç" onClick={() => fileInputRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInputRef.current?.click(); } }}><Icon name="upload" size={24} /><strong>Dosyanızı buraya bırakın</strong><span>Office, SPSS, PDF, görsel, video veya arşiv · En fazla 25 MB</span><span className="upload-drop-btn">Dosya seç</span></div>
     </div>
@@ -479,13 +514,15 @@ function FilesSection() {
 }
 
 /* ─── Güncel Ücret Belirle ────────────────────────────────────── */
-function PricingSection({ price, onSave }: { price: string; onSave: (v: string) => void }) {
+function PricingSection({ orderCode, price, onSave }: { orderCode: string; price: string; onSave: (v: string) => void }) {
   const toast = useToast();
   const [draft, setDraft] = useState(price);
   function save() {
-    if (!draft.trim()) return;
-    onSave(draft.trim());
-    toast.success("Güncel ücret kaydedildi.");
+    const value = draft.trim();
+    if (!value) return;
+    updateOrderPrice(orderCode, parseTrAmount(value))
+      .then(() => { onSave(value); toast.success("Güncel ücret kaydedildi."); })
+      .catch((error: Error) => toast.error(error.message));
   }
   return (
     <section className="detail-panel panel-direct" aria-label="Güncel ücret belirle">
@@ -507,7 +544,9 @@ function PricingSection({ price, onSave }: { price: string; onSave: (v: string) 
 }
 
 /* ─── Ödeme ───────────────────────────────────────────────────── */
-function PaymentSection({ method, onMethod, price }: { method: "transfer" | "card"; onMethod: (v: "transfer" | "card") => void; price: string }) {
+function PaymentSection({ orderCode, method, onMethod, price }: { orderCode: string; method: "transfer" | "card"; onMethod: (v: "transfer" | "card") => void; price: string }) {
+  const toast = useToast();
+  const payment = useResource(() => getOrderPayment(orderCode), [orderCode], { demoInitial: () => demoPayment(orderCode) });
   const [approvalOpen, setApprovalOpen]   = useState(false);
   const [paymentApproved, setPaymentApproved] = useState(false);
   const [copiedField, setCopiedField] = useState<"iban" | "code" | null>(null);
@@ -516,6 +555,13 @@ function PaymentSection({ method, onMethod, price }: { method: "transfer" | "car
     setCopiedField(field);
     window.setTimeout(() => setCopiedField(current => current === field ? null : current), 1800);
   }
+  function approve() {
+    confirmOrderPayment(orderCode)
+      .then((updated) => { payment.setData(updated); setPaymentApproved(true); setApprovalOpen(false); })
+      .catch((error: Error) => toast.error(error.message));
+  }
+  if (!payment.data) return <ResourceStatus state={payment} label="Ödeme" />;
+  const { bankAccount, reference, receipt, payer, discount, title } = payment.data;
   return (
     <div className="payment-layout">
       <section className="detail-panel payment-main panel-direct" aria-label="Ödeme durumu">
@@ -530,14 +576,14 @@ function PaymentSection({ method, onMethod, price }: { method: "transfer" | "car
             <div className="bank-box">
               <h3>Banka bilgileri</h3>
               <dl>
-                <div><dt>Adı Soyadı</dt><dd>Naci MURAT</dd></div>
-                <div><dt>Banka</dt><dd>Akbank (0046) — 19 Mayıs Üniversitesi Şubesi (01389)</dd></div>
-                <div><dt>IBAN</dt><dd><code>TR64 0004 6013 8988 8000 0143 16</code><button type="button" className={copiedField === "iban" ? "copied" : ""} onClick={() => void copyBankValue("iban", "TR64 0004 6013 8988 8000 0143 16")}><Icon name={copiedField === "iban" ? "check" : "copy"} size={15} />{copiedField === "iban" ? "Kopyalandı" : "Kopyala"}</button></dd></div>
-                <div><dt>Açıklama</dt><dd><code>PA260731006</code><button type="button" className={copiedField === "code" ? "copied" : ""} onClick={() => void copyBankValue("code", "PA260731006")}><Icon name={copiedField === "code" ? "check" : "copy"} size={15} />{copiedField === "code" ? "Kopyalandı" : "Kopyala"}</button></dd></div>
+                <div><dt>Adı Soyadı</dt><dd>{bankAccount.holder}</dd></div>
+                <div><dt>Banka</dt><dd>{bankAccount.bank}</dd></div>
+                <div><dt>IBAN</dt><dd><code>{bankAccount.iban}</code><button type="button" className={copiedField === "iban" ? "copied" : ""} onClick={() => void copyBankValue("iban", bankAccount.iban)}><Icon name={copiedField === "iban" ? "check" : "copy"} size={15} />{copiedField === "iban" ? "Kopyalandı" : "Kopyala"}</button></dd></div>
+                <div><dt>Açıklama</dt><dd><code>{reference}</code><button type="button" className={copiedField === "code" ? "copied" : ""} onClick={() => void copyBankValue("code", reference)}><Icon name={copiedField === "code" ? "check" : "copy"} size={15} />{copiedField === "code" ? "Kopyalandı" : "Kopyala"}</button></dd></div>
               </dl>
-              <div className="receipt-upload receipt-upload-disabled">
+              <div className={`receipt-upload${receipt ? "" : " receipt-upload-disabled"}`} role={receipt ? "button" : undefined} tabIndex={receipt ? 0 : undefined} onClick={() => { if (receipt) openFile(receipt); }}>
                 <Icon name="upload" size={22} />
-                <div><strong>Dekont bekleniyor</strong><span>Müşteri henüz dekont yüklemedi</span></div>
+                <div><strong>{receipt ? receipt.name : "Dekont bekleniyor"}</strong><span>{receipt ? `Müşteri yükledi · ${formatDay(receipt.uploadedAt)}` : "Müşteri henüz dekont yüklemedi"}</span></div>
               </div>
             </div>
             <button className={`payment-contract-consent ${paymentApproved ? "accepted" : ""}`} type="button" onClick={() => setApprovalOpen(true)}>
@@ -557,22 +603,22 @@ function PaymentSection({ method, onMethod, price }: { method: "transfer" | "car
 
       <aside className="payment-summary">
         <p className="eyebrow">ÖDEME ÖZETİ</p>
-        <h2>Yetişkinlerde Oral Hijyen Davranışları</h2>
+        <h2>{title}</h2>
         <dl className="payment-price-lines">
           <div><dt>Hizmet bedeli</dt><dd><MaskedNum>{price} TL</MaskedNum></dd></div>
-          <div><dt>İndirim</dt><dd><MaskedNum>0 TL</MaskedNum></dd></div>
+          <div><dt>İndirim</dt><dd><MaskedNum>{formatAmount(discount)} TL</MaskedNum></dd></div>
         </dl>
         <dl className="payment-total"><div className="total"><dt>Toplam</dt><dd><MaskedNum>{price} TL</MaskedNum></dd></div></dl>
       </aside>
 
       {approvalOpen && (
-        <AdminPaymentApprovalModal price={price} onClose={() => setApprovalOpen(false)} onAccept={() => { setPaymentApproved(true); setApprovalOpen(false); }} />
+        <AdminPaymentApprovalModal orderCode={reference} customerName={payer?.name ?? "—"} price={price} onClose={() => setApprovalOpen(false)} onAccept={approve} />
       )}
     </div>
   );
 }
 
-function AdminPaymentApprovalModal({ price, onClose, onAccept }: { price: string; onClose: () => void; onAccept: () => void }) {
+function AdminPaymentApprovalModal({ orderCode, customerName, price, onClose, onAccept }: { orderCode: string; customerName: string; price: string; onClose: () => void; onAccept: () => void }) {
   useEffect(() => { function h(e: KeyboardEvent) { if (e.key==="Escape") onClose(); } window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, [onClose]);
   return (
     <div className="legal-modal-backdrop" role="presentation">
@@ -581,9 +627,9 @@ function AdminPaymentApprovalModal({ price, onClose, onAccept }: { price: string
         <div className="order-payment-modal-body">
           <p>Müşterinin banka havalesi ile ödeme yaptığını teyit ediyorsunuz.</p>
           <dl className="detail-facts order-payment-facts">
-            <div><dt>Müşteri</dt><dd>ECE GÜNER</dd></div>
+            <div><dt>Müşteri</dt><dd>{customerName}</dd></div>
             <div><dt>Tutar</dt><dd><MaskedNum>{price} TL</MaskedNum></dd></div>
-            <div><dt>Sipariş Kodu</dt><dd>PA260731006</dd></div>
+            <div><dt>Sipariş Kodu</dt><dd>{orderCode}</dd></div>
           </dl>
         </div>
         <footer>
@@ -596,12 +642,64 @@ function AdminPaymentApprovalModal({ price, onClose, onAccept }: { price: string
 }
 
 /* ─── Yazışma ─────────────────────────────────────────────────── */
-function MessagesSection() {
+/** Akışı gün başlıklarıyla gruplar ("Bugün", "31 Temmuz 2026"); API sırası (en yeni üstte) korunur. */
+function groupByDay(items: OrderMessage[]) {
+  const groups: { label: string; items: OrderMessage[] }[] = [];
+  items.forEach((item) => {
+    const label = isToday(item.createdAt) ? "Bugün" : formatDate(item.createdAt);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.items.push(item); else groups.push({ label, items: [item] });
+  });
+  return groups;
+}
+
+/** Gün başlıkları + öğeler; bu oturumda gönderilen mesajlar "Bugün" başlığının hemen altında. */
+function threadNodes(items: OrderMessage[], sentNodes: React.ReactNode[], render: (item: OrderMessage) => React.ReactNode) {
+  const nodes: React.ReactNode[] = [];
+  const groups = groupByDay(items);
+  if (sentNodes.length && groups[0]?.label !== "Bugün") nodes.push(<div className="thread-day" key="day-today"><span>Bugün</span></div>, ...sentNodes);
+  groups.forEach((group, index) => {
+    nodes.push(<div className="thread-day" key={`day-${index}`}><span>{group.label}</span></div>);
+    if (index === 0 && group.label === "Bugün") nodes.push(...sentNodes);
+    group.items.forEach((item) => nodes.push(render(item)));
+  });
+  return nodes;
+}
+
+function StaffThreadItem({ item, priceVisible }: { item: OrderMessage; priceVisible: boolean }) {
+  if (item.kind === "note") return <div className="system-note"><Icon name="upload" size={13} />{item.body} <time>{formatTime(item.createdAt)}</time></div>;
+  if (item.kind === "event" && item.event) {
+    const offer = item.event.type === "offer";
+    if (offer && !priceVisible) return null;
+    return <details className={`system-event${offer ? " offer-event" : ""}`} open={offer || undefined}>
+      <summary><span className="system-event-marker"><Icon name={offer ? "card" : "check"} size={14} /></span><div><small>Sistem hareketi</small><strong>{item.event.title}</strong><time>{formatTime(item.createdAt)}</time></div><i>Ayrıntılar</i></summary>
+      <dl>
+        {item.event.amount && <div><dt>Teklif tutarı</dt><dd><MaskedNum>{formatAmount(item.event.amount, 2)} TL</MaskedNum></dd></div>}
+        {item.event.details.map((detail) => <div key={detail.label}><dt>{detail.label}</dt><dd>{/\d/.test(detail.value) ? <MaskedNum>{detail.value}</MaskedNum> : detail.value}</dd></div>)}
+      </dl>
+    </details>;
+  }
+  const author = item.author;
+  if (author?.role === "customer") return <article className="customer-message"><div><strong>{author.name} <small>{formatTime(item.createdAt)}</small></strong><p>{item.body}</p></div></article>;
+  return <article className="expert-message"><span>{author?.initials ?? author?.name.slice(0, 2).toLocaleUpperCase("tr")}</span><div><strong>{author?.name} <small>{formatTime(item.createdAt)}</small></strong><p>{item.body}</p></div></article>;
+}
+
+function MessagesSection({ orderCode }: { orderCode: string }) {
   const priceVisible = useFeature("price_visibility");
   const toast = useToast();
+  const thread = useResource(() => listOrderMessages(orderCode), [orderCode], { demoInitial: () => demoMessages(orderCode) });
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<string[]>([]);
-  function send() { const t = message.trim(); if (!t) return; setSent((c) => [...c, t]); setMessage(""); toast.success("Mesaj gönderildi."); }
+  function send() {
+    const t = message.trim();
+    if (!t) return;
+    sendOrderMessage(orderCode, t)
+      .then((created) => { setSent((c) => [...c, created.body ?? t]); setMessage(""); toast.success("Mesaj gönderildi."); })
+      .catch((error: Error) => toast.error(error.message));
+  }
+  const sentNodes = [...sent].reverse().map((msg, i) => (
+    <article className="customer-message sent" key={`sent-${i}`}><div><strong>Admin <small>Şimdi</small></strong><p>{msg}</p><span className="message-delivery"><Icon name="check" size={12} />Gönderildi</span></div></article>
+  ));
   return (
     <section className="detail-panel messages-panel panel-direct" aria-label="Sipariş yazışmaları">
       <div className="message-composer">
@@ -609,43 +707,34 @@ function MessagesSection() {
         <textarea id="admin-msg" value={message} onChange={(e) => setMessage(e.target.value)} onKeyDown={(e) => { if (e.key==="Enter" && (e.ctrlKey||e.metaKey)) send(); }} placeholder="Müşteriye veya uzmana mesaj gönderin…" />
         <div><MessageTemplatePicker onSelect={setMessage} /><button className="send" type="button" onClick={send} disabled={!message.trim()}>Gönder <Icon name="arrow" size={15} /></button></div>
       </div>
-      <div className="messages-thread">
-        <div className="thread-day"><span>Bugün</span></div>
-        {[...sent].reverse().map((msg, i) => (
-          <article className="customer-message sent" key={i}><div><strong>Admin <small>Şimdi</small></strong><p>{msg}</p><span className="message-delivery"><Icon name="check" size={12} />Gönderildi</span></div></article>
-        ))}
-        <div className="system-note"><Icon name="upload" size={13} />orneklem_verileri.xlsx dosyası eklendi <time>09:35</time></div>
-        <article className="customer-message"><div><strong>ECE GÜNER <small>09:34</small></strong><p>Merhaba, güncel Excel dosyasını Sipariş Kalemleri bölümüne ekledim.</p></div></article>
-        <article className="expert-message"><span>NY</span><div><strong>Yasin Yıldırım <small>09:21</small></strong><p>Merhaba, dosyayı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
-        <div className="thread-day"><span>31 Temmuz 2026</span></div>
-        {priceVisible && <details className="system-event offer-event" open>
-          <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
-          <dl><div><dt>Teklif tutarı</dt><dd><MaskedNum>7.700,00 TL</MaskedNum></dd></div><div><dt>Durum</dt><dd>Ödeme bekleniyor</dd></div></dl>
-        </details>}
-        <details className="system-event">
-          <summary><span className="system-event-marker"><Icon name="check" size={14} /></span><div><small>Sistem hareketi</small><strong>Sipariş oluşturuldu</strong><time>31.07.2026 14:34</time></div><i>Ayrıntılar</i></summary>
-          <dl><div><dt>Hizmet</dt><dd>Power analizi</dd></div><div><dt>Teslimat süresi</dt><dd><MaskedNum>4 iş günü</MaskedNum></dd></div></dl>
-        </details>
-      </div>
+      {!thread.data ? <ResourceStatus state={thread} label="Yazışmalar" /> : <div className="messages-thread">
+        {threadNodes(thread.data, sentNodes, (item) => <StaffThreadItem key={item.id} item={item} priceVisible={priceVisible} />)}
+      </div>}
     </section>
   );
 }
 
-const MONTH_LABELS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 type AppointmentEntry = { date: string; time: string; duration: string; channel: string; title: string };
+const CHANNEL_LABELS: Record<OrderAppointment["channel"], string> = { google_meet: "Google Meet", zoom: "Zoom", phone: "Telefon" };
+const DURATION_MINUTES: Record<string, number> = { "30 dakika": 30, "45 dakika": 45, "1 saat": 60 };
+const durationLabel = (minutes: number) => minutes === 60 ? "1 saat" : `${minutes} dakika`;
 
-function AdminAppointmentsSection() {
-  const [appointments, setAppointments] = useState<AppointmentEntry[]>([
-    { date: "30.07.2026", time: "11:00", duration: "30 dakika", channel: "Google Meet", title: "Analiz öncesi değerlendirme" },
-  ]);
+function AdminAppointmentsSection({ orderCode }: { orderCode: string }) {
+  const toast = useToast();
+  const list = useResource(() => listOrderAppointments(orderCode), [orderCode], { demoInitial: demoAppointments });
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState<AppointmentEntry>({ date: "", time: "", duration: "30 dakika", channel: "Google Meet", title: "" });
 
   function addAppointment() {
     if (!draft.date || !draft.time || !draft.title.trim()) return;
-    setAppointments((current) => [...current, draft]);
-    setDraft({ date: "", time: "", duration: "30 dakika", channel: "Google Meet", title: "" });
-    setAdding(false);
+    const channel = (Object.keys(CHANNEL_LABELS) as OrderAppointment["channel"][]).find((key) => CHANNEL_LABELS[key] === draft.channel) ?? "google_meet";
+    createOrderAppointment(orderCode, { startsAt: `${trDateToIso(draft.date)}T${draft.time}:00+03:00`, durationMinutes: DURATION_MINUTES[draft.duration] ?? 30, channel, title: draft.title })
+      .then((created) => {
+        list.setData((current) => [...(current ?? []), created]);
+        setDraft({ date: "", time: "", duration: "30 dakika", channel: "Google Meet", title: "" });
+        setAdding(false);
+      })
+      .catch((error: Error) => toast.error(error.message));
   }
 
   return <section className="detail-panel panel-direct appointments-panel" aria-label="Müşteri görüşmeleri">
@@ -658,110 +747,105 @@ function AdminAppointmentsSection() {
       <div className="form-field appointment-title-field"><label htmlFor="appointment-title">Görüşme başlığı</label><input id="appointment-title" value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} placeholder="Örn. Analiz öncesi değerlendirme" /></div>
       <button type="button" className="appointment-save-btn" onClick={addAppointment} disabled={!draft.date || !draft.time || !draft.title.trim()}>Görüşmeyi kaydet</button>
     </div>}
-    <div className="appointment-list">
-      {appointments.map((appointment, index) => {
-        const [day, month] = appointment.date.split(".");
-        return <article className="appointment-card" key={`${appointment.date}-${appointment.time}-${index}`}><div className="appointment-date"><strong>{day}</strong><span>{MONTH_LABELS[Number(month) - 1] ?? ""}</span></div><div><span>{appointment.time} · {appointment.duration} · {appointment.channel}</span><h3>{appointment.title}</h3><p>Müşteri ile çevrim içi görüşme</p></div><span className="appointment-status"><Icon name="check" size={13} />Planlandı</span></article>;
+    {!list.data ? <ResourceStatus state={list} label="Görüşmeler" /> : <div className="appointment-list">
+      {list.data.map((appointment, index) => {
+        const { day, month } = dayAndMonth(appointment.startsAt);
+        return <article className="appointment-card" key={`${appointment.id}-${index}`}><div className="appointment-date"><strong>{day}</strong><span>{month}</span></div><div><span>{formatTime(appointment.startsAt)} · {durationLabel(appointment.durationMinutes)} · {CHANNEL_LABELS[appointment.channel]}</span><h3>{appointment.title}</h3><p>Müşteri ile çevrim içi görüşme</p></div><span className="appointment-status"><Icon name="check" size={13} />Planlandı</span></article>;
       })}
-    </div>
+    </div>}
   </section>;
 }
 
 /* ─── Analiz Sonuçları ────────────────────────────────────────── */
-function AnalysisResultsSection() {
-  const [deliveryFiles, setDeliveryFiles] = useState<{ name: string; size: string }[]>([]);
-  const [reportFiles,   setReportFiles]   = useState<{ name: string; size: string }[]>([]);
-  const deliveryRef = useRef<HTMLInputElement>(null);
-  const reportRef   = useRef<HTMLInputElement>(null);
-  function fmtSize(b: number) { return b < 1024*1024 ? `${Math.max(1,Math.round(b/1024))} KB` : `${(b/(1024*1024)).toLocaleString("tr-TR",{maximumFractionDigits:1})} MB`; }
-  function makeHandler(setter: React.Dispatch<React.SetStateAction<{ name: string; size: string }[]>>) {
-    return (e: React.ChangeEvent<HTMLInputElement>) => {
-      const valid = Array.from(e.target.files ?? []).filter((f) => f.size <= 50*1024*1024);
-      if (valid.length) setter((c) => [...c, ...valid.map((f) => ({ name: f.name, size: fmtSize(f.size) }))]);
-      e.currentTarget.value = "";
-    };
+function ResultUploadBlock({ orderCode, category, title, tone, emptyText }: { orderCode: string; category: "delivery" | "analyst_report"; title: string; tone: "amber" | "teal"; emptyText: string }) {
+  const toast = useToast();
+  const files = useResource(() => listOrderFiles(orderCode, category), [orderCode, category], { demoInitial: () => demoFiles(orderCode, category) });
+  const inputRef = useRef<HTMLInputElement>(null);
+  function handle(e: React.ChangeEvent<HTMLInputElement>) {
+    const valid = Array.from(e.target.files ?? []).filter((f) => f.size <= 50*1024*1024);
+    e.currentTarget.value = "";
+    if (!valid.length) return;
+    uploadOrderFiles(orderCode, valid, category)
+      .then((uploaded) => files.setData((current) => [...(current ?? []), ...uploaded]))
+      .catch((error: Error) => toast.error(error.message));
   }
+  const list = files.data ?? [];
+  return (
+    <div className="result-subsection">
+      <div className="result-subsection-head">
+        <strong>{title}</strong>
+        <input ref={inputRef} className="visually-hidden-file-input" type="file" multiple onChange={handle} />
+        <button className="upload-button order-compact-upload" onClick={() => inputRef.current?.click()}><Icon name="upload" size={14} />Dosya Yükle</button>
+      </div>
+      {!files.data ? <ResourceStatus state={files} label="Dosyalar" /> : list.length === 0 ? (
+        <p className={`result-empty-box ${tone} clickable-upload`} role="button" tabIndex={0} onClick={() => inputRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); inputRef.current?.click(); } }}>{emptyText}</p>
+      ) : (
+        <div className="result-file-list">
+          {list.map((f, i) => (
+            <div key={`${f.id}-${i}`} className="result-file-row"><FileTypeIcon filename={f.name} /><div><strong>{f.name}</strong><small>{formatFileSize(f.size)}</small></div><button aria-label="İndir" onClick={() => openFile(f)}><Icon name="download" size={15} /></button></div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AnalysisResultsSection({ orderCode }: { orderCode: string }) {
   return (
     <section className="detail-panel panel-direct" aria-label="Teslimat raporları">
-
-      <div className="result-subsection">
-        <div className="result-subsection-head">
-          <strong>Teslimat Dosyası</strong>
-          <input ref={deliveryRef} className="visually-hidden-file-input" type="file" multiple onChange={makeHandler(setDeliveryFiles)} />
-          <button className="upload-button order-compact-upload" onClick={() => deliveryRef.current?.click()}><Icon name="upload" size={14} />Dosya Yükle</button>
-        </div>
-        {deliveryFiles.length === 0 ? (
-          <p className="result-empty-box amber clickable-upload" role="button" tabIndex={0} onClick={() => deliveryRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); deliveryRef.current?.click(); } }}>Teslimat dosyası eklenmemiştir. Dosya seçmek için bu alana tıklayın.</p>
-        ) : (
-          <div className="result-file-list">
-            {deliveryFiles.map((f, i) => (
-              <div key={i} className="result-file-row"><FileTypeIcon filename={f.name} /><div><strong>{f.name}</strong><small>{f.size}</small></div><button aria-label="İndir"><Icon name="download" size={15} /></button></div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="result-subsection">
-        <div className="result-subsection-head">
-          <strong>Analizör Raporu</strong>
-          <input ref={reportRef} className="visually-hidden-file-input" type="file" multiple onChange={makeHandler(setReportFiles)} />
-          <button className="upload-button order-compact-upload" onClick={() => reportRef.current?.click()}><Icon name="upload" size={14} />Dosya Yükle</button>
-        </div>
-        {reportFiles.length === 0 ? (
-          <p className="result-empty-box teal clickable-upload" role="button" tabIndex={0} onClick={() => reportRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); reportRef.current?.click(); } }}>Analizör dosyası eklenmemiştir. Dosya seçmek için bu alana tıklayın.</p>
-        ) : (
-          <div className="result-file-list">
-            {reportFiles.map((f, i) => (
-              <div key={i} className="result-file-row"><FileTypeIcon filename={f.name} /><div><strong>{f.name}</strong><small>{f.size}</small></div><button aria-label="İndir"><Icon name="download" size={15} /></button></div>
-            ))}
-          </div>
-        )}
-      </div>
+      <ResultUploadBlock orderCode={orderCode} category="delivery" title="Teslimat Dosyası" tone="amber" emptyText="Teslimat dosyası eklenmemiştir. Dosya seçmek için bu alana tıklayın." />
+      <ResultUploadBlock orderCode={orderCode} category="analyst_report" title="Analizör Raporu" tone="teal" emptyText="Analizör dosyası eklenmemiştir. Dosya seçmek için bu alana tıklayın." />
     </section>
   );
 }
 
 /* ─── Görev / Görüşme Notları ────────────────────────────────── */
-type TaskEntry = { assignee: string; board: string; description: string; response: string; deadline: string; };
-type MeetingNote = { text: string; createdAt: string; };
+type TaskDraft = { assignee: string; board: string; description: string; response: string; deadline: string };
 
-function NotesSection() {
+function NotesSection({ orderCode }: { orderCode: string }) {
   const toast = useToast();
+  const analysts = useResource(() => listAssignableAnalysts(), [], { demoInitial: demoAssignableAnalysts });
+  const analystNames = (analysts.data ?? []).map((person) => person.name.toLocaleUpperCase("tr"));
+  const tasks = useResource(() => listOrderTasks(orderCode), [orderCode], { demoInitial: demoTasks });
+  const notes = useResource(() => listOrderNotes(orderCode), [orderCode], { demoInitial: demoNotes });
+  const emptyDraft = (): TaskDraft => ({ assignee: analystNames[0] ?? "", board: "", description: "", response: "", deadline: "" });
   const [tab,           setTab]          = useState<"task" | "meeting">("task");
-  const [tasks,         setTasks]        = useState<TaskEntry[]>([]);
   const [adding,        setAdding]       = useState(false);
-  const [draft,         setDraft]        = useState<Partial<TaskEntry>>({ assignee: ANALYSTS[0], board: "", description: "", response: "", deadline: "" });
-  const [meetingNotes,  setMeetingNotes] = useState<MeetingNote[]>([]);
+  const [draft,         setDraft]        = useState<TaskDraft>(emptyDraft);
   const [noteText,      setNoteText]     = useState("");
 
-  function fmtNow() {
-    const d = new Date();
-    return `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  function saveTask() {
+    if (!draft.description.trim()) return;
+    const person = (analysts.data ?? []).find((item) => item.name.toLocaleUpperCase("tr") === draft.assignee);
+    createOrderTask(orderCode, { assignee: { id: person?.id, name: draft.assignee }, board: draft.board, description: draft.description, response: draft.response, dueOn: trDateToIso(draft.deadline) })
+      .then((created) => {
+        tasks.setData((current) => [...(current ?? []), created]);
+        setDraft(emptyDraft());
+        setAdding(false);
+        toast.success("Görev kaydedildi.");
+      })
+      .catch((error: Error) => toast.error(error.message));
   }
 
-  function saveTask() {
-    if (!draft.description?.trim()) return;
-    setTasks((cur) => [...cur, {
-      assignee:    draft.assignee    ?? "",
-      board:       draft.board       ?? "",
-      description: draft.description ?? "",
-      response:    draft.response    ?? "",
-      deadline:    draft.deadline    ?? "",
-    }]);
-    setDraft({ assignee: ANALYSTS[0], board: "", description: "", response: "", deadline: "" });
-    setAdding(false);
-    toast.success("Görev kaydedildi.");
+  function removeTask(task: OrderTask) {
+    deleteOrderTask(orderCode, task.id)
+      .then(() => tasks.setData((current) => (current ?? []).filter((item) => item.id !== task.id)))
+      .catch((error: Error) => toast.error(error.message));
   }
 
   function saveMeetingNote() {
     const text = noteText.trim();
     if (!text) return;
-    setMeetingNotes((cur) => [{ text, createdAt: fmtNow() }, ...cur]);
-    setNoteText("");
-    toast.success("Görüşme notu eklendi.");
+    createOrderNote(orderCode, text)
+      .then((created: OrderNote) => {
+        notes.setData((current) => [created, ...(current ?? [])]);
+        setNoteText("");
+        toast.success("Görüşme notu eklendi.");
+      })
+      .catch((error: Error) => toast.error(error.message));
   }
 
-  function fmtDeadline(v: string) { return v || "—"; }
+  function fmtDeadline(v?: string | null) { return isoToTrDate(v) || "—"; }
 
   return (
     <div className="detail-panel">
@@ -785,27 +869,27 @@ function NotesSection() {
                 <div className="notes-add-grid">
                   {/* Atanan Kullanıcı — custom portal dropdown */}
                   <CustomDropdown
-                    value={draft.assignee ?? ""}
+                    value={draft.assignee}
                     onChange={(v) => setDraft((d) => ({ ...d, assignee: v }))}
-                    options={ANALYSTS}
+                    options={analystNames}
                     placeholder="Kullanıcı seçin…"
                   />
                   {/* Pano Adı */}
-                  <input className="notes-input" placeholder="Pano Adı" value={draft.board ?? ""} onChange={(e) => setDraft((d) => ({ ...d, board: e.target.value }))} />
+                  <input className="notes-input" placeholder="Pano Adı" value={draft.board} onChange={(e) => setDraft((d) => ({ ...d, board: e.target.value }))} />
                   {/* Açıklama */}
-                  <input className="notes-input" placeholder="Açıklama" value={draft.description ?? ""} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} />
+                  <input className="notes-input" placeholder="Açıklama" value={draft.description} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} />
                   {/* Cevap */}
-                  <input className="notes-input" placeholder="Cevap" value={draft.response ?? ""} onChange={(e) => setDraft((d) => ({ ...d, response: e.target.value }))} />
+                  <input className="notes-input" placeholder="Cevap" value={draft.response} onChange={(e) => setDraft((d) => ({ ...d, response: e.target.value }))} />
                   {/* Bitirme Zamanı — custom portal takvim */}
                   <DatePicker
-                    value={draft.deadline ?? ""}
+                    value={draft.deadline}
                     onChange={(v) => setDraft((d) => ({ ...d, deadline: v }))}
                     placeholder="GG.AA.YYYY"
                   />
                 </div>
                 <div className="notes-form-footer">
-                  <button className="notes-form-cancel" type="button" onClick={() => { setAdding(false); setDraft({ assignee: ANALYSTS[0], board: "", description: "", response: "", deadline: "" }); }}>Vazgeç</button>
-                  <button className="notes-form-save" type="button" onClick={saveTask} disabled={!draft.description?.trim()}>Kaydet</button>
+                  <button className="notes-form-cancel" type="button" onClick={() => { setAdding(false); setDraft(emptyDraft()); }}>Vazgeç</button>
+                  <button className="notes-form-save" type="button" onClick={saveTask} disabled={!draft.description.trim()}>Kaydet</button>
                 </div>
               </div>
             )}
@@ -823,17 +907,17 @@ function NotesSection() {
                   </tr>
                 </thead>
                 <tbody>
-                  {tasks.length === 0 && (
-                    <tr><td colSpan={6}><div className="notes-empty">Görev ataması mevcut değildir.</div></td></tr>
+                  {(tasks.data ?? []).length === 0 && (
+                    <tr><td colSpan={6}><div className="notes-empty">{tasks.error ? tasks.error.message : "Görev ataması mevcut değildir."}</div></td></tr>
                   )}
-                  {tasks.map((task, i) => (
-                    <tr key={i}>
-                      <td className="order-task-assignee">{task.assignee}</td>
+                  {(tasks.data ?? []).map((task) => (
+                    <tr key={task.id}>
+                      <td className="order-task-assignee">{task.assignee.name}</td>
                       <td>{task.board || "—"}</td>
                       <td>{task.description}</td>
                       <td>{task.response || "—"}</td>
-                      <td>{fmtDeadline(task.deadline)}</td>
-                      <td><button className="notes-task-remove" type="button" onClick={() => setTasks((cur) => cur.filter((_, j) => j !== i))} aria-label="Görevi sil">×</button></td>
+                      <td>{fmtDeadline(task.dueOn)}</td>
+                      <td><button className="notes-task-remove" type="button" onClick={() => removeTask(task)} aria-label="Görevi sil">×</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -861,16 +945,16 @@ function NotesSection() {
             </div>
 
             <div className="meeting-notes-list">
-              {meetingNotes.length === 0 && (
-                <div className="meeting-notes-empty">Henüz görüşme notu eklenmedi.</div>
+              {(notes.data ?? []).length === 0 && (
+                <div className="meeting-notes-empty">{notes.error ? notes.error.message : "Henüz görüşme notu eklenmedi."}</div>
               )}
-              {meetingNotes.map((note, i) => (
-                <div key={i} className="meeting-note-item">
+              {(notes.data ?? []).map((note) => (
+                <div key={note.id} className="meeting-note-item">
                   <div className="meeting-note-meta">
-                    <span>Admin</span>
-                    {note.createdAt}
+                    <span>{note.author.name}</span>
+                    {formatDayTime(note.createdAt)}
                   </div>
-                  <p className="meeting-note-text">{note.text}</p>
+                  <p className="meeting-note-text">{note.body}</p>
                 </div>
               ))}
             </div>
@@ -921,9 +1005,7 @@ function CustomDropdown({ value, onChange, options, placeholder = "Seçin…" }:
 }
 
 /* ─── Analizör İşlemleri: dropdown ───────────────────────────── */
-const ANALYSTS = ["YASİN YILDIRIM", "ESRA ÖZTÜRK", "RABİA AKSOY", "KAAN KARA", "ALİ İHSAN D.", "FATİH AKAR"];
-
-function AnalystDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function AnalystDropdown({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 200 });
   const btnRef  = useRef<HTMLButtonElement>(null);
@@ -957,7 +1039,7 @@ function AnalystDropdown({ value, onChange }: { value: string; onChange: (v: str
       </button>
       {open && typeof document !== "undefined" && createPortal(
         <div ref={menuRef} className="analyst-dropdown-menu order-floating-panel" role="listbox" style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}>
-          {ANALYSTS.map((a) => (
+          {options.map((a) => (
             <button key={a} type="button" role="option" aria-selected={a === value} className={a === value ? "active-opt" : ""} onClick={() => { onChange(a); setOpen(false); }}>{a}</button>
           ))}
         </div>,
@@ -1082,28 +1164,29 @@ function DateRangePicker({ value, onChange }: { value: { start: Date; end: Date 
 
 /* ─── Teslimat İşlemleri ──────────────────────────────────────── */
 const DEFAULT_MESSAGE = "Sayın hocam istenilen analizler ekte sunulmuştur. Ek istek analizlerinizi sistem üzerinden girebilirsiniz. eistatistik'i tercih ettiğiniz için teşekkür eder çalışmalarınızda yanınızda olduğumuzu hatırlatırız.";
+type StagedFile = { name: string; size: string; file: File };
 
-function DeliverySection() {
+function DeliverySection({ orderCode }: { orderCode: string }) {
   const toast = useToast();
   const [tab,           setTab]           = useState<"customer" | "analyst">("customer");
-  const [files,         setFiles]         = useState<{ name: string; size: string }[]>([]);
+  const [files,         setFiles]         = useState<StagedFile[]>([]);
   const [dragOver,      setDragOver]      = useState(false);
   const [message,       setMessage]       = useState(DEFAULT_MESSAGE);
   const [videoUrl,      setVideoUrl]      = useState("");
   const [videos,        setVideos]        = useState<string[]>([]);
   const [done,          setDone]          = useState(false);
-  const [analystFiles,  setAnalystFiles]  = useState<{ name: string; size: string }[]>([]);
+  const [analystFiles,  setAnalystFiles]  = useState<StagedFile[]>([]);
   const [analystDragOver, setAnalystDragOver] = useState(false);
   const [analystDone,   setAnalystDone]   = useState(false);
   const fileInputRef        = useRef<HTMLInputElement>(null);
   const analystFileInputRef = useRef<HTMLInputElement>(null);
 
-  function fmtSize(b: number) { return b < 1024*1024 ? `${Math.max(1,Math.round(b/1024))} KB` : `${(b/(1024*1024)).toLocaleString("tr-TR",{maximumFractionDigits:1})} MB`; }
+  const stage = (list: FileList) => Array.from(list).filter((f) => f.size <= 500*1024*1024).map((f) => ({ name: f.name, size: formatFileSize(f.size), file: f }));
 
   function addFiles(list: FileList | null) {
     if (!list) return;
-    const valid = Array.from(list).filter((f) => f.size <= 500*1024*1024);
-    setFiles((cur) => [...cur, ...valid.map((f) => ({ name: f.name, size: fmtSize(f.size) }))]);
+    const staged = stage(list);
+    setFiles((cur) => [...cur, ...staged]);
     setDone(false);
   }
 
@@ -1116,8 +1199,8 @@ function DeliverySection() {
 
   function addAnalystFiles(list: FileList | null) {
     if (!list) return;
-    const valid = Array.from(list).filter((f) => f.size <= 500*1024*1024);
-    setAnalystFiles((cur) => [...cur, ...valid.map((f) => ({ name: f.name, size: fmtSize(f.size) }))]);
+    const staged = stage(list);
+    setAnalystFiles((cur) => [...cur, ...staged]);
     setAnalystDone(false);
   }
 
@@ -1137,7 +1220,17 @@ function DeliverySection() {
 
   function removeVideo(i: number) { setVideos((cur) => cur.filter((_, j) => j !== i)); }
 
-  function submit() { setDone(true); toast.success("Teslimat dosyaları eklendi."); }
+  function submit() {
+    createOrderDelivery(orderCode, { message, videoUrls: videos, files: files.map((item) => item.file) })
+      .then(() => { setDone(true); toast.success("Teslimat dosyaları eklendi."); })
+      .catch((error: Error) => toast.error(error.message));
+  }
+
+  function submitAnalystFiles() {
+    uploadOrderFiles(orderCode, analystFiles.map((item) => item.file), "analyst_file")
+      .then(() => { setAnalystDone(true); toast.success("Analiz dosyaları kaydedildi."); })
+      .catch((error: Error) => toast.error(error.message));
+  }
 
   const canSubmit = files.length > 0 || videos.length > 0;
 
@@ -1277,7 +1370,7 @@ function DeliverySection() {
             <button
               type="button"
               className={`delivery-submit-btn ${analystDone ? "done" : ""}`}
-              onClick={() => { setAnalystDone(true); toast.success("Analiz dosyaları kaydedildi."); }}
+              onClick={submitAnalystFiles}
               disabled={analystFiles.length === 0}
             >
               {analystDone
@@ -1292,29 +1385,28 @@ function DeliverySection() {
 }
 
 /* ─── Analizör İşlemleri: ana bileşen ────────────────────────── */
-type LogEntry = { name: string; fee: string; assignedAt: string; range: string };
+const isoToLocalDate = (iso: string) => { const [year, month, day] = iso.slice(0, 10).split("-").map(Number); return new Date(year, month - 1, day); };
+const localDateToIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+/** Analizör ücreti gösterimi ("0.0", "150.5"). */
+const feeLabel = (entry: AnalystAssignment) => { const value = Number(entry.fee?.amount ?? 0); return Number.isInteger(value) ? value.toFixed(1) : String(value); };
 
-function AnalystSection() {
+function AnalystSection({ order }: { order: OrderDetail }) {
   const toast = useToast();
   const priceVisible = useFeature("price_visibility");
+  const analysts = useResource(() => listAssignableAnalysts(), [], { demoInitial: demoAssignableAnalysts });
+  const log = useResource(() => listAnalystAssignments(order.code), [order.code], { demoInitial: demoAssignments });
+  const options = (analysts.data ?? []).map((person) => person.name.toLocaleUpperCase("tr"));
   const [tab,       setTab]       = useState<"assign" | "review">("assign");
-  const [analyst,   setAnalyst]   = useState("YASİN YILDIRIM");
+  const [analyst,   setAnalyst]   = useState((order.analyst?.name ?? "").toLocaleUpperCase("tr"));
   const [fee,       setFee]       = useState("");
-  const [dateRange, setDateRange] = useState({ start: new Date(2026, 6, 31), end: new Date(2026, 7, 6) });
-  const [log,       setLog]       = useState<LogEntry[]>([
-    { name: "YASİN YILDIRIM", fee: "0.0", assignedAt: "31.07.2026 14:37", range: "31.07.2026 – 06.08.2026" },
-  ]);
-
-  function fmtDate(d: Date) { return `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`; }
-  function fmtNow() {
-    const d = new Date();
-    return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-  }
+  const [dateRange, setDateRange] = useState(() => ({ start: isoToLocalDate(order.createdAt), end: order.deliveryDueOn ? isoToLocalDate(order.deliveryDueOn) : isoToLocalDate(order.createdAt) }));
 
   function save() {
-    if (!analyst) return;
-    setLog((cur) => [{ name: analyst, fee: fee || "0.0", assignedAt: fmtNow(), range: `${fmtDate(dateRange.start)} – ${fmtDate(dateRange.end)}` }, ...cur]);
-    toast.success("Analizör ataması kaydedildi.");
+    const person = (analysts.data ?? []).find((item) => item.name.toLocaleUpperCase("tr") === analyst);
+    if (!person) return;
+    createAnalystAssignment(order.code, { analystId: person.id, fee: priceVisible ? (fee || "0") : undefined, startsOn: localDateToIso(dateRange.start), endsOn: localDateToIso(dateRange.end) })
+      .then((created) => { log.setData((current) => [created, ...(current ?? [])]); toast.success("Analizör ataması kaydedildi."); })
+      .catch((error: Error) => toast.error(error.message));
   }
 
   return (
@@ -1329,7 +1421,7 @@ function AnalystSection() {
           <div className="analyst-form">
             <div className="analyst-field">
               <label>Analizör Adı</label>
-              <AnalystDropdown value={analyst} onChange={setAnalyst} />
+              <AnalystDropdown value={analyst} options={options} onChange={setAnalyst} />
             </div>
             {priceVisible && <div className="analyst-field">
               <label>Analizör Ücreti</label>
@@ -1358,12 +1450,12 @@ function AnalystSection() {
                 </tr>
               </thead>
               <tbody>
-                {log.map((entry, i) => (
-                  <tr key={i}>
-                    <td>{entry.name}</td>
-                    {priceVisible && <td><MaskedNum>{entry.fee}</MaskedNum></td>}
-                    <td>{entry.assignedAt}</td>
-                    <td>{entry.range}</td>
+                {(log.data ?? []).map((entry) => (
+                  <tr key={entry.id}>
+                    <td>{entry.analyst.name.toLocaleUpperCase("tr")}</td>
+                    {priceVisible && <td><MaskedNum>{feeLabel(entry)}</MaskedNum></td>}
+                    <td>{formatDayTime(entry.assignedAt)}</td>
+                    <td>{isoToTrDate(entry.startsOn)} – {isoToTrDate(entry.endsOn)}</td>
                   </tr>
                 ))}
               </tbody>

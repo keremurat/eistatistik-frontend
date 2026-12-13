@@ -12,8 +12,11 @@ import { FavoritesMenu } from "../../components/FavoritesMenu";
 import { useFeature } from "@/lib/features";
 import { useFavorites } from "../../admin/FavoritesContext";
 import { MenuIcon } from "../../components/MenuIcon";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { demoWorks, listAnalystWorks, type AnalystWorkStatus, type OrderSummary } from "@/lib/api/orders";
 
-type WorkStatus = "new" | "active" | "waiting" | "delivery" | "completed";
+type WorkStatus = AnalystWorkStatus;
 type WorkFilter = "all" | WorkStatus;
 type IconName = "arrow" | "calendar" | "clock" | "file" | "home" | "search" | "tasks" | "video";
 
@@ -43,13 +46,18 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-const works: Work[] = [
-  { code: "SA260803014", title: "Yüksek lisans tezi veri analizi", customer: "Kerem Murat", status: "delivery", statusLabel: "Teslime hazırlanıyor", detail: "Rapor son kontrolde", due: "Bugün · 17:00", remaining: "4 saat", progress: 82 },
-  { code: "SA260801009", title: "Regresyon analizi ve yorumlama", customer: "Barış Ünal", status: "active", statusLabel: "Analiz devam ediyor", detail: "Çalışma dosyaları incelendi", due: "5 Ağustos", remaining: "2 gün", progress: 58 },
-  { code: "EA260729004", title: "Ek analiz değerlendirmesi", customer: "Ada Duman", status: "waiting", statusLabel: "Müşteri yanıtı bekleniyor", detail: "Eksik değişken açıklaması istendi", due: "7 Ağustos", remaining: "4 gün", progress: 34 },
-  { code: "PA260802006", title: "Power ve örneklem analizi", customer: "Sena Lale", status: "new", statusLabel: "Yeni atandı", detail: "Dosyalar henüz incelenmedi", due: "4 Ağustos", remaining: "1 gün", progress: 8 },
-  { code: "SA260728002", title: "Ölçek geçerlilik ve güvenilirlik analizi", customer: "Hande Saygın", status: "completed", statusLabel: "Teslim edildi", detail: "Müşteriye iletildi", due: "31 Temmuz", remaining: "Tamamlandı", progress: 100 },
-];
+/** API özetinden (`GET /orders?assigned_to=me`) iş satırı. */
+const toWork = (order: OrderSummary): Work => ({
+  code: order.code,
+  title: order.title,
+  customer: order.customer?.name ?? "—",
+  status: order.analystStatus ?? (order.statusGroup === "completed" ? "completed" : "active"),
+  statusLabel: order.statusLabel,
+  detail: order.statusDetail,
+  due: order.dueLabel ?? "",
+  remaining: order.remainingLabel ?? "",
+  progress: order.progress ?? 0,
+});
 
 const filters: { key: WorkFilter; label: string }[] = [
   { key: "all", label: "Tüm işler" }, { key: "new", label: "Yeni atanan" }, { key: "active", label: "Devam eden" },
@@ -62,13 +70,15 @@ export default function AnalystWorksPage({ searchParams }: { searchParams: PageS
   const favoritesOn = useFeature("favorites");
   const { isFav, toggle } = useFavorites();
   const [sort, setSort] = useState("urgent");
+  const state = useResource(() => listAnalystWorks(), [], { demoInitial: demoWorks });
+  const works = useMemo(() => (state.data ?? []).map(toWork), [state.data]);
 
-  const counts = useMemo(() => Object.fromEntries(filters.map(item => [item.key, item.key === "all" ? works.length : works.filter(work => work.status === item.key).length])) as Record<WorkFilter, number>, []);
+  const counts = useMemo(() => Object.fromEntries(filters.map(item => [item.key, item.key === "all" ? works.length : works.filter(work => work.status === item.key).length])) as Record<WorkFilter, number>, [works]);
   const visibleWorks = useMemo(() => {
     const normalized = query.toLocaleLowerCase("tr");
     const result = works.filter(work => (filter === "all" || work.status === filter) && `${work.code} ${work.title} ${work.customer}`.toLocaleLowerCase("tr").includes(normalized));
     return sort === "progress" ? [...result].sort((a, b) => b.progress - a.progress) : result;
-  }, [filter, query, sort]);
+  }, [filter, query, sort, works]);
 
   return <div className="app-shell customer-shell">
     <a className="skip-link" href="#analyst-works">İçeriğe geç</a>
@@ -98,7 +108,7 @@ export default function AnalystWorksPage({ searchParams }: { searchParams: PageS
         <span className="result-count">{visibleWorks.length} iş gösteriliyor</span>
       </section>
 
-      <section className="analyst-work-list">
+      {!state.data ? <ResourceStatus state={state} label="İşler" /> : <section className="analyst-work-list">
         <div className="analyst-work-head"><span>Çalışma</span><span>Müşteri</span><span>Durum</span><span>Teslim</span><span>İlerleme</span><span>İşlem</span></div>
         {visibleWorks.map(work => <article className="analyst-work-row" key={work.code}>
           <Link className="order-row-link" href={`/analizor/islerim/${work.code}`} aria-label={`${work.title} iş detayını görüntüle`} />
@@ -113,7 +123,7 @@ export default function AnalystWorksPage({ searchParams }: { searchParams: PageS
           </div>
         </article>)}
         {visibleWorks.length === 0 && <div className="orders-empty"><span><Icon name="search" size={24} /></span><h2>İş bulunamadı</h2><p>Arama kelimenizi veya seçtiğiniz durum filtresini değiştirin.</p><button onClick={() => { setFilter("all"); setQuery(""); }}>Filtreleri temizle</button></div>}
-      </section>
+      </section>}
       </section>
     </main>
   </div>;

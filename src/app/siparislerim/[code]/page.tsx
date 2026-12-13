@@ -9,7 +9,12 @@ import { WorkspaceNav } from "../../components/WorkspaceNav";
 import { use, useEffect, useRef, useState } from "react";
 import { pickParam, useParamState, type PageSearchParams } from "../../../lib/queryState";
 import { notFound } from "next/navigation";
-import { getOrder, demoOrder } from "@/lib/api/orders";
+import {
+  applyOrderDiscount, dayAndMonth, demoAppointments, demoDeliveries, demoFiles, demoMessages, demoOrder, demoPayment, formatAmount, formatDate,
+  formatDayMonth, formatFileSize, formatTime, getOrder, getOrderPayment, isToday, listOrderAppointments, listOrderDeliveries, listOrderFiles,
+  listOrderMessages, notifyOrderTransfer, sendOrderMessage, startOrderCardPayment, uploadOrderFiles,
+  type OrderAppointment, type OrderFile, type OrderMessage,
+} from "@/lib/api/orders";
 import { useResource } from "@/lib/api/useResource";
 import { ResourceStatus } from "../../components/ResourceStatus";
 import { toCustomerView, type Order } from "../orderView";
@@ -161,11 +166,11 @@ function OrderDetail({ order, searchParams }: { order: Order; searchParams: Page
           </aside>
           <section className="detail-content">
             {section === "overview" && <Overview order={order} onPayment={() => setSection("payment")} />}
-            {section === "files" && <Files />}
-            {section === "payment" && <Payment method={paymentMethod} onMethod={setPaymentMethod} />}
-            {section === "messages" && <Messages />}
-            {section === "deliveries" && <Deliveries onPayment={() => setSection("payment")} />}
-            {section === "appointments" && <Appointments />}
+            {section === "files" && <Files code={order.code} />}
+            {section === "payment" && <Payment code={order.code} method={paymentMethod} onMethod={setPaymentMethod} />}
+            {section === "messages" && <Messages code={order.code} />}
+            {section === "deliveries" && <Deliveries code={order.code} onPayment={() => setSection("payment")} />}
+            {section === "appointments" && <Appointments code={order.code} />}
             {section === "extra" && <ExtraAnalysis />}
           </section>
         </div>
@@ -202,21 +207,22 @@ function Overview({ order, onPayment }: { order: Order; onPayment: () => void })
   </div>;
 }
 
-function Files() {
+function Files({ code }: { code: string }) {
   const [fileFilter, setFileFilter] = useState<"all" | "customer" | "expert">("all");
-  const [workFiles, setWorkFiles] = useState([
-    { name: "orneklem_verileri.xlsx", owner: "customer" as const, meta: "Sizin yüklediğiniz · 23 Temmuz · 1,8 MB" },
-    { name: "analiz_plani.docx", owner: "expert" as const, meta: "Uzman tarafından · Bugün · 420 KB" },
-  ]);
+  const files = useResource(() => listOrderFiles(code, "work"), [code], { demoInitial: () => demoFiles(code, "work") });
+  // Bu oturumda yüklenenler "Şimdi" olarak gösterilir.
+  const [justUploaded, setJustUploaded] = useState<Set<OrderFile["id"]>>(new Set());
   const [uploadMessage, setUploadMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const visibleFiles = workFiles.filter((file) => fileFilter === "all" || file.owner === fileFilter);
-  const customerFileCount = workFiles.filter((file) => file.owner === "customer").length;
-  const expertFileCount = workFiles.filter((file) => file.owner === "expert").length;
+  const workFiles = files.data ?? [];
+  const owner = (file: OrderFile) => file.uploadedBy.role === "customer" ? "customer" : "expert";
+  const visibleFiles = workFiles.filter((file) => fileFilter === "all" || owner(file) === fileFilter);
+  const customerFileCount = workFiles.filter((file) => owner(file) === "customer").length;
+  const expertFileCount = workFiles.filter((file) => owner(file) === "expert").length;
 
-  function formatFileSize(bytes: number) {
-    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB`;
+  function fileMeta(file: OrderFile) {
+    const when = justUploaded.has(file.id) ? "Şimdi" : isToday(file.uploadedAt) ? "Bugün" : formatDayMonth(file.uploadedAt);
+    return `${owner(file) === "customer" ? "Sizin yüklediğiniz" : "Uzman tarafından"} · ${when} · ${formatFileSize(file.size)}`;
   }
 
   function handleFileSelection(event: React.ChangeEvent<HTMLInputElement>) {
@@ -235,37 +241,33 @@ function Files() {
       const extension = file.name.split(".").pop()?.toLocaleLowerCase("tr") ?? "";
       return acceptedExtensions.includes(extension) && file.size <= 25 * 1024 * 1024;
     });
+    event.target.value = "";
 
     if (validFiles.length) {
-      setWorkFiles((current) => [
-        ...validFiles.map((file) => ({
-          name: file.name,
-          owner: "customer" as const,
-          meta: `Sizin yüklediğiniz · Şimdi · ${formatFileSize(file.size)}`,
-        })),
-        ...current,
-      ]);
-      setFileFilter("customer");
-      setUploadMessage({ type: "success", text: `${validFiles.length} dosya başarıyla listeye eklendi.` });
-    }
-
-    if (validFiles.length !== selectedFiles.length) {
+      uploadOrderFiles(code, validFiles, "work", "customer").then((uploaded) => {
+        setJustUploaded((current) => new Set([...current, ...uploaded.map((file) => file.id)]));
+        files.setData((current) => [...uploaded, ...(current ?? [])]);
+        setFileFilter("customer");
+        setUploadMessage(validFiles.length !== selectedFiles.length
+          ? { type: "error", text: "Bazı dosyalar desteklenmiyor veya 25 MB sınırını aşıyor." }
+          : { type: "success", text: `${validFiles.length} dosya başarıyla listeye eklendi.` });
+      }).catch((error: Error) => setUploadMessage({ type: "error", text: error.message }));
+    } else if (selectedFiles.length) {
       setUploadMessage({ type: "error", text: "Bazı dosyalar desteklenmiyor veya 25 MB sınırını aşıyor." });
     }
-
-    event.target.value = "";
   }
 
   return <div className="detail-stack"><section className="detail-panel panel-direct" aria-label="Sipariş Kalemleri">
     <div className="file-toolbar"><div role="group" aria-label="Dosyaları filtrele"><button className={fileFilter === "all" ? "active" : ""} onClick={() => setFileFilter("all")} aria-pressed={fileFilter === "all"}>Tümü · {workFiles.length}</button><button className={fileFilter === "customer" ? "active" : ""} onClick={() => setFileFilter("customer")} aria-pressed={fileFilter === "customer"}>Benim yüklediklerim · {customerFileCount}</button><button className={fileFilter === "expert" ? "active" : ""} onClick={() => setFileFilter("expert")} aria-pressed={fileFilter === "expert"}>Uzman dosyaları · {expertFileCount}</button></div><input ref={fileInputRef} className="visually-hidden-file-input" type="file" multiple accept=".doc,.docx,.rtf,.xls,.xlsx,.csv,.ppt,.pptx,.pps,.ppsx,.sav,.zsav,.sps,.spv,.spo,.pdf,.jpg,.jpeg,.png,.gif,.webp,.svg,.mp4,.mov,.avi,.webm,.zip,.rar,.7z,.tar,.gz" onChange={handleFileSelection} /><button className="upload-button" type="button" onClick={() => fileInputRef.current?.click()}><Icon name="upload" size={16} />Dosya yükle</button></div>
     {uploadMessage && <p className={`file-upload-message ${uploadMessage.type}`} role="status">{uploadMessage.text}</p>}
-    <div className="work-files">{visibleFiles.map((file, index) => <article key={`${file.owner}-${file.name}-${index}`}><FileTypeIcon filename={file.name} /><div><strong>{file.name}</strong><small>{file.meta}</small></div><button aria-label={`${file.name} dosyasını indir`}><Icon name="download" size={17} /></button></article>)}</div>
+    {!files.data ? <ResourceStatus state={files} label="Dosyalar" /> : <div className="work-files">{visibleFiles.map((file, index) => <article key={`${owner(file)}-${file.name}-${index}`}><FileTypeIcon filename={file.name} /><div><strong>{file.name}</strong><small>{fileMeta(file)}</small></div><button aria-label={`${file.name} dosyasını indir`} onClick={() => { if (file.url) window.open(file.url, "_blank", "noopener"); }}><Icon name="download" size={17} /></button></article>)}</div>}
   </section><div className="upload-zone clickable-upload" role="button" tabIndex={0} aria-label="Dosya seç" onClick={() => fileInputRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInputRef.current?.click(); } }}><Icon name="file" size={26} /><strong>Dosyaları buraya bırakın</strong><span>Office, SPSS, PDF, görsel, video veya arşiv · En fazla 25 MB</span><span className="upload-drop-btn">Dosya seç</span></div></div>;
 }
 
-function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: (value: "transfer" | "card") => void }) {
+function Payment({ code, method, onMethod }: { code: string; method: "transfer" | "card"; onMethod: (value: "transfer" | "card") => void }) {
   const priceVisible = useFeature("price_visibility");
   const toast = useToast();
+  const payment = useResource(() => getOrderPayment(code), [code], { demoInitial: () => demoPayment(code) });
   const [discountOpen, setDiscountOpen] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
   const [discountState, setDiscountState] = useState<"idle" | "success" | "error">("idle");
@@ -274,32 +276,49 @@ function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: 
   const [transferAgreementOpen, setTransferAgreementOpen] = useState(false);
   const [transferAgreementAccepted, setTransferAgreementAccepted] = useState(false);
   const [copiedField, setCopiedField] = useState<"iban" | "code" | null>(null);
-  const [receiptName, setReceiptName] = useState("");
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const receiptName = receipt?.name ?? "";
   const receiptInputRef = useRef<HTMLInputElement>(null);
   const applyDiscount = () => {
-    const valid = discountCode.trim().toLocaleUpperCase("tr") === "EISTATISTIK10";
-    setDiscountState(valid ? "success" : "error");
-    if (valid) toast.success("İndirim kodu uygulandı.");
-    else toast.error("İndirim kodu geçerli değil.");
+    applyOrderDiscount(code, discountCode)
+      .then((updated) => { payment.setData(updated); setDiscountState("success"); toast.success("İndirim kodu uygulandı."); })
+      .catch((error: Error) => {
+        setDiscountState("error");
+        toast.error("status" in error && error.status === 422 ? "İndirim kodu geçerli değil." : error.message);
+      });
   };
   async function copyBankValue(field: "iban" | "code", value: string) {
     if (!await copyText(value)) return;
     setCopiedField(field);
     window.setTimeout(() => setCopiedField(current => current === field ? null : current), 1800);
   }
+  function sendTransferNotice() {
+    notifyOrderTransfer(code, receipt ?? undefined)
+      .then((updated) => payment.setData(updated))
+      .catch((error: Error) => toast.error(error.message));
+  }
+  function payByCard() {
+    startOrderCardPayment(code)
+      .then(({ redirectUrl }) => { if (redirectUrl) window.location.assign(redirectUrl); })
+      .catch((error: Error) => toast.error(error.message));
+  }
+
+  if (!payment.data) return <ResourceStatus state={payment} label="Ödeme" />;
+  const { bankAccount, reference, title, subtotal, discount, total } = payment.data;
+  const discounted = discountState === "success";
 
   return <div className="payment-layout"><section className="detail-panel payment-main panel-direct" aria-label="Ödeme">
     <div className="payment-method-switch">
       <div className="payment-tabs"><button className={method === "transfer" ? "active" : ""} onClick={() => onMethod("transfer")}><Icon name="invoice" size={18} /><span>Havale / EFT</span><small>Banka transferi ve manuel onay</small></button><button className={method === "card" ? "active" : ""} onClick={() => onMethod("card")}><Icon name="card" size={18} /><span>Kredi kartı</span><small>Akbank 3D Secure</small></button></div>
     </div>
     {method === "transfer" ? <>
-      <div className="bank-box"><h3>Banka bilgileri</h3><dl><div><dt>Adı Soyadı</dt><dd>Naci MURAT</dd></div><div><dt>Banka</dt><dd>Akbank (0046) — 19 Mayıs Üniversitesi Şubesi (01389)</dd></div><div><dt>Hesap No</dt><dd><code>0014316</code></dd></div><div><dt>IBAN</dt><dd><code>TR64 0004 6013 8988 8000 0143 16</code><button type="button" className={copiedField === "iban" ? "copied" : ""} onClick={() => void copyBankValue("iban", "TR64 0004 6013 8988 8000 0143 16")}><Icon name={copiedField === "iban" ? "check" : "copy"} size={15} />{copiedField === "iban" ? "Kopyalandı" : "Kopyala"}</button></dd></div><div><dt>Açıklama</dt><dd><code>DS260723008</code><button type="button" className={copiedField === "code" ? "copied" : ""} onClick={() => void copyBankValue("code", "DS260723008")}><Icon name={copiedField === "code" ? "check" : "copy"} size={15} />{copiedField === "code" ? "Kopyalandı" : "Kopyala"}</button></dd></div></dl><input ref={receiptInputRef} className="visually-hidden-file-input" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => { setReceiptName(event.target.files?.[0]?.name ?? ""); event.target.value = ""; }} /><div className="receipt-upload clickable-upload" role="button" tabIndex={0} aria-label="Dekont dosyası seç" onClick={() => receiptInputRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); receiptInputRef.current?.click(); } }}><Icon name="upload" size={22} /><div><strong>{receiptName || "Dekont yükle"}</strong><span>{receiptName ? "Dosya seçildi · Değiştirmek için alana tıklayın" : "PDF, JPG veya PNG · En fazla 10 MB"}</span></div><button type="button" tabIndex={-1}>{receiptName ? "Değiştir" : "Dosya seç"}</button></div></div>
+      <div className="bank-box"><h3>Banka bilgileri</h3><dl><div><dt>Adı Soyadı</dt><dd>{bankAccount.holder}</dd></div><div><dt>Banka</dt><dd>{bankAccount.bank}</dd></div><div><dt>Hesap No</dt><dd><code>{bankAccount.accountNo}</code></dd></div><div><dt>IBAN</dt><dd><code>{bankAccount.iban}</code><button type="button" className={copiedField === "iban" ? "copied" : ""} onClick={() => void copyBankValue("iban", bankAccount.iban)}><Icon name={copiedField === "iban" ? "check" : "copy"} size={15} />{copiedField === "iban" ? "Kopyalandı" : "Kopyala"}</button></dd></div><div><dt>Açıklama</dt><dd><code>{reference}</code><button type="button" className={copiedField === "code" ? "copied" : ""} onClick={() => void copyBankValue("code", reference)}><Icon name={copiedField === "code" ? "check" : "copy"} size={15} />{copiedField === "code" ? "Kopyalandı" : "Kopyala"}</button></dd></div></dl><input ref={receiptInputRef} className="visually-hidden-file-input" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => { setReceipt(event.target.files?.[0] ?? null); event.target.value = ""; }} /><div className="receipt-upload clickable-upload" role="button" tabIndex={0} aria-label="Dekont dosyası seç" onClick={() => receiptInputRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); receiptInputRef.current?.click(); } }}><Icon name="upload" size={22} /><div><strong>{receiptName || "Dekont yükle"}</strong><span>{receiptName ? "Dosya seçildi · Değiştirmek için alana tıklayın" : "PDF, JPG veya PNG · En fazla 10 MB"}</span></div><button type="button" tabIndex={-1}>{receiptName ? "Değiştir" : "Dosya seç"}</button></div></div>
       <button className={`payment-contract-consent ${transferAgreementAccepted ? "accepted" : ""}`} type="button" onClick={() => setTransferAgreementOpen(true)}>
         <span>{transferAgreementAccepted ? <Icon name="check" size={15} /> : ""}</span>
         <strong><u>Sözleşmeyi</u> okudum ve kabul ediyorum.</strong>
         <i>{transferAgreementAccepted ? "Onaylandı" : "İncele"}</i>
       </button>
-      <button className="pay-button" disabled={!transferAgreementAccepted}>Ödeme bildirimini gönder <Icon name="arrow" size={16} /></button>
+      <button className="pay-button" disabled={!transferAgreementAccepted} onClick={sendTransferNotice}>Ödeme bildirimini gönder <Icon name="arrow" size={16} /></button>
     </> : <>
       <div className="secure-card-redirect">
         <span><Icon name="card" size={25} /></span>
@@ -311,12 +330,12 @@ function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: 
         <i>{cardAgreementAccepted ? "Onaylandı" : "İncele"}</i>
       </button>
       <div className="payment-privacy-note"><Icon name="card" size={17} /><span>Kart bilgileriniz eistatistik tarafından alınmaz veya kaydedilmez.</span></div>
-      <button className="pay-button" disabled={!cardAgreementAccepted}>Kredi Kartı ile Ödeme Yap <Icon name="arrow" size={16} /></button>
+      <button className="pay-button" disabled={!cardAgreementAccepted} onClick={payByCard}>Kredi Kartı ile Ödeme Yap <Icon name="arrow" size={16} /></button>
     </>}
   </section><aside className="payment-summary">
     <p className="eyebrow">ÖDEME ÖZETİ</p>
-    <h2>Güç analizi danışmanlığı</h2>
-    {priceVisible && <><dl className="payment-price-lines"><div><dt>Hizmet bedeli</dt><dd>5.000 TL</dd></div><div><dt>İndirim</dt><dd className={discountState === "success" ? "discounted" : ""}>{discountState === "success" ? "−500 TL" : "0 TL"}</dd></div></dl>
+    <h2>{title}</h2>
+    {priceVisible && <><dl className="payment-price-lines"><div><dt>Hizmet bedeli</dt><dd>{formatAmount(subtotal)} TL</dd></div><div><dt>İndirim</dt><dd className={discounted ? "discounted" : ""}>{discounted ? `−${formatAmount(discount)} TL` : "0 TL"}</dd></div></dl>
     <div className={`discount-entry summary-discount ${discountOpen ? "open" : ""}`}>
       <button className="discount-trigger" onClick={() => setDiscountOpen(value => !value)} aria-expanded={discountOpen}>
         <span>%</span><strong>İndirim kodu gir</strong><i>{discountOpen ? "−" : "+"}</i>
@@ -326,7 +345,7 @@ function Payment({ method, onMethod }: { method: "transfer" | "card"; onMethod: 
         <button onClick={applyDiscount} disabled={!discountCode.trim()}>Uygula</button>
       </div>}
     </div>
-    <dl className="payment-total"><div className="total"><dt>Toplam</dt><dd>{discountState === "success" ? "4.500 TL" : "5.000 TL"}</dd></div></dl></>}
+    <dl className="payment-total"><div className="total"><dt>Toplam</dt><dd>{formatAmount(discounted ? total : subtotal)} TL</dd></div></dl></>}
     <p>Fatura bilgilerinizi ödeme öncesinde Fatura bölümünden düzenleyebilirsiniz.</p>
   </aside>
   {cardAgreementOpen && <PaymentAgreementModal context="card" onClose={() => setCardAgreementOpen(false)} onAccept={() => { setCardAgreementAccepted(true); setCardAgreementOpen(false); }} />}
@@ -383,19 +402,50 @@ function PaymentAgreementModal({ context, onClose, onAccept }: { context: "card"
   </div>;
 }
 
-function Messages() {
+function CustomerThreadItem({ item, priceVisible }: { item: OrderMessage; priceVisible: boolean }) {
+  if (item.kind === "note") return <div className="system-note"><Icon name="upload" size={13} />{item.body} <time>{formatTime(item.createdAt)}</time></div>;
+  if (item.kind === "event" && item.event) {
+    const offer = item.event.type === "offer";
+    return <details className={`system-event${offer ? " offer-event" : ""}`} open={item.event.type === "order_created" || undefined}>
+      <summary><span className="system-event-marker"><Icon name={offer ? "card" : "check"} size={14} /></span><div><small>Sistem hareketi</small><strong>{item.event.title}</strong><time>{formatTime(item.createdAt)}</time></div><i>Ayrıntılar</i></summary>
+      <dl>{priceVisible && item.event.amount && <div><dt>Teklif tutarı</dt><dd>{formatAmount(item.event.amount)} TL</dd></div>}{item.event.details.map((detail) => <div key={detail.label}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}</dl>
+    </details>;
+  }
+  const author = item.author;
+  if (author?.role === "customer") return <article className="customer-message"><div><strong>Siz <small>{formatTime(item.createdAt)}</small></strong><p>{item.body}</p></div></article>;
+  return <article className="expert-message"><span>{author?.initials ?? author?.name.slice(0, 2).toLocaleUpperCase("tr")}</span><div><strong>{author?.name} <small>{formatTime(item.createdAt)}</small></strong><p>{item.body}</p></div></article>;
+}
+
+function Messages({ code }: { code: string }) {
   const priceVisible = useFeature("price_visibility");
   const toast = useToast();
+  const thread = useResource(() => listOrderMessages(code), [code], { demoInitial: () => demoMessages(code) });
   const [message, setMessage] = useState("");
   const [sentMessages, setSentMessages] = useState<string[]>([]);
 
   function sendMessage() {
     const cleanMessage = message.trim();
     if (!cleanMessage) return;
-    setSentMessages((current) => [...current, cleanMessage]);
-    setMessage("");
-    toast.success("Mesaj gönderildi.");
+    sendOrderMessage(code, cleanMessage)
+      .then((created) => { setSentMessages((current) => [...current, created.body ?? cleanMessage]); setMessage(""); toast.success("Mesaj gönderildi."); })
+      .catch((error: Error) => toast.error(error.message));
   }
+
+  // Gün başlıkları ("Bugün", "24 Temmuz 2026"); bu oturumda gönderilenler "Bugün" başlığının hemen altında.
+  const sentNodes = [...sentMessages].reverse().map((sentMessage, index) => <article className="customer-message sent" key={`sent-${sentMessage}-${index}`}><div><strong>Siz <small>Şimdi</small></strong><p>{sentMessage}</p><span className="message-delivery"><Icon name="check" size={12} />Gönderildi</span></div></article>);
+  const nodes: React.ReactNode[] = [];
+  const groups: { label: string; items: OrderMessage[] }[] = [];
+  (thread.data ?? []).forEach((item) => {
+    const label = isToday(item.createdAt) ? "Bugün" : formatDate(item.createdAt);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.items.push(item); else groups.push({ label, items: [item] });
+  });
+  if (sentNodes.length && groups[0]?.label !== "Bugün") nodes.push(<div className="thread-day" key="day-today"><span>Bugün</span></div>, ...sentNodes);
+  groups.forEach((group, index) => {
+    nodes.push(<div className="thread-day" key={`day-${index}`}><span>{group.label}</span></div>);
+    if (index === 0 && group.label === "Bugün") nodes.push(...sentNodes);
+    group.items.forEach((item) => nodes.push(<CustomerThreadItem key={item.id} item={item} priceVisible={priceVisible} />));
+  });
 
   return <section className="detail-panel messages-panel panel-direct" aria-label="Sipariş yazışmaları">
     <div className="message-guidance">
@@ -409,32 +459,24 @@ function Messages() {
       <div><button className="send" type="button" onClick={sendMessage} disabled={!message.trim()}>Gönder <Icon name="arrow" size={15} /></button></div>
     </div>
     <div className="response-expectation"><Icon name="clock" size={16} /><span><strong>Yanıt süresi:</strong> Mesai saatlerinde ortalama 1 saat.</span></div>
-    <div className="messages-thread">
-      <div className="thread-day"><span>Bugün</span></div>
-      {[...sentMessages].reverse().map((sentMessage, index) => <article className="customer-message sent" key={`${sentMessage}-${index}`}><div><strong>Siz <small>Şimdi</small></strong><p>{sentMessage}</p><span className="message-delivery"><Icon name="check" size={12} />Gönderildi</span></div></article>)}
-      <div className="system-note"><Icon name="upload" size={13} />orneklem_verileri.xlsx dosyası Sipariş Kalemleri’ne eklendi <time>09:35</time></div>
-      <article className="customer-message"><div><strong>Siz <small>09:34</small></strong><p>Merhaba, güncel Excel dosyasını Sipariş Kalemleri bölümüne ekledim.</p></div></article>
-      <article className="expert-message"><span>NY</span><div><strong>Naci Yılmaz <small>09:21</small></strong><p>Merhaba Kerem Bey, dosyanızı inceledim. Analiz öncesinde grup dağılımlarını doğrulamamız gerekiyor.</p></div></article>
-      <div className="thread-day"><span>24 Temmuz 2026</span></div>
-      <details className="system-event offer-event">
-        <summary><span className="system-event-marker"><Icon name="card" size={14} /></span><div><small>Sistem hareketi</small><strong>Ücret teklifi hazırlandı</strong><time>09:18</time></div><i>Ayrıntılar</i></summary>
-        <dl>{priceVisible && <div><dt>Teklif tutarı</dt><dd>5.000 TL</dd></div>}<div><dt>Durum</dt><dd>Onayınız ve ödemeniz bekleniyor</dd></div></dl>
-      </details>
-      <div className="thread-day"><span>23 Temmuz 2026</span></div>
-      <details className="system-event" open>
-        <summary><span className="system-event-marker"><Icon name="check" size={14} /></span><div><small>Sistem hareketi</small><strong>Sipariş oluşturuldu</strong><time>23:11</time></div><i>Ayrıntılar</i></summary>
-        <dl><div><dt>Hizmet</dt><dd>Power ve örneklem analizi</dd></div><div><dt>Seçilen teslimat</dt><dd>12 saat</dd></div><div><dt>Teslim şekli</dt><dd>Rapor + videolu anlatım</dd></div></dl>
-      </details>
-    </div>
+    {!thread.data ? <ResourceStatus state={thread} label="Yazışmalar" /> : <div className="messages-thread">{nodes}</div>}
   </section>;
 }
 
-function Deliveries({ onPayment }: { onPayment: () => void }) {
+function Deliveries({ code, onPayment }: { code: string; onPayment: () => void }) {
+  const deliveries = useResource(() => listOrderDeliveries(code), [code], { demoInitial: demoDeliveries });
+  if (!deliveries.data) return <ResourceStatus state={deliveries} label="Teslimatlar" />;
+  if (deliveries.data.length) {
+    return <section className="detail-panel panel-direct" aria-label="Teslimatlar"><PanelHeading eyebrow="TESLİMATLAR" title="Teslim edilen dosyalar" /><div className="work-files">{deliveries.data.flatMap((delivery) => delivery.files.map((file) => <article key={`${delivery.id}-${file.id}`}><FileTypeIcon filename={file.name} /><div><strong>{file.name}</strong><small>{formatDayMonth(delivery.deliveredAt)} · {formatFileSize(file.size)}</small></div><button aria-label={`${file.name} dosyasını indir`} onClick={() => { if (file.url) window.open(file.url, "_blank", "noopener"); }}><Icon name="download" size={17} /></button></article>))}</div></section>;
+  }
   return <section className="detail-panel locked-panel panel-direct" aria-label="Teslimatlar"><div className="locked-state"><span><Icon name="download" size={24} /></span><h3>Analiz henüz başlamadı</h3><p>Teslim dosyalarının hazırlanabilmesi için önce ödemenizi tamamlamanız gerekiyor.</p><button onClick={onPayment}>Ödemeye git <Icon name="arrow" size={16} /></button><div className="delivery-preview"><span><Icon name="file" />Analiz raporu</span><span><Icon name="file" />Sonuç tabloları</span><span><Icon name="video" />Videolu anlatım</span></div></div></section>;
 }
 
-function Appointments() {
-  return <section className="detail-panel panel-direct appointments-panel" aria-label="Görüşmeler"><PanelHeading eyebrow="GÖRÜŞMELER" title="Planlanan görüşmeler" description="Siparişiniz için uzmanınızla planlanan çevrim içi görüşmeler." /><div className="appointment-list"><article className="appointment-card"><div className="appointment-date"><strong>30</strong><span>TEM</span></div><div><span>11:00 · 30 dakika · Google Meet</span><h3>Analiz öncesi değerlendirme</h3><p>Naci Yılmaz ile çevrim içi görüşme</p></div><button>Takvime ekle</button></article></div></section>;
+const CHANNEL_LABELS: Record<OrderAppointment["channel"], string> = { google_meet: "Google Meet", zoom: "Zoom", phone: "Telefon" };
+
+function Appointments({ code }: { code: string }) {
+  const appointments = useResource(() => listOrderAppointments(code), [code], { demoInitial: demoAppointments });
+  return <section className="detail-panel panel-direct appointments-panel" aria-label="Görüşmeler"><PanelHeading eyebrow="GÖRÜŞMELER" title="Planlanan görüşmeler" description="Siparişiniz için uzmanınızla planlanan çevrim içi görüşmeler." />{!appointments.data ? <ResourceStatus state={appointments} label="Görüşmeler" /> : <div className="appointment-list">{appointments.data.map((appointment) => { const { day, month } = dayAndMonth(appointment.startsAt); return <article className="appointment-card" key={appointment.id}><div className="appointment-date"><strong>{day}</strong><span>{month.toLocaleUpperCase("tr-TR")}</span></div><div><span>{formatTime(appointment.startsAt)} · {appointment.durationMinutes === 60 ? "1 saat" : `${appointment.durationMinutes} dakika`} · {CHANNEL_LABELS[appointment.channel]}</span><h3>{appointment.title}</h3><p>{appointment.host ? `${appointment.host.name} ile çevrim içi görüşme` : "Çevrim içi görüşme"}</p></div><button>Takvime ekle</button></article>; })}</div>}</section>;
 }
 
 function ExtraAnalysis() {

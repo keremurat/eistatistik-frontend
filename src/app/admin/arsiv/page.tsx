@@ -6,22 +6,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminShell } from "../AdminShell";
 import { kisiAdi } from "../../lib/nameFormat";
 import { cssRect, cssViewport } from "../../../lib/uiZoom";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useToast } from "../../components/ToastProvider";
+import {
+  deleteOrder, demoActivities, demoArchived, demoRelated, isoToTrDate, listArchivedOrders, listOrderActivities, listRelatedOrders, unarchiveOrder,
+  type OrderSummary,
+} from "@/lib/api/orders";
+import { activityCells, feeLabel, serviceLabel } from "../siparisler/staffOrderView";
 
 // ── Tipler ────────────────────────────────────────────────────────
 type IconName    = "arrow" | "archive" | "file" | "search" | "user";
 type CtxIconName = "activity" | "eye" | "folder" | "restore" | "trash" | "user";
 type TabKey      = "all" | "completed" | "cancelled";
-
-type ArchivedOrder = {
-  code: string; archivedAt: string; closedAt: string; statusKey: "teslim" | "iptal";
-  customer: string; analyst: string; service: string; fee: string;
-};
-type ActivityRow = {
-  v: number; time: string; actor: string; code: string; title: string; status: string;
-  ilkUcret: string; sonUcret: string; odemeDurumu: string; odemeZamani: string;
-  teslimatZamani: string; teslimatTipi: string; musteriId: string; analizorId: string;
-  parentId: string; kuponId: string; kuponZamani: string;
-};
+type ArchivedOrder = OrderSummary;
 
 // ── İkon bileşenleri ──────────────────────────────────────────────
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
@@ -55,58 +53,18 @@ function DotsIcon() {
   );
 }
 
-// ── Mock veriler ──────────────────────────────────────────────────
-const PREFIX_LABELS: Record<string, string> = {
-  SA: "Standart Analiz", PA: "Power Analizi", DS: "Danışmanlık", PR: "Proforma Teklif",
-};
-
-const customers = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "TOLGA UYSAL", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR"];
-const analysts  = ["Yasin Yıldırım", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar"];
-const fees      = ["1.200 ₺", "850 ₺", "2.400 ₺", "650 ₺", "3.100 ₺", "1.750 ₺", "500 ₺", "4.200 ₺"];
-const prefixes  = ["SA", "PA", "DS", "PR"];
-
-const months = [
-  { m: "01", y: "2026" }, { m: "02", y: "2026" }, { m: "03", y: "2026" },
-  { m: "04", y: "2026" }, { m: "05", y: "2026" }, { m: "06", y: "2026" },
-  { m: "07", y: "2025" }, { m: "08", y: "2025" }, { m: "09", y: "2025" },
-  { m: "10", y: "2025" }, { m: "11", y: "2025" }, { m: "12", y: "2025" },
-];
-
-const allArchived: ArchivedOrder[] = Array.from({ length: 38 }, (_, i) => {
-  const mo      = months[i % months.length];
-  const day     = String(1 + (i % 27)).padStart(2, "0");
-  const seq     = String((i * 11 + 5) % 99).padStart(3, "0");
-  const prefix  = prefixes[i % prefixes.length];
-  const code    = `${prefix}${mo.y.slice(2)}${mo.m}${day}${seq}`;
-  const arDay   = String(Math.min(Number(day) + 3 + (i % 7), 28)).padStart(2, "0");
-  const closed  = `${arDay}.${mo.m}.${mo.y}`;
-  const archived = `${String(Number(arDay) + 1 > 28 ? 28 : Number(arDay) + 1).padStart(2, "0")}.${mo.m}.${mo.y}`;
-  const statusKey: "teslim" | "iptal" = i % 7 === 3 ? "iptal" : "teslim";
-  return {
-    code, archivedAt: archived, closedAt: closed, statusKey,
-    customer: customers[i % customers.length],
-    analyst:  statusKey === "teslim" ? analysts[i % analysts.length] : "—",
-    service:  PREFIX_LABELS[prefix],
-    fee:      statusKey === "iptal" ? "—" : fees[i % fees.length],
-  };
-});
-
+// ── Sabitler ──────────────────────────────────────────────────────
 const tabs: { key: TabKey; label: string }[] = [
   { key: "all",       label: "Tümü" },
   { key: "completed", label: "Teslim edilenler" },
   { key: "cancelled", label: "İptal edilenler" },
 ];
 
-const ACTIVITY_ROWS: ActivityRow[] = [
-  { v: 1, time: "15/01/2026 09:12", actor: "BÜŞRA NUR GÖR(customer)", code: "—",          title: "Hemşirelik tez analizi", status: "{}",          ilkUcret: "0", sonUcret: "0", odemeDurumu: "false", odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "2", musteriId: "8",  analizorId: "6050", parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 2, time: "15/01/2026 09:12", actor: "BÜŞRA NUR GÖR(customer)", code: "SA260115005", title: "—",                     status: "—",           ilkUcret: "—", sonUcret: "—", odemeDurumu: "—",     odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",  analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 3, time: "15/01/2026 10:44", actor: "Yasin Yıldırım(analyst)",   code: "—",          title: "—",                     status: "{working}",   ilkUcret: "—", sonUcret: "1200", odemeDurumu: "—",  odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",  analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 4, time: "17/01/2026 14:20", actor: "BÜŞRA NUR GÖR(customer)", code: "—",          title: "—",                     status: "—",           ilkUcret: "—", sonUcret: "—",   odemeDurumu: "true", odemeZamani: "17.01.2026 14:20", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",  analizorId: "—", parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 5, time: "19/01/2026 11:00", actor: "Yasin Yıldırım(analyst)",   code: "—",          title: "—",                     status: "{delivered}", ilkUcret: "—", sonUcret: "—",   odemeDurumu: "—",   odemeZamani: "—", teslimatZamani: "19.01.2026 11:00", teslimatTipi: "2", musteriId: "—", analizorId: "—", parentId: "—", kuponId: "—", kuponZamani: "—" },
-];
+const isDelivered = (order: ArchivedOrder) => order.statusGroup !== "cancelled";
 
 // ── Modal: Aktivite Günlüğü ───────────────────────────────────────
 function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () => void }) {
+  const activities = useResource(() => listOrderActivities(orderCode), [orderCode], { demoInitial: () => demoActivities(orderCode) });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -124,7 +82,7 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
           <button className="dm-close" onClick={onClose} aria-label="Kapat">✕</button>
         </header>
         <div className="dm-body">
-          <div className="dm-table-wrap">
+          {!activities.data ? <ResourceStatus state={activities} label="Aktivite günlüğü" /> : <div className="dm-table-wrap">
             <table className="dm-table">
               <thead>
                 <tr>
@@ -136,30 +94,30 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
                 </tr>
               </thead>
               <tbody>
-                {ACTIVITY_ROWS.map((row) => (
-                  <tr key={row.v}>
-                    <td className="dm-cell-center">{row.v}</td>
+                {activities.data.map(activityCells).map((row) => (
+                  <tr key={row.version}>
+                    <td className="dm-cell-center">{row.version}</td>
                     <td>{row.time}</td>
                     <td>{row.actor}</td>
                     <td className={row.code !== "—" ? "dm-order-code" : undefined}>{row.code}</td>
                     <td>{row.title}</td>
                     <td><code className="dm-status-code">{row.status}</code></td>
-                    <td className="dm-cell-center">{row.ilkUcret}</td>
-                    <td className="dm-cell-center">{row.sonUcret}</td>
-                    <td>{row.odemeDurumu}</td>
-                    <td>{row.odemeZamani}</td>
-                    <td>{row.teslimatZamani}</td>
-                    <td className="dm-cell-center">{row.teslimatTipi}</td>
-                    <td className="dm-cell-center">{row.musteriId}</td>
-                    <td className="dm-cell-center">{row.analizorId}</td>
+                    <td className="dm-cell-center">{row.initialPrice}</td>
+                    <td className="dm-cell-center">{row.finalPrice}</td>
+                    <td>{row.paid}</td>
+                    <td>{row.paidAt}</td>
+                    <td>{row.deliveredAt}</td>
+                    <td className="dm-cell-center">{row.deliveryType}</td>
+                    <td className="dm-cell-center">{row.customerId}</td>
+                    <td className="dm-cell-center">{row.analystId}</td>
                     <td>{row.parentId}</td>
-                    <td>{row.kuponId}</td>
-                    <td>{row.kuponZamani}</td>
+                    <td>{row.couponId}</td>
+                    <td>{row.couponAt}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </div>
         <footer className="dm-footer">
           <button className="dm-close-btn" onClick={onClose}>Kapat</button>
@@ -171,7 +129,9 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
 }
 
 // ── Modal: İlişkili Siparişler ────────────────────────────────────
-function RelatedOrdersModal({ orderCode, relatedOrders, onClose }: { orderCode: string; relatedOrders: ArchivedOrder[]; onClose: () => void }) {
+function RelatedOrdersModal({ orderCode, onClose }: { orderCode: string; onClose: () => void }) {
+  const related = useResource(() => listRelatedOrders(orderCode), [orderCode], { demoInitial: () => demoRelated(orderCode) });
+  const relatedOrders = related.data ?? [];
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -189,7 +149,7 @@ function RelatedOrdersModal({ orderCode, relatedOrders, onClose }: { orderCode: 
           <button className="dm-close" onClick={onClose} aria-label="Kapat">✕</button>
         </header>
         <div className="dm-body">
-          {relatedOrders.length === 0 ? (
+          {!related.data ? <ResourceStatus state={related} label="İlişkili siparişler" /> : relatedOrders.length === 0 ? (
             <p className="related-orders-empty">
               Bu siparişle ilişkili başka sipariş bulunamadı.
             </p>
@@ -207,16 +167,16 @@ function RelatedOrdersModal({ orderCode, relatedOrders, onClose }: { orderCode: 
                           {o.code}
                         </Link>
                       </td>
-                      <td>{o.service}</td>
+                      <td>{serviceLabel(o)}</td>
                       <td>
                         <span className="related-order-status">
-                          <span className={o.statusKey === "teslim" ? "state-dot completed" : "state-dot cancelled"} />
-                          {o.statusKey === "teslim" ? "Teslim edildi" : "İptal edildi"}
+                          <span className={isDelivered(o) ? "state-dot completed" : "state-dot cancelled"} />
+                          {isDelivered(o) ? "Teslim edildi" : "İptal edildi"}
                         </span>
                       </td>
-                      <td>{o.closedAt}</td>
-                      <td>{o.fee}</td>
-                      <td>{o.analyst}</td>
+                      <td>{isoToTrDate(o.closedAt)}</td>
+                      <td>{feeLabel(o)}</td>
+                      <td>{o.analyst?.name ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -348,45 +308,39 @@ function ArchiveContextMenu({
 
 // ── Ana sayfa ─────────────────────────────────────────────────────
 export default function AdminArsivPage() {
+  const toast = useToast();
   const [activeTab,    setActiveTab]    = useState<TabKey>("all");
   const [query,        setQuery]        = useState("");
-  const [deletedSet,   setDeletedSet]   = useState<Set<string>>(new Set());
-  const [restoredSet,  setRestoredSet]  = useState<Set<string>>(new Set());
   const [activityFor,  setActivityFor]  = useState<string | null>(null);
   const [relatedFor,   setRelatedFor]   = useState<string | null>(null);
   const [deleteFor,    setDeleteFor]    = useState<string | null>(null);
+  const state = useResource(() => listArchivedOrders(), [], { demoInitial: demoArchived });
 
-  const displayOrders = useMemo(
-    () => allArchived.filter((o) => !deletedSet.has(o.code) && !restoredSet.has(o.code)),
-    [deletedSet, restoredSet],
-  );
+  const displayOrders = useMemo(() => state.data ?? [], [state.data]);
 
   const counts = useMemo(() => ({
     all:       displayOrders.length,
-    completed: displayOrders.filter((o) => o.statusKey === "teslim").length,
-    cancelled: displayOrders.filter((o) => o.statusKey === "iptal").length,
+    completed: displayOrders.filter((o) => isDelivered(o)).length,
+    cancelled: displayOrders.filter((o) => !isDelivered(o)).length,
   }), [displayOrders]);
 
   const filtered = useMemo(() => {
     const q = query.toLocaleLowerCase("tr").trim();
     return displayOrders.filter((o) => {
-      if (activeTab === "completed" && o.statusKey !== "teslim") return false;
-      if (activeTab === "cancelled" && o.statusKey !== "iptal")  return false;
-      if (q && !`${o.code} ${o.customer} ${o.analyst}`.toLocaleLowerCase("tr").includes(q)) return false;
+      if (activeTab === "completed" && !isDelivered(o)) return false;
+      if (activeTab === "cancelled" && isDelivered(o))  return false;
+      if (q && !`${o.code} ${o.customer?.name ?? ""} ${o.analyst?.name ?? "—"}`.toLocaleLowerCase("tr").includes(q)) return false;
       return true;
     });
   }, [activeTab, query, displayOrders]);
 
-  const relatedOrders = useMemo(() => {
-    if (!relatedFor) return [];
-    const target = allArchived.find((o) => o.code === relatedFor);
-    if (!target) return [];
-    return allArchived.filter((o) => o.customer === target.customer && o.code !== relatedFor).slice(0, 8);
-  }, [relatedFor]);
+  function run(action: Promise<unknown>) {
+    action.then(() => state.reload()).catch((error: Error) => toast.error(error.message));
+  }
 
   // Teslim edilenler ve iptal edilenleri ayrı gruplar halinde listele
-  const completedOrders = filtered.filter((o) => o.statusKey === "teslim");
-  const cancelledOrders = filtered.filter((o) => o.statusKey === "iptal");
+  const completedOrders = filtered.filter((o) => isDelivered(o));
+  const cancelledOrders = filtered.filter((o) => !isDelivered(o));
 
   return (
     <AdminShell>
@@ -417,7 +371,7 @@ export default function AdminArsivPage() {
           <span className="result-count">{filtered.length} kayıt gösteriliyor</span>
         </section>
 
-        {filtered.length === 0 ? (
+        {!state.data ? <ResourceStatus state={state} label="Arşiv" /> : filtered.length === 0 ? (
           <section className="orders-empty">
             <span><Icon name="search" size={25} /></span>
             <h2>Kayıt bulunamadı</h2>
@@ -436,7 +390,7 @@ export default function AdminArsivPage() {
                 <ArchiveTable
                   orders={completedOrders}
                   onDelete={(code) => setDeleteFor(code)}
-                  onRestore={(code) => setRestoredSet((prev) => new Set(prev).add(code))}
+                  onRestore={(code) => run(unarchiveOrder(code))}
                   onActivity={(code) => setActivityFor(code)}
                   onRelated={(code) => setRelatedFor(code)}
                 />
@@ -453,7 +407,7 @@ export default function AdminArsivPage() {
                 <ArchiveTable
                   orders={cancelledOrders}
                   onDelete={(code) => setDeleteFor(code)}
-                  onRestore={(code) => setRestoredSet((prev) => new Set(prev).add(code))}
+                  onRestore={(code) => run(unarchiveOrder(code))}
                   onActivity={(code) => setActivityFor(code)}
                   onRelated={(code) => setRelatedFor(code)}
                 />
@@ -470,14 +424,13 @@ export default function AdminArsivPage() {
       {relatedFor && (
         <RelatedOrdersModal
           orderCode={relatedFor}
-          relatedOrders={relatedOrders}
           onClose={() => setRelatedFor(null)}
         />
       )}
       {deleteFor && (
         <ConfirmDeleteModal
           code={deleteFor}
-          onConfirm={() => setDeletedSet((prev) => new Set(prev).add(deleteFor!))}
+          onConfirm={() => run(deleteOrder(deleteFor!))}
           onClose={() => setDeleteFor(null)}
         />
       )}
@@ -508,11 +461,11 @@ function ArchiveTable({
         <span>İşlem</span>
       </div>
       {orders.map((order) => {
-        const isTeslim = order.statusKey === "teslim";
+        const isTeslim = isDelivered(order);
         return (
           <article className="orders-row" key={order.code}>
             <Link className="order-row-link" href={`/admin/siparisler/${order.code}`}
-              aria-label={`${order.service} — ${order.code} detayını görüntüle`} />
+              aria-label={`${serviceLabel(order)} — ${order.code} detayını görüntüle`} />
 
             <div className="order-identity">
               <span className="order-file">
@@ -521,19 +474,19 @@ function ArchiveTable({
                 </svg>
               </span>
               <span>
-                <strong>{PREFIX_LABELS[order.code.slice(0, 2)] ?? "Analiz Talebi"}</strong>
+                <strong>{serviceLabel(order)}</strong>
                 <small>{order.code}</small>
               </span>
             </div>
 
-            <div className="ao-cell"><strong>{order.service}</strong></div>
+            <div className="ao-cell"><strong>{serviceLabel(order)}</strong></div>
 
             <div className="order-state">
               <span className={isTeslim ? "state-dot completed" : "state-dot cancelled"} />
               <span><strong>{isTeslim ? "Teslim edildi" : "İptal edildi"}</strong></span>
             </div>
 
-            <div className="ao-cell"><strong>{order.closedAt}</strong></div>
+            <div className="ao-cell"><strong>{isoToTrDate(order.closedAt)}</strong></div>
 
             <div className="order-identity">
               <span className="order-file">
@@ -541,11 +494,11 @@ function ArchiveTable({
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
                 </svg>
               </span>
-              <span><strong>{kisiAdi(order.customer)}</strong></span>
+              <span><strong>{kisiAdi(order.customer?.name ?? "")}</strong></span>
             </div>
 
-            <div className="ao-cell"><strong>{order.analyst}</strong></div>
-            <div className="ao-cell"><strong>{order.fee}</strong></div>
+            <div className="ao-cell"><strong>{order.analyst?.name ?? "—"}</strong></div>
+            <div className="ao-cell"><strong>{feeLabel(order)}</strong></div>
 
             <div className="order-actions">
               <Link href={`/admin/siparisler/${order.code}`} className="context-action">

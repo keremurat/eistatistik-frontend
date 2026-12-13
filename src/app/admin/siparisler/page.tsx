@@ -3,31 +3,28 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { use, useEffect, useMemo, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { pickParam, useParamState, type PageSearchParams, type QueryValue } from "../../../lib/queryState";
 import { AdminShell } from "../AdminShell";
 import { kisiAdi } from "../../lib/nameFormat";
 import { useFavorites } from "../FavoritesContext";
 import { cssRect, cssViewport } from "../../../lib/uiZoom";
 import { useFeature } from "@/lib/features";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useToast } from "../../components/ToastProvider";
+import {
+  archiveOrder, cancelOrder, closeOrderMessages, deleteOrder, demoActivities, demoAssignableAnalysts, demoRelated, demoStaffOrdersPage,
+  formatDay, formatTime, listAssignableAnalysts, listOrderActivities, listRelatedOrders, listStaffOrders,
+  type OrderStatusGroup, type OrderSummary, type StaffOrderQuery,
+} from "@/lib/api/orders";
+import { activityCells, DOT, serviceLabel } from "./staffOrderView";
 
 // ── Tipler ────────────────────────────────────────────────────────
 type IconName    = "arrow" | "file" | "plus" | "search" | "user";
 type CtxIconName = "activity" | "archive" | "star" | "starFill" | "eye" | "folder" | "messageOff" | "plus" | "trash" | "truck" | "user" | "userPlus" | "x";
-type StatusGroup = "action" | "active" | "completed" | "cancelled";
+type StatusGroup = OrderStatusGroup;
 type TabKey      = "all" | StatusGroup;
-type StatusKey   = "siparis-verildi" | "yapiliyor" | "yapildi" | "ek-ucret" | "ek-yapiliyor" | "teslim" | "iptal";
-
-type Order = {
-  code: string; date: string; statusKey: StatusKey;
-  delivery: string; remaining: string; customer: string; analyst: string;
-};
-type ActivityRow = {
-  v: number; time: string; actor: string; code: string; title: string; status: string;
-  ilkUcret: string; sonUcret: string; odemeDurumu: string; odemeZamani: string;
-  teslimatZamani: string; teslimatTipi: string; musteriId: string; analizorId: string;
-  parentId: string; kuponId: string; kuponZamani: string;
-};
 type ConfirmCfg = { type: "cancel" | "delete"; code: string };
 
 // ── İkon bileşenleri ──────────────────────────────────────────────
@@ -70,69 +67,14 @@ function DotsIcon() {
   );
 }
 
-// ── Mock veriler ──────────────────────────────────────────────────
-const statuses = [
-  { key: "siparis-verildi" as StatusKey, label: "Sipariş verildi",              group: "action"    as StatusGroup },
-  { key: "yapiliyor"       as StatusKey, label: "Yapılıyor",                    group: "active"    as StatusGroup },
-  { key: "yapildi"         as StatusKey, label: "Yapıldı",                      group: "active"    as StatusGroup },
-  { key: "ek-ucret"        as StatusKey, label: "Ek Analiz - Ücret belirlendi", group: "active"    as StatusGroup },
-  { key: "ek-yapiliyor"    as StatusKey, label: "Ek Analiz - Yapılıyor",        group: "active"    as StatusGroup },
-  { key: "teslim"          as StatusKey, label: "Teslim edildi",                group: "completed" as StatusGroup },
-  { key: "iptal"           as StatusKey, label: "İptal edildi",                 group: "cancelled" as StatusGroup },
-];
-
-const statusMap = Object.fromEntries(statuses.map((s) => [s.key, s])) as Record<StatusKey, typeof statuses[number]>;
-
-const DOT: Record<StatusGroup, string> = {
-  action: "state-dot action", active: "state-dot", completed: "state-dot completed", cancelled: "state-dot cancelled",
-};
-
-const PREFIX_LABELS: Record<string, string> = {
-  SA: "Standart Analiz", PA: "Power Analizi", DS: "Danışmanlık", PR: "Proforma Teklif",
-};
-
-const customers  = ["ECE GÜNER", "BÜŞRA NUR GÖR", "AYTEN YILMAZ YAVUZ", "ELİF ARYA BULUT", "MELİS OYA ATEŞ", "ESRA İNCESU ÇİNKA", "MUSTAFA TETİK", "SİNA SAYGILI", "TOLGA UYSAL", "HATİCE SEVMEZ", "ZEYNEP KAYA", "MEHMET DEMİR", "ALİ VURAL", "SELİN DOĞAN"];
-const analysts   = ["Yasin Yıldırım", "Esra Öztürk", "Rabia Aksoy", "Kaan Kara", "Ali İhsan D.", "Fatih Akar", "—"];
-const deliveries = ["2 iş günü", "4 iş günü", "7 iş günü", "14 iş günü", "30 iş günü"];
-const remainings = ["6 gün", "Süre bitti.", "—", "3 gün", "12 gün", "1 gün"];
-const prefixes   = ["SA", "PA", "DS", "PR"];
-
-const allOrders: Order[] = Array.from({ length: 46 }, (_, i) => {
-  const status = statuses[i % statuses.length];
-  const day    = 31 - (i % 20);
-  const seq    = String((i * 7 + 3) % 40).padStart(3, "0");
-  const hour   = String(9 + (i % 9)).padStart(2, "0");
-  const minute = String((i * 13) % 60).padStart(2, "0");
-  const prefix = prefixes[i % prefixes.length];
-  return {
-    code:      `${prefix}2607${String(day).padStart(2, "0")}${seq}`,
-    date:      `${String(day).padStart(2, "0")}.07.2026 ${hour}:${minute}`,
-    statusKey: status.key,
-    delivery:  deliveries[i % deliveries.length],
-    remaining: remainings[i % remainings.length],
-    customer:  customers[i % customers.length],
-    analyst:   analysts[i % analysts.length],
-  };
-});
-
-const analystOptions = Array.from(new Set(allOrders.map((order) => order.analyst)))
-  .sort((a, b) => {
-    if (a === "—") return 1;
-    if (b === "—") return -1;
-    return a.localeCompare(b, "tr");
-  });
-
-function orderTimestamp(date: string) {
-  const [datePart, timePart] = date.split(" ");
-  const [day, month, year] = datePart.split(".").map(Number);
-  const [hour, minute] = timePart.split(":").map(Number);
-  return new Date(year, month - 1, day, hour, minute).getTime();
-}
-
+// ── Sabitler ──────────────────────────────────────────────────────
 function AnalystFilterDropdown({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const selectedLabel = value === "all" ? "Tümü" : value === "—" ? "Atanmamış" : value;
+  const analysts = useResource(() => listAssignableAnalysts(), [], { demoInitial: demoAssignableAnalysts });
+  const sorted = [...(analysts.data ?? [])].sort((a, b) => a.name.localeCompare(b.name, "tr"));
+  const labelFor = (option: string) => option === "all" ? "Tümü" : option === "none" ? "Atanmamış" : sorted.find((person) => String(person.id) === option)?.name ?? option;
+  const selectedLabel = labelFor(value);
 
   useEffect(() => {
     function closeOutside(event: MouseEvent) {
@@ -149,7 +91,7 @@ function AnalystFilterDropdown({ value, onChange }: { value: string; onChange: (
     };
   }, []);
 
-  const options = ["all", ...analystOptions];
+  const options = ["all", ...sorted.map((person) => String(person.id)), "none"];
 
   return (
     <div className="cs-wrap orders-analyst-filter" ref={wrapRef}>
@@ -166,21 +108,18 @@ function AnalystFilterDropdown({ value, onChange }: { value: string; onChange: (
       </button>
       {open && (
         <div className="cs-panel" role="listbox" aria-label="Analizör seçenekleri">
-          {options.map((option) => {
-            const label = option === "all" ? "Tümü" : option === "—" ? "Atanmamış" : option;
-            return (
-              <button
-                type="button"
-                role="option"
-                aria-selected={value === option}
-                className={`cs-option${value === option ? " active" : ""}`}
-                key={option}
-                onClick={() => { onChange(option); setOpen(false); }}
-              >
-                {label}
-              </button>
-            );
-          })}
+          {options.map((option) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={value === option}
+              className={`cs-option${value === option ? " active" : ""}`}
+              key={option}
+              onClick={() => { onChange(option); setOpen(false); }}
+            >
+              {labelFor(option)}
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -193,17 +132,10 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "cancelled", label: "İptal edilen" },
 ];
 
-const ACTIVITY_ROWS: ActivityRow[] = [
-  { v: 1, time: "31/07/2026 16:26", actor: "KEREM MURAT(customer)", code: "—",           title: "Kerem Murat Deneme", status: "{}",        ilkUcret: "0", sonUcret: "0", odemeDurumu: "false", odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "2", musteriId: "1",   analizorId: "6050", parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 2, time: "31/07/2026 16:26", actor: "KEREM MURAT(customer)", code: "SA260731010", title: "—",                   status: "—",         ilkUcret: "—", sonUcret: "—", odemeDurumu: "—",     odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",   analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 3, time: "31/07/2026 16:26", actor: "KEREM MURAT(customer)", code: "—",           title: "—",                   status: "{ordered}", ilkUcret: "—", sonUcret: "—", odemeDurumu: "—",     odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",   analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 4, time: "31/07/2026 16:26", actor: "KEREM MURAT(customer)", code: "—",           title: "—",                   status: "—",         ilkUcret: "—", sonUcret: "—", odemeDurumu: "—",     odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",   analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
-  { v: 5, time: "31/07/2026 16:26", actor: "Sistem",                code: "—",           title: "—",                   status: "—",         ilkUcret: "—", sonUcret: "—", odemeDurumu: "—",     odemeZamani: "—", teslimatZamani: "—", teslimatTipi: "—", musteriId: "—",   analizorId: "—",    parentId: "—", kuponId: "—", kuponZamani: "—" },
-];
-
 // ── Modal: Aktivite Günlüğü ────────────────────────────────────────
 function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () => void }) {
   const priceVisible = useFeature("price_visibility");
+  const activities = useResource(() => listOrderActivities(orderCode), [orderCode], { demoInitial: () => demoActivities(orderCode) });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -221,7 +153,7 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
           <button className="dm-close" onClick={onClose} aria-label="Kapat">✕</button>
         </header>
         <div className="dm-body">
-          <div className="dm-table-wrap">
+          {!activities.data ? <ResourceStatus state={activities} label="Aktivite günlüğü" /> : <div className="dm-table-wrap">
             <table className="dm-table">
               <thead>
                 <tr>
@@ -234,32 +166,32 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
                 </tr>
               </thead>
               <tbody>
-                {ACTIVITY_ROWS.map((row) => (
-                  <tr key={row.v}>
-                    <td className="dm-cell-center">{row.v}</td>
+                {activities.data.map(activityCells).map((row) => (
+                  <tr key={row.version}>
+                    <td className="dm-cell-center">{row.version}</td>
                     <td>{row.time}</td>
                     <td>{row.actor}</td>
                     <td className={row.code !== "—" ? "dm-order-code" : undefined}>{row.code}</td>
                     <td>{row.title}</td>
                     <td><code className="dm-status-code">{row.status}</code></td>
                     {priceVisible && <>
-                      <td className="dm-cell-center">{row.ilkUcret}</td>
-                      <td className="dm-cell-center">{row.sonUcret}</td>
-                      <td>{row.odemeDurumu}</td>
-                      <td>{row.odemeZamani}</td>
+                      <td className="dm-cell-center">{row.initialPrice}</td>
+                      <td className="dm-cell-center">{row.finalPrice}</td>
+                      <td>{row.paid}</td>
+                      <td>{row.paidAt}</td>
                     </>}
-                    <td>{row.teslimatZamani}</td>
-                    <td className="dm-cell-center">{row.teslimatTipi}</td>
-                    <td className="dm-cell-center">{row.musteriId}</td>
-                    <td className="dm-cell-center">{row.analizorId}</td>
+                    <td>{row.deliveredAt}</td>
+                    <td className="dm-cell-center">{row.deliveryType}</td>
+                    <td className="dm-cell-center">{row.customerId}</td>
+                    <td className="dm-cell-center">{row.analystId}</td>
                     <td>{row.parentId}</td>
-                    <td>{row.kuponId}</td>
-                    <td>{row.kuponZamani}</td>
+                    <td>{row.couponId}</td>
+                    <td>{row.couponAt}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </div>
         <footer className="dm-footer">
           <button className="dm-close-btn" onClick={onClose}>Kapat</button>
@@ -271,7 +203,9 @@ function ActivityModal({ orderCode, onClose }: { orderCode: string; onClose: () 
 }
 
 // ── Modal: İlişkili Siparişler ────────────────────────────────────
-function RelatedOrdersModal({ orderCode, relatedOrders, detailHref, onClose }: { orderCode: string; relatedOrders: Order[]; detailHref: (code: string) => string; onClose: () => void }) {
+function RelatedOrdersModal({ orderCode, detailHref, onClose }: { orderCode: string; detailHref: (code: string) => string; onClose: () => void }) {
+  const related = useResource(() => listRelatedOrders(orderCode), [orderCode], { demoInitial: () => demoRelated(orderCode) });
+  const relatedOrders = related.data ?? [];
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -289,7 +223,7 @@ function RelatedOrdersModal({ orderCode, relatedOrders, detailHref, onClose }: {
           <button className="dm-close" onClick={onClose} aria-label="Kapat">✕</button>
         </header>
         <div className="dm-body">
-          {relatedOrders.length === 0 ? (
+          {!related.data ? <ResourceStatus state={related} label="İlişkili siparişler" /> : relatedOrders.length === 0 ? (
             <p className="related-orders-empty">
               Bu siparişle ilişkili başka sipariş bulunamadı.
             </p>
@@ -307,16 +241,16 @@ function RelatedOrdersModal({ orderCode, relatedOrders, detailHref, onClose }: {
                           {o.code}
                         </Link>
                       </td>
-                      <td>{PREFIX_LABELS[o.code.slice(0, 2)] ?? "Analiz Talebi"}</td>
+                      <td>{serviceLabel(o)}</td>
                       <td>
                         <span className="related-order-status">
-                          <span className={DOT[statusMap[o.statusKey].group]} />
-                          {statusMap[o.statusKey].label}
+                          <span className={DOT[o.statusGroup]} />
+                          {o.statusLabel}
                         </span>
                       </td>
-                      <td>{o.delivery}</td>
-                      <td>{o.customer}</td>
-                      <td>{o.analyst}</td>
+                      <td>{o.deliveryOption}</td>
+                      <td>{o.customer?.name ?? "—"}</td>
+                      <td>{o.analyst?.name ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -498,6 +432,7 @@ function OrderContextMenu({ detailHref, isFavorite, favoritesOn, isMessageClosed
 // ── Ana sayfa ─────────────────────────────────────────────────────
 const FALLBACK_PER_PAGE = 6;   // masaüstü ölçümü hazır olana / mobilde kullanılır
 const ROW_HEIGHT = 64;         // .edu-table sabit satır yüksekliği (globals.css)
+const EMPTY_COUNTS = { all: 0, action: 0, active: 0, completed: 0, cancelled: 0 };
 
 export default function AdminOrdersPage({ searchParams }: { searchParams: PageSearchParams }) {
   return <AdminShell><SharedOrdersList tab={use(searchParams).tab} /></AdminShell>;
@@ -505,15 +440,12 @@ export default function AdminOrdersPage({ searchParams }: { searchParams: PageSe
 
 export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { basePath?: string; tab?: QueryValue }) {
   const router = useRouter();
+  const toast = useToast();
   const [activeTab,      setActiveTab]      = useParamState<TabKey>(pickParam(tab, tabs.map((item) => item.key), "all"));
   const [query,          setQuery]          = useState("");
   const [analystFilter,  setAnalystFilter]  = useState("all");
   const { isFav, toggle: toggleFav }         = useFavorites();
   const favoritesOn = useFeature("favorites");
-  const [cancelledSet,   setCancelledSet]   = useState<Set<string>>(new Set());
-  const [deletedSet,     setDeletedSet]     = useState<Set<string>>(new Set());
-  const [archivedSet,    setArchivedSet]    = useState<Set<string>>(new Set());
-  const [msgClosedSet,   setMsgClosedSet]   = useState<Set<string>>(new Set());
   const [activityFor,    setActivityFor]    = useState<string | null>(null);
   const [relatedFor,     setRelatedFor]     = useState<string | null>(null);
   const [confirmCfg,     setConfirmCfg]     = useState<ConfirmCfg | null>(null);
@@ -545,69 +477,40 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
     return () => { ro.disconnect(); desktop.removeEventListener("change", recompute); };
   }, []);
 
-  // Siparişlere durum override'ları uygula
-  const displayOrders = useMemo(() =>
-    allOrders
-      .filter(o => !deletedSet.has(o.code))
-      .map(o => {
-        if (cancelledSet.has(o.code)) return { ...o, statusKey: "iptal"  as StatusKey };
-        if (archivedSet.has(o.code))  return { ...o, statusKey: "teslim" as StatusKey };
-        return o;
-      }),
-  [cancelledSet, deletedSet, archivedSet]);
+  // Liste sunucuda süzülür ve sayfalanır (`GET /orders`); sekme sayıları `meta.counts`tan gelir.
+  const listQuery: StaffOrderQuery = {
+    statusGroup: activeTab === "all" ? undefined : activeTab,
+    analystId: analystFilter === "all" ? undefined : analystFilter === "none" ? "none" : Number(analystFilter),
+    q: query.trim() || undefined,
+    page, perPage,
+  };
+  const state = useResource(() => listStaffOrders(listQuery), [activeTab, analystFilter, query, page, perPage], { demoInitial: () => demoStaffOrdersPage(listQuery) });
+  const counts = state.data?.counts ?? EMPTY_COUNTS;
+  const total = state.data?.total ?? 0;
 
-  const analystFilteredOrders = useMemo(
-    () => analystFilter === "all" ? displayOrders : displayOrders.filter((order) => order.analyst === analystFilter),
-    [analystFilter, displayOrders],
-  );
-
-  const counts = useMemo(() => ({
-    all:       analystFilteredOrders.length,
-    action:    analystFilteredOrders.filter(o => statusMap[o.statusKey].group === "action").length,
-    active:    analystFilteredOrders.filter(o => statusMap[o.statusKey].group === "active").length,
-    completed: analystFilteredOrders.filter(o => statusMap[o.statusKey].group === "completed").length,
-    cancelled: analystFilteredOrders.filter(o => statusMap[o.statusKey].group === "cancelled").length,
-  }), [analystFilteredOrders]);
-
-  const filtered = useMemo(() => {
-    const q = query.toLocaleLowerCase("tr").trim();
-    return analystFilteredOrders.filter(o => {
-      if (activeTab !== "all" && statusMap[o.statusKey].group !== activeTab) return false;
-      if (q && !`${o.code} ${o.customer} ${o.analyst}`.toLocaleLowerCase("tr").includes(q)) return false;
-      return true;
-    }).sort((a, b) => orderTimestamp(b.date) - orderTimestamp(a.date));
-  }, [activeTab, query, analystFilteredOrders]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
   const safePage   = Math.min(page, totalPages);
-  const pageItems  = filtered.slice((safePage - 1) * perPage, safePage * perPage);
+  if (state.data && page !== safePage) setPage(safePage);
+  const pageItems  = state.data?.items ?? [];
   const emptyRows  = pageItems.length > 0 ? Math.max(0, perPage - pageItems.length) : 0;
   function changePage(p: number) { setPage(Math.max(1, Math.min(totalPages, p))); }
 
-  // İlişkili siparişler — aynı müşterinin diğer siparişleri
-  const relatedOrders = useMemo(() => {
-    if (!relatedFor) return [];
-    const target = allOrders.find(o => o.code === relatedFor);
-    if (!target) return [];
-    return allOrders.filter(o => o.customer === target.customer && o.code !== relatedFor).slice(0, 8);
-  }, [relatedFor]);
-
-  function toggleFavorite(order: Order) {
+  function toggleFavorite(order: OrderSummary) {
     toggleFav({
       id:    order.code,
-      label: PREFIX_LABELS[order.code.slice(0, 2)] ?? "Analiz Talebi",
+      label: serviceLabel(order),
       code:  order.code,
-      sub:   `${order.customer} · ${order.date.split(" ")[0]}`,
+      sub:   `${order.customer?.name ?? ""} · ${formatDay(order.updatedAt)}`,
       href:  detailHref(order.code),
     });
   }
-  function archive(code: string)      { setArchivedSet(prev  => new Set(prev).add(code)); }
-  function closeMessage(code: string) { setMsgClosedSet(prev => new Set(prev).add(code)); }
+  function run(action: Promise<unknown>) {
+    action.then(() => state.reload()).catch((error: Error) => toast.error(error.message));
+  }
 
   function executeConfirm() {
     if (!confirmCfg) return;
-    setCancelledSet(prev => new Set(prev).add(confirmCfg.code));
-    if (confirmCfg.type === "delete") setDeletedSet(prev => new Set(prev).add(confirmCfg.code));
+    run(confirmCfg.type === "delete" ? deleteOrder(confirmCfg.code) : cancelOrder(confirmCfg.code));
   }
 
   return (
@@ -617,7 +520,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
           <header className="orders-hero">
             <div>
               <div className="orders-title"><h1>Mevcut Siparişler</h1><span className="orders-count">{counts.all} sipariş</span></div>
-              
+
             </div>
             <Link className="orders-create" href={createHref}><Icon name="plus" size={16} />Sipariş Ver</Link>
           </header>
@@ -640,9 +543,10 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
                 placeholder="Sipariş kodu, müşteri veya analizör ara…" aria-label="Siparişlerde ara" />
             </label>
             {showAnalystFilter && <AnalystFilterDropdown value={analystFilter} onChange={(v) => { setAnalystFilter(v); setPage(1); }} />}
-            <span className="result-count">{filtered.length} sipariş</span>
+            <span className="result-count">{total} sipariş</span>
           </div>
 
+          {!state.data && <ResourceStatus state={state} label="Siparişler" />}
           <div className="ur-table-wrap" ref={wrapRef}>
             <table className="ur-table edu-table admin-orders-edu-table">
               <colgroup>
@@ -669,9 +573,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
               </thead>
               <tbody>
                 {pageItems.map((order, rowIndex) => {
-                  const status = statusMap[order.statusKey];
-                  const [dateDay, dateTime] = order.date.split(" ");
-                  const title = PREFIX_LABELS[order.code.slice(0, 2)] ?? "Analiz Talebi";
+                  const title = serviceLabel(order);
                   return (
                     <tr key={`${order.code}-${(safePage - 1) * perPage + rowIndex}`} className="ao-row-link" role="link" tabIndex={0}
                       aria-label={`${title} — ${order.code} detayını aç`}
@@ -681,23 +583,23 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
                         <span className="edu-name-link" title={title}>{title}</span>
                         <small title={order.code}>{order.code}</small>
                       </td>
-                      <td className="nowrap"><span className="aoc-2line"><strong>{dateDay}</strong><small>{dateTime}</small></span></td>
-                      <td className="nowrap"><span className="aoc-state"><span className={DOT[status.group]} />{status.label}</span></td>
-                      <td className="nowrap"><strong className="aoc-strong">{order.delivery}</strong></td>
-                      <td className="nowrap"><strong className="aoc-strong">{order.remaining}</strong></td>
-                      <td className="nowrap"><strong className="aoc-strong">{kisiAdi(order.customer)}</strong></td>
-                      <td className="nowrap"><span className="aoc-muted">{order.analyst}</span></td>
+                      <td className="nowrap"><span className="aoc-2line"><strong>{formatDay(order.updatedAt)}</strong><small>{formatTime(order.updatedAt)}</small></span></td>
+                      <td className="nowrap"><span className="aoc-state"><span className={DOT[order.statusGroup]} />{order.statusLabel}</span></td>
+                      <td className="nowrap"><strong className="aoc-strong">{order.deliveryOption}</strong></td>
+                      <td className="nowrap"><strong className="aoc-strong">{order.remainingLabel ?? "—"}</strong></td>
+                      <td className="nowrap"><strong className="aoc-strong">{kisiAdi(order.customer?.name ?? "")}</strong></td>
+                      <td className="nowrap"><span className="aoc-muted">{order.analyst?.name ?? "—"}</span></td>
                       <td className="edu-actions-cell" onClick={(e) => e.stopPropagation()}>
                         <OrderContextMenu
                           detailHref={detailHref(order.code)}
                           isFavorite={isFav(order.code)}
                           favoritesOn={favoritesOn}
-                          isMessageClosed={msgClosedSet.has(order.code)}
+                          isMessageClosed={Boolean(order.messagesClosed)}
                           onFavoriteToggle={() => toggleFavorite(order)}
                           onCancelRequest={() => setConfirmCfg({ type: "cancel", code: order.code })}
                           onDeleteRequest={() => setConfirmCfg({ type: "delete", code: order.code })}
-                          onArchive={() => archive(order.code)}
-                          onCloseMessage={() => closeMessage(order.code)}
+                          onArchive={() => run(archiveOrder(order.code))}
+                          onCloseMessage={() => run(closeOrderMessages(order.code))}
                           onShowActivity={() => setActivityFor(order.code)}
                           onShowRelated={() => setRelatedFor(order.code)}
                         />
@@ -705,7 +607,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
                     </tr>
                   );
                 })}
-                {pageItems.length === 0 && (
+                {state.data && pageItems.length === 0 && (
                   <tr>
                     <td className="admin-orders-empty" colSpan={8}>
                       Sipariş bulunamadı. <button className="aoc-clear" onClick={() => { setQuery(""); setActiveTab("all"); setAnalystFilter("all"); setPage(1); }}>Filtreleri temizle</button>
@@ -737,7 +639,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
 
       {/* Modaller */}
       {activityFor && <ActivityModal orderCode={activityFor} onClose={() => setActivityFor(null)} />}
-      {relatedFor  && <RelatedOrdersModal orderCode={relatedFor} relatedOrders={relatedOrders} detailHref={detailHref} onClose={() => setRelatedFor(null)} />}
+      {relatedFor  && <RelatedOrdersModal orderCode={relatedFor} detailHref={detailHref} onClose={() => setRelatedFor(null)} />}
       {confirmCfg  && <ConfirmModal cfg={confirmCfg} onConfirm={executeConfirm} onClose={() => setConfirmCfg(null)} />}
     </>
   );

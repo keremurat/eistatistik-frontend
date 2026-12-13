@@ -7,9 +7,11 @@ import { BrandLogo } from "../components/BrandLogo";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { ProfileMenu } from "../components/ProfileMenu";
+import { useToast } from "../components/ToastProvider";
+import { createOrder } from "@/lib/api/orders";
 
 type IconName = "arrow" | "back" | "book" | "chart" | "check" | "clock" | "file" | "home" | "invoice" | "lock" | "message" | "people" | "phone" | "spark" | "target" | "upload";
-type RequestFile = { id: string; name: string; size: number };
+type RequestFile = { id: string; name: string; size: number; file: File };
 type RequestFileKind = "excel" | "word" | "powerpoint" | "spss" | "pdf" | "image" | "video" | "archive" | "generic";
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
@@ -199,6 +201,9 @@ export function NewRequestContent({ servicesHref = "/hizmetler", ordersHref = "/
   const [purpose, setPurpose] = useState("");
   const [files, setFiles] = useState<RequestFile[]>([]);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [createdCode, setCreatedCode] = useState("");
+  const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -235,7 +240,7 @@ export function NewRequestContent({ servicesHref = "/hizmetler", ordersHref = "/
     setFiles((current) => {
       const currentIds = new Set(current.map((file) => file.id));
       const additions = validFiles
-        .map((file) => ({ id: `${file.name}-${file.size}-${file.lastModified}`, name: file.name, size: file.size }))
+        .map((file) => ({ id: `${file.name}-${file.size}-${file.lastModified}`, name: file.name, size: file.size, file }))
         .filter((file) => !currentIds.has(file.id));
       return [...current, ...additions];
     });
@@ -243,15 +248,22 @@ export function NewRequestContent({ servicesHref = "/hizmetler", ordersHref = "/
 
   function submitRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!formValid) return;
-    setSubmitted(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!formValid || submitting) return;
+    setSubmitting(true);
+    createOrder({ serviceType: selected, title: title.trim(), mobilePlatform: isAcademicMobileApp ? mobilePlatform : undefined, reporting: selectedReporting, delivery, description: purpose.trim(), files: files.map((item) => item.file) })
+      .then((order) => {
+        setCreatedCode(order.code);
+        setSubmitted(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch((error: Error) => toast.error(error.message))
+      .finally(() => setSubmitting(false));
   }
 
   return (
     <>
         {submitted ? (
-          <section className="request-success"><span><Icon name="check" size={28} /></span><p className="eyebrow">Talebiniz alındı</p><h1>Uzman değerlendirmesi başladı</h1><p>Talebiniz incelendikten sonra kapsam, ücret ve teslim tarihi hesabınıza bildirilecek.</p><div><strong>Geçici talep numarası</strong><code>TA260724018</code></div><Link href={ordersHref}>Siparişlerime git <Icon name="arrow" size={16} /></Link></section>
+          <section className="request-success"><span><Icon name="check" size={28} /></span><p className="eyebrow">Talebiniz alındı</p><h1>Uzman değerlendirmesi başladı</h1><p>Talebiniz incelendikten sonra kapsam, ücret ve teslim tarihi hesabınıza bildirilecek.</p><div><strong>Geçici talep numarası</strong><code>{createdCode}</code></div><Link href={ordersHref}>Siparişlerime git <Icon name="arrow" size={16} /></Link></section>
         ) : (
           <>
             <div className="request-back-row"><Link className="back-link" href={servicesHref}><Icon name="back" size={15} />Hizmetlere dön</Link></div>
