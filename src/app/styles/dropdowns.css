@@ -21,13 +21,13 @@
 /* Satır: profil menüsü satırı */
 .customer-shell :is(.admin-menu a,.admin-menu .admin-menu-item-btn,.education-dropdown a,.admin-submenu a,.admin-menu .admin-management-group a) {
   width:100%; min-height:42px; padding:0 .7rem; display:flex; align-items:center; gap:.65rem; border:0; border-radius:8px;
-  background:transparent; color:#526a7d; font:inherit; font-size:.68rem; font-weight:700; text-align:left;
+  background:transparent; color:var(--slate); font:inherit; font-size:.68rem; font-weight:700; text-align:left;
   transition:background-color .15s ease-out,color .15s ease-out;
 }
 .customer-shell .admin-menu .admin-menu-item-btn { justify-content:space-between; }
 .customer-shell :is(.admin-menu a,.admin-menu .admin-menu-item-btn,.education-dropdown a,.admin-submenu a,.admin-menu .admin-management-group a):hover,
-.customer-shell .admin-menu .admin-menu-item-btn.open { background:#f1f5f6; color:var(--navy); }
-.customer-shell :is(.admin-menu,.admin-submenu) a svg { flex:0 0 auto; color:#8a97a3; transition:color .15s ease-out; }
+.customer-shell .admin-menu .admin-menu-item-btn.open { background:var(--surface-gray); color:var(--navy); }
+.customer-shell :is(.admin-menu,.admin-submenu) a svg { flex:0 0 auto; color:var(--text-soft); transition:color .15s ease-out; }
 .customer-shell :is(.admin-menu,.admin-submenu) a:hover svg { color:var(--blue); }
 
 /* Tek gruplu menülerde tetikleyicinin adını tekrar eden başlık gösterilmez. */
@@ -35,29 +35,29 @@
 .customer-shell .admin-section-menu .admin-management-group > h2 { display:none; }
 /* Çok gruplu menüde (Yönetim) grup başlığı sade, cümle düzeninde. */
 .customer-shell .admin-management-menu .admin-management-group { padding:.25rem 0 .4rem; }
-.customer-shell .admin-management-group > h2 { margin:.2rem .7rem .3rem; color:#8493a0; font-size:.6rem; font-weight:700; letter-spacing:0; text-transform:none; }
+.customer-shell .admin-management-group > h2 { margin:.2rem .7rem .3rem; color:var(--text-quiet); font-size:.6rem; font-weight:700; letter-spacing:0; text-transform:none; }
 .customer-shell .admin-management-group > h2::before { content:none; }
 .customer-shell .admin-menu .admin-menu-item-btn > span:not(.nav-caret) { flex:1; }
-.customer-shell :is(.education-dropdown,.admin-submenu) a svg { flex:0 0 auto; color:#8a97a3; transition:color .15s ease-out; }
+.customer-shell :is(.education-dropdown,.admin-submenu) a svg { flex:0 0 auto; color:var(--text-soft); transition:color .15s ease-out; }
 .customer-shell :is(.education-dropdown,.admin-submenu) a:hover svg { color:var(--blue); }
-.customer-shell .admin-menu .admin-menu-item-btn > svg { flex:0 0 auto; color:#8a97a3; }
+.customer-shell .admin-menu .admin-menu-item-btn > svg { flex:0 0 auto; color:var(--text-soft); }
 
 /* Favorilerim (§4.3): bildirim menüsünün satırı + sağda çıkar düğmesi. */
 .customer-shell .favorites-dropdown { width:min(344px,calc(var(--vw-full) - 1.5rem)); }
 .customer-shell .favorites-dropdown .favorites-row { position:relative; display:flex; align-items:center; border-radius:9px; }
 .customer-shell .favorites-dropdown .favorites-row .notification-item { flex:1; min-width:0; grid-template-columns:auto 1fr; padding-right:2.4rem; }
-.customer-shell .favorites-dropdown .favorites-icon { background:#fff8ef; color:#b66d2e; }
+.customer-shell .favorites-dropdown .favorites-icon { background:var(--amber-soft); color:var(--amber); }
 .customer-shell .favorites-dropdown .favorites-remove { width:30px; height:30px; position:absolute; right:.4rem; display:grid; place-items:center; border:0; border-radius:8px; background:transparent; color:#a0aeb9; cursor:pointer; opacity:0; transition:opacity .15s ease-out,background-color .15s ease-out,color .15s ease-out; }
 .customer-shell .favorites-dropdown .favorites-row:hover .favorites-remove,.customer-shell .favorites-dropdown .favorites-remove:focus-visible { opacity:1; }
-.customer-shell .favorites-dropdown .favorites-remove:hover { background:#fff3f2; color:#c85a51; }
-.customer-shell .favorites-dropdown .favorites-empty { padding:1.6rem 1.2rem 1.4rem; display:grid; justify-items:center; gap:.4rem; text-align:center; color:#6b7280; }
+.customer-shell .favorites-dropdown .favorites-remove:hover { background:var(--danger-soft); color:var(--danger); }
+.customer-shell .favorites-dropdown .favorites-empty { padding:1.6rem 1.2rem 1.4rem; display:grid; justify-items:center; gap:.4rem; text-align:center; color:var(--text-muted); }
 .customer-shell .favorites-dropdown .favorites-empty strong { color:var(--navy); font-size:.72rem; }
 .customer-shell .favorites-dropdown .favorites-empty p { margin:0; font-size:.6rem; line-height:1.5; }
-.customer-shell .favorites-notification-dot { background:#b66d2e; }
+.customer-shell .favorites-notification-dot { background:var(--amber); }
 .dash-side-tools .favorites-dropdown { top:auto; right:auto; bottom:0; left:calc(100% + 12px); }
 /* Satırdaki favori düğmesi (liste ekranları). */
-.customer-shell .more-action.favorite-toggle.on { color:#b66d2e; }
-.customer-shell .more-action.favorite-toggle.on:hover { background:#fff8ef; color:#9a5a22; }
+.customer-shell .more-action.favorite-toggle.on { color:var(--amber); }
+.customer-shell .more-action.favorite-toggle.on:hover { background:var(--amber-soft); color:#9a5a22; }
 .customer-shell .analyst-work-row .order-actions { justify-content:flex-end; gap:.25rem; }
 /* Profil düğmesindeki kullanıcı ikonu kabuk setinden (`MenuIcon user`). */
 .customer-shell .profile-button .avatar-user { display:grid; place-items:center; line-height:0; }

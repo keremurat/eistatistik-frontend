@@ -9,6 +9,9 @@ type AccessState = {
   roleName: string;
   home: string;
   permissions: string[];
+  /** Oturumdaki kullanıcının görünen adı ve e-postası (profil menüsü her sayfada bunu gösterir). */
+  name: string;
+  email: string;
   can: (permission: string) => boolean;
 };
 
@@ -18,6 +21,8 @@ const AccessContext = createContext<AccessState>({
   roleName: "",
   home: "/dashboard",
   permissions: [],
+  name: "",
+  email: "",
   can: () => true,
 });
 
@@ -31,6 +36,8 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   const [roleName, setRoleName] = useState("");
   const [home, setHome] = useState("/dashboard");
   const [permissions, setPermissions] = useState<string[]>([]);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -58,6 +65,8 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
         setRoleName(user.roleName);
         setHome(user.homePath);
         setPermissions(user.permissions);
+        setEmail(user.email);
+        setName(user.name || user.email.split("@")[0]);
       })
       .catch(() => undefined);
     const onAccess = () => { void refresh(); };
@@ -74,8 +83,10 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     roleName,
     home,
     permissions,
+    name,
+    email,
     can: permission => !ready || permissions.includes(permission),
-  }), [ready, role, roleName, home, permissions]);
+  }), [ready, role, roleName, home, permissions, name, email]);
 
   return <AccessContext.Provider value={value}>{children}</AccessContext.Provider>;
 }

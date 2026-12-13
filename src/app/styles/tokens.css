@@ -1,4 +1,30 @@
 :root {
+  /* Uygulama paleti (design.md §1): bu değerler dışında renk yazılmaz; yakın tonlar bu değişkenlere bağlanmıştır. */
+  --blue-line: #9fc5d8;
+  --text-muted: #6b7280;
+  --text-soft: #8a97a3;
+  --text-quiet: #8493a0;
+  --slate: #526b7e;
+  --slate-strong: #3f556a;
+  --line-soft: #eef0f3;
+  --line-neutral: #e5e7eb;
+  --line-cool: #e8eef1;
+  --surface-soft: #f8fafb;
+  --surface-hover: #f7fafb;
+  --surface-input: #fbfcfc;
+  --surface-gray: #f4f5f6;
+  --ring: #f1f2f4;
+  --surface-cool: #eef3f5;
+  --green: #287a55;
+  --green-soft: #e6f5ec;
+  --amber-soft: #fff8ef;
+  --danger: #c85a51;
+  --danger-strong: #a5372e;
+  --danger-soft: #fff3f2;
+  --danger-line: #f2c0bc;
+}
+
+:root {
   --navy: #132b46;
   --navy-deep: #0d2137;
   --blue: #1775a9;

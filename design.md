@@ -150,6 +150,16 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
 
 ---
 
+### 1.0 Uygulama paleti — `styles/tokens.css`
+
+Giriş yapılmış ekranların CSS'i renkleri değişkenden alır; yakın tonlar (kanal başına ≤8 fark) bu değişkenlere
+bağlanmıştır. Ana gruplar: lacivert `--navy`/`--navy-deep`, mavi `--blue`/`--blue-soft`/`--blue-line`, metin grileri
+`--text-muted`/`--text-soft`/`--text-quiet`/`--slate`/`--slate-strong`, çizgiler `--line`/`--line-soft`/`--line-neutral`/
+`--line-cool`, zeminler `--surface-soft`/`--surface-hover`/`--surface-input`/`--surface-gray`/`--ring`/`--surface-cool`,
+durumlar `--green(-soft)`, `--amber(-soft)`, `--danger`/`--danger-strong`/`--danger-soft`/`--danger-line`. Kırmızı yalnız
+bu dört değerdir. Yeni renk gerekiyorsa önce buraya değişken eklenir; CSS değişken tanımlarının kendisi (ör. `--navy:`)
+değişkene bağlanmaz. Landing/giriş sayfaları kendi paletini kullanır.
+
 ### 1.1 Başlık ve birincil buton ölçeği — `styles/scale.css`
 
 Giriş yapılmış ekranlarda aynı tür başlık ve birincil buton her rolde aynı boyuttadır (dosya en son yüklenir):

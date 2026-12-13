@@ -41,6 +41,8 @@ export type AuthenticatedUser = {
   roleName: string;
   homePath: string;
   permissions: string[];
+  /** Görünen ad (ad soyad); backend göndermezse e-postanın baş kısmı kullanılır. */
+  name?: string;
 };
 
 type RawAuthenticatedUser = {
@@ -50,6 +52,9 @@ type RawAuthenticatedUser = {
   role_name?: string;
   home_path?: string;
   permissions?: string[];
+  first_name?: string;
+  last_name?: string;
+  full_name?: string;
 };
 
 const roleLandings: Record<AccountRole, string> = {
@@ -88,6 +93,7 @@ function normalizeUser(user: RawAuthenticatedUser): AuthenticatedUser {
     roleName: user.role_name || user.role,
     homePath: user.home_path || landingForRole(user.role),
     permissions: user.permissions ?? [],
+    name: user.full_name || [user.first_name, user.last_name].filter(Boolean).join(" ") || undefined,
   };
 }
 

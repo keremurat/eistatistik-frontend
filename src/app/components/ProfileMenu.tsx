@@ -7,6 +7,7 @@ import { CURRENT_ACCOUNT_KEY } from "../lib/accountStorage";
 import { useCustomerSession } from "./CustomerSessionGate";
 import { clearSession, logoutUser } from "@/lib/api/auth";
 import { MenuIcon } from "./MenuIcon";
+import { useAccess } from "./AccessProvider";
 import { useFlags } from "@/lib/features";
 
 function ProfileMenuIcon({ name }: { name: "settings" | "orders" | "logout" | "dashboard" }) {
@@ -32,9 +33,14 @@ export function ProfileMenu({ roleLabel = "Müşteri hesabı", settingsHref = "/
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
-  const displayedEmail = sessionUser?.email ?? email;
-  const displayedName = sessionUser ? sessionUser.email.split("@")[0] : name;
-  const displayedInitials = sessionUser ? sessionUser.email.slice(0, 2).toLocaleUpperCase("tr") : initials;
+  const access = useAccess();
+  // Görünen ad her sayfada oturumdaki kullanıcıdan gelir; oturum okunana kadar sayfanın verdiği ad gösterilir.
+  const sessionName = sessionUser ? (sessionUser.name || sessionUser.email.split("@")[0]) : "";
+  const displayedName = access.name || sessionName || name;
+  const displayedEmail = access.email || sessionUser?.email || email;
+  const displayedInitials = (access.name || sessionName)
+    ? (access.name || sessionName).split(/\s+/).map(part => part[0]).join("").slice(0, 2).toLocaleUpperCase("tr")
+    : initials;
 
   async function handleLogout() {
     setLoggingOut(true);

@@ -10,14 +10,14 @@ export const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 /** Bütün demo hesapların ortak şifresi. */
 export const DEMO_PASSWORD = "demo1234";
 
-type DemoAccount = { id: number; email: string; role: AccountRole; roleName: string; roleKey: RolKey; homePath: string; label: string };
+type DemoAccount = { id: number; email: string; role: AccountRole; roleName: string; roleKey: RolKey; homePath: string; label: string; name: string };
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
-  { id: 9001, email: "musteri@demo.eistatistik.com", role: "musteri", roleName: "Müşteri hesabı", roleKey: "customer", homePath: "/dashboard", label: "Müşteri" },
-  { id: 9002, email: "analizor@demo.eistatistik.com", role: "analizor", roleName: "Analizör hesabı", roleKey: "analyzer", homePath: "/analizor", label: "Analizör" },
-  { id: 9003, email: "asistan@demo.eistatistik.com", role: "asistan", roleName: "Asistan hesabı", roleKey: "asistan", homePath: "/asistan", label: "Asistan" },
-  { id: 9004, email: "editor@demo.eistatistik.com", role: "editor", roleName: "Editör hesabı", roleKey: "editor", homePath: "/editor", label: "Editör" },
-  { id: 9005, email: "admin@demo.eistatistik.com", role: "admin", roleName: "Yönetici", roleKey: "admin", homePath: "/admin", label: "Yönetici" },
+  { id: 9001, email: "musteri@demo.eistatistik.com", role: "musteri", roleName: "Müşteri hesabı", roleKey: "customer", homePath: "/dashboard", label: "Müşteri", name: "Kerem Murat" },
+  { id: 9002, email: "analizor@demo.eistatistik.com", role: "analizor", roleName: "Analizör hesabı", roleKey: "analyzer", homePath: "/analizor", label: "Analizör", name: "Naci Yılmaz" },
+  { id: 9003, email: "asistan@demo.eistatistik.com", role: "asistan", roleName: "Asistan hesabı", roleKey: "asistan", homePath: "/asistan", label: "Asistan", name: "eistatistik Asistan" },
+  { id: 9004, email: "editor@demo.eistatistik.com", role: "editor", roleName: "Editör hesabı", roleKey: "editor", homePath: "/editor", label: "Editör", name: "eistatistik Editör" },
+  { id: 9005, email: "admin@demo.eistatistik.com", role: "admin", roleName: "Yönetici", roleKey: "admin", homePath: "/admin", label: "Yönetici", name: "Kerem Murat" },
 ];
 
 const SESSION_KEY = "eistatistik_demo_session";
@@ -28,7 +28,7 @@ function permissionsFor(roleKey: RolKey) {
 }
 
 function toUser(account: DemoAccount): AuthenticatedUser {
-  return { id: account.id, email: account.email, role: account.role, roleName: account.roleName, homePath: account.homePath, permissions: permissionsFor(account.roleKey) };
+  return { id: account.id, email: account.email, role: account.role, roleName: account.roleName, homePath: account.homePath, permissions: permissionsFor(account.roleKey), name: account.name };
 }
 
 /** E-posta + şifre bir demo hesapla eşleşirse oturumu başlatır, yoksa null döner. */
