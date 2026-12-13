@@ -1227,6 +1227,9 @@ giriş beş rol hesabıyla (`{rol}@demo.eistatistik.com`, ortak şifre `demo1234
 anahtarında, yetkiler rol yönetimindeki varsayılan rol tanımlarından gelir. Giriş ekranında "veya"
 ayracının altında Google butonunun yerine `.auth-demo-accounts` tek tıkla rol seçimi gösterilir.
 Giriş/çıkış `eistatistik-access` olayıyla kökteki `AccessProvider`'ı yeniler. Demo modu güvenlik sağlamaz.
+Sunum yayını (Vercel) için demo modu depodaki `.env.production` dosyasıyla açılır
+(`NEXT_PUBLIC_DEMO_MODE=true`, `ALLOW_DEMO_BUILD=true`). Gerçek yayına çıkarken bu iki değer `false`
+yapılır veya dosya silinir; aksi halde herkes demo yöneticisi olarak girebilir.
 
 ### 7.10 Gerçek registration ve doğrulama bekleme durumu — `/giris`
 
