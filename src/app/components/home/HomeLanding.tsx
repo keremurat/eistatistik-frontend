@@ -32,12 +32,12 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 }
 
 const services = [
-  { number: "01", title: "İstatistiksel veri analizi", copy: "Tez, makale ve araştırmalarınız için yöntem seçimi, analiz ve akademik raporlama.", href: "/hizmetler/istatistiksel-analiz", tag: "Analiz ve araştırma", visual: "analysis" },
-  { number: "02", title: "Power ve örneklem analizi", copy: "Gerekli örneklem büyüklüğünü ve test gücünü gerekçelendirilebilir biçimde planlayın.", href: "/hizmetler/power-analizi", tag: "Araştırma planlama", visual: "power" },
-  { number: "03", title: "Online mentörlük", copy: "Yöntemden yayına kadar akademik sürecinizi alanınızı bilen bir uzmanla birebir yürütün.", href: "/hizmetler/danismanlik", tag: "Danışmanlık", visual: "mentor" },
-  { number: "04", title: "Graphical abstract", copy: "Yöntem ve bulgularınızı hedef derginin standartlarında tek bir görsel anlatıya dönüştürün.", href: "/hizmetler/graphical-abstract", tag: "Akademik sunum", visual: "figure" },
-  { number: "05", title: "Geçerlilik ve güvenilirlik", copy: "Ölçek geliştirme ve uyarlama çalışmalarınız için faktör yapısı ve güvenirlik kanıtı.", href: "/hizmetler/gecerlilik-guvenilirlik", tag: "Metodoloji", visual: "scale" },
-  { number: "06", title: "Proforma fatura", copy: "Kurumsal başvuru ve proje bütçeleriniz için kapsamı netleşmiş proforma teklifi.", href: "/hizmetler/proforma", tag: "Kurumsal süreç", visual: "proforma" },
+  { number: "01", title: "İstatistiksel veri analizi", copy: "Tez, makale ve araştırmalarınız için yöntem seçimi, analiz ve akademik raporlama.", href: "/hizmetler/istatistiksel-analiz", visual: "analysis" },
+  { number: "02", title: "Power ve örneklem analizi", copy: "Gerekli örneklem büyüklüğünü ve test gücünü gerekçelendirilebilir biçimde planlayın.", href: "/hizmetler/power-analizi", visual: "power" },
+  { number: "03", title: "Online mentörlük", copy: "Yöntemden yayına kadar akademik sürecinizi alanınızı bilen bir uzmanla birebir yürütün.", href: "/hizmetler/danismanlik", visual: "mentor" },
+  { number: "04", title: "Graphical abstract", copy: "Yöntem ve bulgularınızı hedef derginin standartlarında tek bir görsel anlatıya dönüştürün.", href: "/hizmetler/graphical-abstract", visual: "figure" },
+  { number: "05", title: "Geçerlilik ve güvenilirlik", copy: "Ölçek geliştirme ve uyarlama çalışmalarınız için faktör yapısı ve güvenirlik kanıtı.", href: "/hizmetler/gecerlilik-guvenilirlik", visual: "scale" },
+  { number: "06", title: "Proforma fatura", copy: "Kurumsal başvuru ve proje bütçeleriniz için kapsamı netleşmiş proforma teklifi.", href: "/hizmetler/proforma", visual: "proforma" },
 ] as const;
 
 const flowSteps = [
@@ -703,7 +703,6 @@ export function HomeLanding() {
                   <span className={styles.serviceOpen} aria-hidden="true">İncele <Icon name="arrow" size={14} /></span>
                   <div className={styles.serviceMedia}><ServiceMock kind={service.visual} /></div>
                   <div className={styles.serviceBody}>
-                    <small>{service.tag}</small>
                     <h3>{service.title}</h3>
                     <p>{service.copy}</p>
                   </div>
