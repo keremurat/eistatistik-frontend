@@ -8,6 +8,7 @@ import { NotificationMenu } from "../components/NotificationMenu";
 import { ProfileMenu } from "../components/ProfileMenu";
 import { useAccess } from "../components/AccessProvider";
 import { CustomerNavIcon } from "../components/CustomerNavIcon";
+import { NavCaret } from "../components/NavCaret";
 
 function NavIcon({ name }: { name: "home" | "orders" | "education" | "manage" | "calendar" }) {
   const mapped = name === "home" ? "overview" : name;
@@ -44,7 +45,7 @@ function AssistantManagementMenu() {
 
   return <div className="education-nav-wrap" ref={wrapRef} onMouseEnter={openMenu} onMouseLeave={closeMenu}>
     <button className={`${active ? "active " : ""}education-nav-trigger`} onClick={() => setOpen(value => !value)} aria-expanded={open} aria-haspopup="menu">
-      <NavIcon name="manage" />Yönetim<span className="nav-caret" aria-hidden="true">⌄</span>
+      <NavIcon name="manage" />Yönetim<NavCaret />
     </button>
     {open && <div className="admin-menu" role="menu" onMouseEnter={openMenu}>
       {items.map(item => item.children ? <div className="admin-menu-item-wrap" key={item.label} onMouseEnter={() => setSubMenu(item.label)} onMouseLeave={() => setSubMenu(null)}>
@@ -75,7 +76,7 @@ function AssistantOrdersMenu() {
 
   return <div className="education-nav-wrap" ref={wrapRef} onMouseEnter={openMenu} onMouseLeave={closeMenu}>
     <button className={`${active ? "active " : ""}education-nav-trigger`} onClick={() => setOpen(value => !value)} aria-expanded={open} aria-haspopup="menu">
-      <NavIcon name="orders" />Siparişler<span className="nav-caret" aria-hidden="true">⌄</span>
+      <NavIcon name="orders" />Siparişler<NavCaret />
     </button>
     {open && <div className="education-dropdown" role="menu" onMouseEnter={openMenu}>
       <Link href="/asistan/siparisler" role="menuitem" onClick={() => setOpen(false)}>Mevcut Siparişler / Analizler</Link>
@@ -101,7 +102,7 @@ function AssistantEducationMenu() {
 
   return <div className="education-nav-wrap" ref={wrapRef} onMouseEnter={openMenu} onMouseLeave={closeMenu}>
     <button className={`${active ? "active " : ""}education-nav-trigger`} onClick={() => setOpen(value => !value)} aria-expanded={open} aria-haspopup="menu">
-      <NavIcon name="education" />Eğitimler<span className="nav-caret" aria-hidden="true">⌄</span>
+      <NavIcon name="education" />Eğitimler<NavCaret />
     </button>
     {open && <div className="education-dropdown" role="menu" onMouseEnter={openMenu}>
       <Link href="/asistan/egitimler/yeni" role="menuitem" onClick={() => setOpen(false)}>Yeni eğitim satın al</Link>

@@ -9,6 +9,7 @@ import { CustomerNavIcon } from "../components/CustomerNavIcon";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { useAccess } from "../components/AccessProvider";
 import { FavoritesProvider, useFavorites } from "./FavoritesContext";
+import { NavCaret } from "../components/NavCaret";
 
 const DataHiddenContext = createContext(false);
 /** Admin panelinde verilerin gizli (göz kapalı) olup olmadığını okur. */
@@ -336,7 +337,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 aria-haspopup="menu"
                 onClick={() => { setOpenMenu((c) => (c === menu.key ? null : menu.key)); setOpenSubMenu(null); }}
               >
-                <CustomerNavIcon name={menu.icon === "orders" ? "orders" : menu.icon === "education" ? "education" : "manage"} />{menu.label}<span className="nav-caret">⌄</span>
+                <CustomerNavIcon name={menu.icon === "orders" ? "orders" : menu.icon === "education" ? "education" : "manage"} />{menu.label}<NavCaret />
               </button>
               {openMenu === menu.key && (
                 menu.key === "manage" && !isEditor ? <div className="admin-menu admin-management-menu" role="menu" aria-label="Yönetim bölümleri">

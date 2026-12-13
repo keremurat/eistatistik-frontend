@@ -14,6 +14,7 @@ import { copyText } from "../../../utils/clipboard";
 import { useFavorites } from "../../FavoritesContext";
 import { saveOrderDiscount, saveOrderTask } from "../../orderActionData";
 import { cssRect } from "../../../../lib/uiZoom";
+import { NavCaret } from "../../../components/NavCaret";
 
 type AdminSection = "overview" | "settings" | "items" | "pricing" | "payment" | "messages" | "proforma" | "results" | "analyst" | "delivery" | "notes" | "appointments";
 type IconName = "arrow" | "assign" | "back" | "card" | "chart" | "check" | "chevron" | "clock" | "cloudUp" | "copy" | "download" | "eye" | "file" | "invoice" | "link" | "list" | "message" | "note" | "package" | "percent" | "plus" | "search" | "settings" | "star" | "tag" | "upload" | "user" | "video" | "x";
@@ -1014,7 +1015,7 @@ function AnalystDropdown({ value, onChange }: { value: string; onChange: (v: str
   return (
     <div className="analyst-dropdown-wrap">
       <button ref={btnRef} type="button" className={`analyst-dropdown-btn ${open ? "open" : ""}`} aria-expanded={open} aria-haspopup="listbox" onClick={openMenu}>
-        {value || "Analizör Seçin"}<span className="caret">⌄</span>
+        {value || "Analizör Seçin"}<NavCaret />
       </button>
       {open && typeof document !== "undefined" && createPortal(
         <div ref={menuRef} className="analyst-dropdown-menu order-floating-panel" role="listbox" style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}>

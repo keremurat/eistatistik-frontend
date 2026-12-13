@@ -186,6 +186,8 @@ Daha küçük masaüstü ekranlarda bölüm gizlemek ya da kırpmak yerine büt�
   tipografi, satır yüksekliği ve `--blue-soft` hover durumu kullanılır. İçeriği kısa olan ilk iki
   menü tek sütunlu `.admin-section-menu`, yoğun `Yönetim` menüsü iki sütunlu
   `.admin-management-menu` olarak akar; sütun sayısı dışında görsel dil değişmez.
+- Açılır menü tetikleyicilerinin oku metin karakteri (`⌄`, `▾`) değildir; her yerde `NavCaret` bileşeni
+  (profil okuyla aynı 16px SVG) kullanılır ve tetikleyici `aria-expanded="true"` iken 180° döner.
 - Yönetici üst barındaki `Yönetim` açılır alanı iç içe flyout kullanmaz. Her sayfa işlevine göre tek bir
   grupta durur (kaynak: `AdminShell.tsx` `managementGroups`; yöneticinin `adminMenus.manage` listesi boştur):
   - **Sipariş Ayarları:** Sipariş Türleri, Rehber Adımları (sipariş formu adımları), Favori Kategorileri,
