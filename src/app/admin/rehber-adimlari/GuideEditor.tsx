@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { SystemDropdown } from "../../components/SystemDropdown";
-import { GuideDirection, GuideStep, GuideStepType } from "./guideData";
+import { uploadGuideImages, type GuideDirection, type GuideImage, type GuideStep, type GuideStepInput, type GuideStepType } from "@/lib/api/siteContent";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -36,17 +36,7 @@ const ICONS = {
   image: "image",
 } as const satisfies Record<string, MenuIconName>;
 
-export type GuideDraft = {
-  title: string;
-  content: string;
-  serviceCodes: string;
-  target: string;
-  type: GuideStepType;
-  direction: GuideDirection;
-  position: number;
-  active: boolean;
-  imageNames: string[];
-};
+export type GuideDraft = GuideStepInput;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
@@ -85,7 +75,7 @@ export function GuideEditor({
   const [type, setType] = useState<GuideStepType>(initial?.type ?? "tour");
   const [target, setTarget] = useState(initial?.target ?? "");
   const [direction, setDirection] = useState<GuideDirection>(initial?.direction ?? "bottom");
-  const [imageNames, setImageNames] = useState<string[]>(initial?.imageNames ?? []);
+  const [images, setImages] = useState<GuideImage[]>(initial?.images ?? []);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
 
@@ -108,8 +98,12 @@ export function GuideEditor({
 
   function addFiles(list: FileList | null) {
     if (!list) return;
-    const accepted = Array.from(list).filter((file) => ["image/png", "image/jpeg", "image/webp"].includes(file.type)).map((file) => file.name);
-    setImageNames((current) => [...current, ...accepted].slice(0, 8));
+    const accepted = Array.from(list).filter((file) => ["image/png", "image/jpeg", "image/webp"].includes(file.type)).slice(0, Math.max(0, 8 - images.length));
+    if (accepted.length === 0) return;
+    uploadGuideImages(accepted).then(
+      (uploaded) => setImages((current) => [...current, ...uploaded].slice(0, 8)),
+      (reason: unknown) => setError(reason instanceof Error ? reason.message : "Görseller yüklenemedi."),
+    );
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -136,7 +130,7 @@ export function GuideEditor({
       direction,
       position: cleanPosition,
       active,
-      imageNames,
+      images,
     });
   }
 
@@ -168,13 +162,13 @@ export function GuideEditor({
               Görsel seçin
               <small>PNG, JPG veya WEBP · En fazla 8 görsel</small>
             </button>
-            {imageNames.length > 0 && (
+            {images.length > 0 && (
               <ul className="llist-files">
-                {imageNames.map((name, index) => (
+                {images.map(({ name }, index) => (
                   <li key={`${name}-${index}`}>
                     <Icon name="image" size={18} />
                     <span><strong>{name}</strong></span>
-                    <button type="button" aria-label={`${name} görselini kaldır`} onClick={() => setImageNames((current) => current.filter((_, itemIndex) => itemIndex !== index))}>×</button>
+                    <button type="button" aria-label={`${name} görselini kaldır`} onClick={() => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index))}>×</button>
                   </li>
                 ))}
               </ul>
@@ -238,7 +232,7 @@ export function GuideEditor({
             <div><dt>Yön</dt><dd>{directionLabel}</dd></div>
             <div><dt>Hedef</dt><dd className="wrap">{target.trim() || "Ekrana bağlı"}</dd></div>
             <div><dt>İş türü</dt><dd>{serviceCodes.trim().toUpperCase() || "Tüm hizmetler"}</dd></div>
-            <div><dt>Görsel</dt><dd>{imageNames.length}</dd></div>
+            <div><dt>Görsel</dt><dd>{images.length}</dd></div>
           </dl>
           <p className="tm-bubble">{content.trim() || "İçerik burada görünecek."}</p>
         </aside>

@@ -8,7 +8,8 @@ import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { TimePicker } from "../../components/TimePicker";
 import { useToast } from "../../components/ToastProvider";
-import { Duyuru, DuyuruDurum, readAnnouncements, writeAnnouncements } from "./data";
+import { createAnnouncement, deleteAnnouncement, updateAnnouncement, uploadAnnouncementImage, type Announcement, type AnnouncementStatus } from "@/lib/api/announcements";
+import { dayFromIso, isoFromStamp, timeFromIso } from "@/lib/api/contentDates";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -31,7 +32,7 @@ const ICONS = {
 
 type Props = {
   mode: "ekle" | "duzenle";
-  initial?: Partial<Duyuru>;
+  initial?: Partial<Announcement>;
   basePath?: string;
   embedded?: boolean;
 };
@@ -47,23 +48,18 @@ function todayStamp() {
   return `${String(today.getDate()).padStart(2, "0")}.${String(today.getMonth() + 1).padStart(2, "0")}.${today.getFullYear()}`;
 }
 
-function nowStamp() {
-  const now = new Date();
-  return `${todayStamp()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-}
-
 export function DuyuruForm({ mode, initial = {}, basePath = "/admin/duyurular", embedded = false }: Props) {
   const router = useRouter();
   const toast = useToast();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [baslik, setBaslik] = useState(initial.baslik ?? "");
-  const [yayinTarih, setYayinTarih] = useState(initial.yayinTarihi?.split(" ")[0] || todayStamp());
-  const [yayinSaat, setYayinSaat] = useState(initial.yayinTarihi?.split(" ")[1] || "09:00");
-  const [durum, setDurum] = useState<DuyuruDurum>(initial.durum ?? "Pasif");
-  const [modal, setModal] = useState(initial.modalGoster ?? false);
-  const [icerik, setIcerik] = useState(initial.icerik ?? "");
-  const [gorsel, setGorsel] = useState<string | null>(initial.gorsel ?? null);
+  const [baslik, setBaslik] = useState(initial.title ?? "");
+  const [yayinTarih, setYayinTarih] = useState(dayFromIso(initial.publishAt) || todayStamp());
+  const [yayinSaat, setYayinSaat] = useState(timeFromIso(initial.publishAt) || "09:00");
+  const [durum, setDurum] = useState<AnnouncementStatus>(initial.status ?? "passive");
+  const [modal, setModal] = useState(initial.showAsModal ?? false);
+  const [icerik, setIcerik] = useState(initial.body ?? "");
+  const [gorsel, setGorsel] = useState<string | null>(initial.imageUrl ?? null);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
 
@@ -84,7 +80,7 @@ export function DuyuruForm({ mode, initial = {}, basePath = "/admin/duyurular", 
     });
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!baslik.trim()) {
       setError("Duyuru başlığı boş bırakılamaz.");
@@ -94,28 +90,33 @@ export function DuyuruForm({ mode, initial = {}, basePath = "/admin/duyurular", 
       setError("Duyuru içeriği boş bırakılamaz.");
       return;
     }
-    const current = readAnnouncements();
-    const record: Duyuru = {
-      id: initial.id ?? Math.max(0, ...current.map((item) => item.id)) + 1,
-      baslik: baslik.trim(),
-      icerik: icerik.trim(),
-      eklemeTarihi: initial.eklemeTarihi ?? nowStamp(),
-      yayinTarihi: `${yayinTarih} ${yayinSaat}`.trim(),
-      durum,
-      modalGoster: modal,
-      gorsel: gorsel || undefined,
+    const input = {
+      title: baslik.trim(),
+      body: icerik.trim(),
+      publishAt: isoFromStamp(yayinTarih, yayinSaat) ?? "",
+      status: durum,
+      showAsModal: modal,
+      imageUrl: gorsel || null,
     };
-    const next = initial.id
-      ? current.map((item) => item.id === initial.id ? record : item)
-      : [record, ...current];
-    writeAnnouncements(next);
+    try {
+      if (initial.id) await updateAnnouncement(initial.id, input);
+      else await createAnnouncement(input);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Duyuru kaydedilemedi.");
+      return;
+    }
     toast.success(mode === "duzenle" ? "Duyuru güncellendi." : "Duyuru oluşturuldu.");
     router.push(basePath);
   }
 
-  function remove() {
+  async function remove() {
     if (!initial.id) return;
-    writeAnnouncements(readAnnouncements().filter((item) => item.id !== initial.id));
+    try {
+      await deleteAnnouncement(initial.id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Duyuru silinemedi.");
+      return;
+    }
     toast.success("Duyuru silindi.");
     router.push(basePath);
   }
@@ -142,7 +143,7 @@ export function DuyuruForm({ mode, initial = {}, basePath = "/admin/duyurular", 
             <div className="stype-grid two">
               <label className="stype-field">
                 <span>Durumu</span>
-                <SystemDropdown value={durum} onChange={(value) => setDurum(value as DuyuruDurum)} ariaLabel="Duyuru durumu" options={[{ value: "Pasif", label: "Pasif" }, { value: "Aktif", label: "Aktif" }]} />
+                <SystemDropdown value={durum} onChange={(value) => setDurum(value as AnnouncementStatus)} ariaLabel="Duyuru durumu" options={[{ value: "passive", label: "Pasif" }, { value: "active", label: "Aktif" }]} />
               </label>
               <label className="stype-field">
                 <span>Ekranda gösterilsin mi?</span>
@@ -171,9 +172,7 @@ export function DuyuruForm({ mode, initial = {}, basePath = "/admin/duyurular", 
               const file = event.target.files?.[0];
               event.target.value = "";
               if (!file) return;
-              const reader = new FileReader();
-              reader.onload = () => setGorsel(String(reader.result || ""));
-              reader.readAsDataURL(file);
+              uploadAnnouncementImage(file).then(setGorsel, (reason: unknown) => setError(reason instanceof Error ? reason.message : "Görsel yüklenemedi."));
             }} />
             {gorsel ? (
               <div className="ann-upload">
@@ -203,7 +202,7 @@ export function DuyuruForm({ mode, initial = {}, basePath = "/admin/duyurular", 
 
         <aside className="fav-card acct-summary" aria-label="Duyuru özeti">
           <header><span className="fav-mark"><Icon name="megaphone" /></span><h2>Duyuru özeti</h2></header>
-          <span className={`stype-status ${durum === "Aktif" ? "aktif" : "pasif"}`}>{durum}</span>
+          <span className={`stype-status ${durum === "active" ? "aktif" : "pasif"}`}>{durum === "active" ? "Aktif" : "Pasif"}</span>
           <p className="acct-figure">{yayinSaat || "—"}</p>
           <dl className="acct-rows">
             <div><dt>Başlık</dt><dd className="wrap">{baslik.trim() || "Duyuru başlığı"}</dd></div>

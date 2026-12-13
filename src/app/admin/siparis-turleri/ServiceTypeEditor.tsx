@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { SystemDropdown } from "../../components/SystemDropdown";
-import { ServiceOption, ServiceStatus, ServiceType } from "./serviceTypeData";
+import type { ServiceOption, ServiceStatus, ServiceType, ServiceTypeInput } from "@/lib/api/serviceTypes";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -56,14 +56,14 @@ export function ServiceTypeEditor({
   initial?: ServiceType;
   existingCodes: string[];
   submitLabel: string;
-  onSubmit: (value: Omit<ServiceType, "id">) => void;
+  onSubmit: (value: ServiceTypeInput) => void;
   onDelete?: () => void;
 }) {
   const [code, setCode] = useState(initial?.code ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [initialFee, setInitialFee] = useState(String(initial?.initialFee ?? 0));
+  const [initialFee, setInitialFee] = useState(String(Number(initial?.initialFee?.amount ?? 0)));
   const [order, setOrder] = useState(String(initial?.order ?? 1));
-  const [status, setStatus] = useState<ServiceStatus>(initial?.status ?? "aktif");
+  const [status, setStatus] = useState<ServiceStatus>(initial?.status ?? "active");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [helpVideo, setHelpVideo] = useState(initial?.helpVideo ?? "");
   const [deliveryTimes, setDeliveryTimes] = useState<ServiceOption[]>(initial?.deliveryTimes ?? []);
@@ -93,7 +93,7 @@ export function ServiceTypeEditor({
       description: description.trim(),
       order: cleanOrder,
       status,
-      initialFee: Number(initialFee) || 0,
+      initialFee: { amount: (Number(initialFee) || 0).toFixed(2), currency: "TRY" },
       helpVideo: helpVideo.trim(),
       deliveryTimes: deliveryTimes.filter((row) => row.label.trim()),
       deliveryTypes: deliveryTypes.filter((row) => row.label.trim()),
@@ -117,7 +117,7 @@ export function ServiceTypeEditor({
             </div>
             <div className="stype-grid two">
               <label className="stype-field"><span>Sıralama</span><input value={order} onChange={(event) => { setOrder(event.target.value); setError(""); }} type="number" min="1" /><small>Küçük sayı listede daha önce görünür.</small></label>
-              <label className="stype-field"><span>Durum</span><SystemDropdown value={status} onChange={(value) => setStatus(value as ServiceStatus)} ariaLabel="Sipariş türü durumu" options={[{ value: "aktif", label: "Aktif" }, { value: "pasif", label: "Pasif" }]} /></label>
+              <label className="stype-field"><span>Durum</span><SystemDropdown value={status} onChange={(value) => setStatus(value as ServiceStatus)} ariaLabel="Sipariş türü durumu" options={[{ value: "active", label: "Aktif" }, { value: "passive", label: "Pasif" }]} /></label>
             </div>
           </section>
 

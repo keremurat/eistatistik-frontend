@@ -1,19 +1,53 @@
-export type HomeStep = { id:string; icon:string; title:string; description:string; videoUrl:string };
-export type HomeEducation = { id:string; title:string; format:string; duration:string; price:string; level:string; coverUrl:string; description:string };
-export type HomeFaq = { id:string; question:string; answer:string };
-export type HomeReview = { id:string; name:string; role:string; institution:string; quote:string; rating:string; avatarUrl:string };
-export type HomeSettings = {
-  hero:{ badge:string; title:string; description:string; primaryText:string; primaryUrl:string; secondaryText:string; secondaryUrl:string };
-  introVideoUrl:string;
-  process:{ title:string; intro:string; steps:HomeStep[] };
-  educations:HomeEducation[];
-  corporate:{ title:string; description:string; benefits:string; buttonText:string; email:string };
-  contact:{ email:string; phone:string; address:string; instagram:string; linkedin:string; x:string; facebook:string; googleReview:string };
-  visibility:{ services:boolean; blog:boolean; faq:boolean; reviews:boolean };
-  faqs:HomeFaq[];
-  videos:string[];
-  reviews:HomeReview[];
-};
+// Demo site içeriği (backend bağlanınca kullanılmaz): landing hizmetleri, anasayfa ayarları. Rehber adımlarının tohumu
+// boştur. Alanlar docs/api/site-content.md ile aynıdır.
+import type { HomeSettings, LandingService } from "../siteContent";
+
+export const landingServiceSeed: LandingService[] = [
+  {
+    id: 1, position: 1,
+    title: "İstatistiksel Veri Analizi ve Akademik Danışmanlık",
+    slug: "istatistiksel-veri-analizi",
+    summary: "Tez, makale ve projeler için SPSS, R ve güncel yazılımlarla akademik standartlarda veri analizi ve danışmanlık.",
+    body: "Bilimsel araştırmaların başarısı yalnızca veri toplamakla değil, doğru planlama, doğru analiz ve doğru raporlama süreçlerinin yürütülmesiyle mümkündür.\n\nAraştırmanızın ilk aşamasından yayın sürecine kadar ihtiyaç duyduğunuz tüm istatistiksel destekleri tek çatı altında sunuyoruz.",
+    icon: "bar-chart-2",
+    videoUrl: "https://www.youtube.com/embed/Oqz",
+    seoDescription: "Yüksek lisans, doktora ve uzmanlık tezleri ile akademik makaleler için profesyonel istatistiksel veri analizi, raporlama ve danışmanlık hizmeti.",
+    active: true,
+  },
+  {
+    id: 2, position: 2,
+    title: "Güç Analizi (Power Analizi) ve Örneklem Büyüklüğü Hesaplama",
+    slug: "guc-analizi-power-analizi",
+    summary: "Araştırmanızın ihtiyaç duyduğu örneklem büyüklüğünü ve istatistiksel gücü güvenle planlayın.",
+    body: "Örneklem büyüklüğü ve istatistiksel güç, araştırma tasarımının en kritik parçalarındandır.",
+    icon: "target",
+    videoUrl: "https://www.youtube.com/embed/abc",
+    seoDescription: "G*Power ile güç analizi ve örneklem büyüklüğü hesaplama; araştırma planlaması için profesyonel danışmanlık.",
+    active: true,
+  },
+  {
+    id: 3, position: 3,
+    title: "Proforma Fatura ve Akademik Proje Bütçe Teklifi",
+    slug: "proforma-fatura",
+    summary: "Kurumsal satın alma ve akademik bütçe süreçleri için gerekli proforma belgelerinizi oluşturun.",
+    body: "Kurumsal satın alma ve bütçe onay süreçleri için proforma fatura ve bütçe teklifleri hazırlıyoruz.",
+    icon: "file-text",
+    videoUrl: "https://www.youtube.com/embed/def",
+    seoDescription: "Akademik proje bütçe teklifi ve proforma fatura hizmeti.",
+    active: true,
+  },
+  {
+    id: 4, position: 4,
+    title: "Online İstatistik Danışmanlığı ve Akademik Araştırma Danışmanlığı",
+    slug: "online-istatistik-danismanligi",
+    summary: "Yöntem, bulgular ve akademik süreç boyunca alanında deneyimli bir uzmanla birebir çalışın.",
+    body: "Araştırma yöntemi, bulgular ve yayın süreci boyunca birebir online danışmanlık.",
+    icon: "activity",
+    videoUrl: "https://www.youtube.com/embed/ghi",
+    seoDescription: "Online istatistik ve akademik araştırma danışmanlığı; birebir uzman desteği.",
+    active: true,
+  },
+];
 
 const id = (prefix:string,index:number) => `${prefix}-${index + 1}`;
 const faqPairs:Array<[string,string]> = [
@@ -35,7 +69,7 @@ const reviewRows = [
   ["Ahmet D.","Akademisyen","Ankara Üniversitesi","Makale için meta-analiz yaptırdım. Hakemler metodoloji konusunda hiç soru sormadı, süreç tamamen sorunsuz geçti."],
 ];
 
-export const defaultHomeSettings:HomeSettings = {
+export const homeSettingsSeed: HomeSettings = {
   hero:{ badge:"Türkiye’nin lider analiz platformu",title:"Araştırmanızın her adımında netlik.",description:"Uzman desteği, güvenli dosya paylaşımı ve şeffaf süreç yönetimi tek çalışma alanında.",primaryText:"Analiz talebi oluştur",primaryUrl:"/giris",secondaryText:"Platformu görün",secondaryUrl:"#platform" },
   introVideoUrl:"https://www.youtube.com/watch?v=HN2KNjCArLA",
   process:{ title:"Talebinizden teslimata, görünür bir süreç.",intro:"Her adım kayıt altında; siz her zaman nerede olduğunuzu bilirsiniz.",steps:[
@@ -58,9 +92,3 @@ export const defaultHomeSettings:HomeSettings = {
   reviews:reviewRows.map(([name,role,institution,quote],index) => ({ id:id("review",index),name,role,institution,quote,rating:"5",avatarUrl:"" })),
 };
 
-const STORAGE_KEY = "eistatistik.admin.home-settings.v1";
-export function readHomeSettings():HomeSettings {
-  if (typeof window === "undefined") return defaultHomeSettings;
-  try { const value = window.localStorage.getItem(STORAGE_KEY); return value ? { ...defaultHomeSettings,...JSON.parse(value) } : defaultHomeSettings; } catch { return defaultHomeSettings; }
-}
-export function writeHomeSettings(value:HomeSettings) { if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY,JSON.stringify(value)); }

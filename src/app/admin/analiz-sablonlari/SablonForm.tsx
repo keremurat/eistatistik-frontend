@@ -5,7 +5,11 @@ import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "../AdminShell";
 import { useToast } from "../../components/ToastProvider";
-import { Sablon, readSablonlar, writeSablonlar } from "./data";
+import { createAnalysisTemplate, deleteAnalysisTemplate, demoAnalysisTemplateInitial, getAnalysisTemplate, updateAnalysisTemplate, uploadAnalysisTemplateFile, type AnalysisTemplate } from "@/lib/api/analysisTemplates";
+import type { ContentFile } from "@/lib/api/contentUploads";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { ResourceStatus } from "../../components/ResourceStatus";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -20,16 +24,17 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
   );
 }
 
-export function SablonForm({ mode, base = null }: { mode: "ekle" | "duzenle"; base?: Sablon | null }) {
+export function SablonForm({ mode, base = null }: { mode: "ekle" | "duzenle"; base?: AnalysisTemplate | null }) {
   const router = useRouter();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [baslik, setBaslik] = useState(base?.baslik ?? "");
-  const [aciklama, setAciklama] = useState(base?.aciklama ?? "");
+  const [baslik, setBaslik] = useState(base?.title ?? "");
+  const [aciklama, setAciklama] = useState(base?.description ?? "");
   const [videoUrl, setVideoUrl] = useState(base?.videoUrl ?? "");
-  const [dosya, setDosya] = useState(base?.dosya ?? "");
-  const [sira, setSira] = useState(String(base?.sira ?? 1));
-  const [yayinda, setYayinda] = useState(base?.yayinda ?? true);
+  const [file, setFile] = useState<ContentFile | null>(base?.file ?? null);
+  const dosya = file?.name ?? "";
+  const [sira, setSira] = useState(String(base?.position ?? 1));
+  const [yayinda, setYayinda] = useState(base?.published ?? true);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
 
@@ -47,31 +52,40 @@ export function SablonForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
     );
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!baslik.trim()) {
       setError("Başlık zorunludur.");
       return;
     }
     const order = Number(sira);
-    const current = readSablonlar();
-    const record: Sablon = {
-      id: base?.id ?? `s${Date.now()}`,
-      sira: Number.isFinite(order) ? order : 1,
-      baslik: baslik.trim(),
-      aciklama: aciklama.trim(),
+    const input = {
+      position: Number.isFinite(order) ? order : 1,
+      title: baslik.trim(),
+      description: aciklama.trim(),
       videoUrl: videoUrl.trim(),
-      dosya,
-      yayinda,
+      file,
+      published: yayinda,
     };
-    writeSablonlar(base?.id ? current.map((item) => item.id === base.id ? record : item) : [record, ...current]);
+    try {
+      if (base?.id) await updateAnalysisTemplate(base.id, input);
+      else await createAnalysisTemplate(input);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Şablon kaydedilemedi.");
+      return;
+    }
     toast.success(mode === "duzenle" ? "Şablon güncellendi." : "Şablon oluşturuldu.");
     router.push("/admin/analiz-sablonlari");
   }
 
-  function remove() {
+  async function remove() {
     if (!base?.id) return;
-    writeSablonlar(readSablonlar().filter((item) => item.id !== base.id));
+    try {
+      await deleteAnalysisTemplate(base.id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Şablon silinemedi.");
+      return;
+    }
     toast.success("Şablon silindi.");
     router.push("/admin/analiz-sablonlari");
   }
@@ -104,7 +118,12 @@ export function SablonForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
               </label>
               <div className="stype-field">
                 <span>Dosya</span>
-                <input ref={fileRef} className="lesson-file-input" type="file" onChange={(event) => { setDosya(event.target.files?.[0]?.name ?? ""); event.target.value = ""; }} />
+                <input ref={fileRef} className="lesson-file-input" type="file" onChange={(event) => {
+                  const selected = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!selected) { setFile(null); return; }
+                  uploadAnalysisTemplateFile(selected).then(setFile, (reason: unknown) => setError(reason instanceof Error ? reason.message : "Dosya yüklenemedi."));
+                }} />
                 <button className="llist-upload" type="button" onClick={() => fileRef.current?.click()}>
                   {dosya || "Dosya seç"}
                   <small>PDF, Word veya diğer belgeler (opsiyonel)</small>
@@ -150,4 +169,12 @@ export function SablonForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
       </div>
     </AdminShell>
   );
+}
+
+/** Kayıtlı şablonu getirip düzenleme formunu açar; kayıt yoksa formun "bulunamadı" durumu gösterilir. */
+export function SablonDetail({ id }: { id: string }) {
+  const state = useResource(() => getAnalysisTemplate(id), [id], { demoInitial: () => demoAnalysisTemplateInitial(id) });
+  if (state.error instanceof ApiRequestError && state.error.status === 404) return <SablonForm key="missing" mode="duzenle" base={null} />;
+  if (!state.data) return <AdminShell><div className="fav-page"><ResourceStatus state={state} label="Şablon" /></div></AdminShell>;
+  return <SablonForm key={JSON.stringify(state.data)} mode="duzenle" base={state.data} />;
 }

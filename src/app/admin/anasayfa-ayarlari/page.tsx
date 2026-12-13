@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, ReactNode, useEffect, useState } from "react";
+import { FormEvent, ReactNode } from "react";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
 import { AdminShell } from "../AdminShell";
-import { defaultHomeSettings, HomeSettings, readHomeSettings, writeHomeSettings } from "./homeSettingsData";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoHomeSettingsInitial, getHomeSettings, updateHomeSettings, type HomeSettings } from "@/lib/api/siteContent";
 
 type IconName = "home" | "video" | "process" | "education" | "building" | "mail" | "eye" | "faq" | "message" | "save" | "plus" | "trash" | "services";
 function Icon({ name,size=17 }:{ name:IconName;size?:number }) {
@@ -42,13 +44,20 @@ const uid = (prefix:string) => `${prefix}-${Date.now()}-${Math.random().toString
 const VISIBILITY = [["services","Hizmetler bölümü","Sipariş türleri ve eğitim kartları"],["blog","Blog ve duyurular bölümü","Aktif duyurular landingde gösterilir"],["faq","SSS bölümü","Sık sorulan sorular"],["reviews","Müşteri yorumları","Yıldızlı yorumlar ve videolar"]] as const;
 
 export default function HomeSettingsPage() {
-  const [settings,setSettings] = useState<HomeSettings>(defaultHomeSettings);
+  const state = useResource(() => getHomeSettings(), [], { demoInitial: demoHomeSettingsInitial });
   const toast = useToast();
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setSettings(readHomeSettings()));
-    return () => cancelAnimationFrame(frame);
-  },[]);
-  function commit(event:FormEvent) { event.preventDefault(); writeHomeSettings(settings); toast.success("Anasayfa ayarları kaydedildi."); }
+  if (!state.data) return <AdminShell><div className="fav-page"><header className="fav-head"><div><h1>Anasayfa Ayarları</h1></div></header><ResourceStatus state={state} label="Anasayfa ayarları" /></div></AdminShell>;
+  return <HomeSettingsForm settings={state.data} setSettings={state.setData} onSave={async value => {
+    try { await updateHomeSettings(value); } catch (reason) { toast.error(reason instanceof Error ? reason.message : "Anasayfa ayarları kaydedilemedi."); return; }
+    toast.success("Anasayfa ayarları kaydedildi.");
+  }}/>;
+}
+
+type SettingsUpdate = (update:(current:HomeSettings)=>HomeSettings) => void;
+
+function HomeSettingsForm({ settings, setSettings: setResource, onSave }:{ settings:HomeSettings; setSettings:(update:(current:HomeSettings|undefined)=>HomeSettings)=>void; onSave:(value:HomeSettings)=>void }) {
+  const setSettings:SettingsUpdate = update => setResource(current => update(current ?? settings));
+  function commit(event:FormEvent) { event.preventDefault(); onSave(settings); }
   const setHero = (key:keyof HomeSettings["hero"],value:string) => setSettings(current => ({...current,hero:{...current.hero,[key]:value}}));
   const setContact = (key:keyof HomeSettings["contact"],value:string) => setSettings(current => ({...current,contact:{...current.contact,[key]:value}}));
   const setCorporate = (key:keyof HomeSettings["corporate"],value:string) => setSettings(current => ({...current,corporate:{...current.corporate,[key]:value}}));

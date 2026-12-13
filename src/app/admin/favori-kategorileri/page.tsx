@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { CategoryIcon, FavoriteCategory, readFavoriteCategories } from "./categoryData";
+import { CategoryIcon } from "./categoryData";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoFavoriteCategoriesInitial, listFavoriteCategories } from "@/lib/api/favoriteCategories";
 
 function PlusIcon() {
   return (
@@ -19,13 +22,9 @@ function Caret() {
 }
 
 export default function FavoriteCategoriesPage() {
-  const [categories, setCategories] = useState<FavoriteCategory[]>([]);
+  const state = useResource(() => listFavoriteCategories(), [], { demoInitial: demoFavoriteCategoriesInitial });
+  const categories = useMemo(() => state.data?.items ?? [], [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setCategories(readFavoriteCategories()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr");
@@ -38,13 +37,13 @@ export default function FavoriteCategoriesPage() {
       <div className="fav-page">
         <header className="fav-head">
           <div>
-            <h1>Favori Kategorileri <span>{categories.length}</span></h1>
+            <h1>Favori Kategorileri <span>{state.data?.total ?? categories.length}</span></h1>
             
           </div>
           <Link className="orders-create" href="/admin/favori-kategorileri/ekle"><PlusIcon />Yeni kategori</Link>
         </header>
 
-        <section className="fav-card" aria-label="Favori kategorileri listesi">
+        {!state.data ? <ResourceStatus state={state} label="Kategoriler" /> : <section className="fav-card" aria-label="Favori kategorileri listesi">
           {categories.length > 0 && (
             <label className="fav-search">
               <MenuIcon name="search" size={18} />
@@ -78,7 +77,7 @@ export default function FavoriteCategoriesPage() {
               ))}
             </ul>
           )}
-        </section>
+        </section>}
       </div>
     </AdminShell>
   );

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { GuideStep, readGuideSteps } from "./guideData";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoGuideStepsInitial, listGuideSteps } from "@/lib/api/siteContent";
 
 function PlusIcon() {
   return (
@@ -19,13 +21,9 @@ function Caret() {
 }
 
 export default function GuideStepsPage() {
-  const [steps, setSteps] = useState<GuideStep[]>([]);
+  const state = useResource(() => listGuideSteps(), [], { demoInitial: demoGuideStepsInitial });
+  const steps = useMemo(() => state.data?.items ?? [], [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setSteps(readGuideSteps().sort((a, b) => a.position - b.position)));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
@@ -38,13 +36,13 @@ export default function GuideStepsPage() {
       <div className="fav-page">
         <header className="fav-head">
           <div>
-            <h1>Rehber Adımları <span>{steps.length}</span></h1>
+            <h1>Rehber Adımları <span>{state.data?.total ?? steps.length}</span></h1>
             
           </div>
           <Link className="orders-create" href="/admin/rehber-adimlari/ekle"><PlusIcon />Yeni adım</Link>
         </header>
 
-        <section className="fav-card" aria-label="Rehber adımları listesi">
+        {!state.data ? <ResourceStatus state={state} label="Rehber adımları" /> : <section className="fav-card" aria-label="Rehber adımları listesi">
           <label className="fav-search">
             <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Başlık, iş türü veya hedef ara" aria-label="Rehber adımlarında ara" />
@@ -64,7 +62,7 @@ export default function GuideStepsPage() {
                     <span className="appt-day"><strong>{step.position}</strong></span>
                     <span className="fav-copy">
                       <strong>{step.title}</strong>
-                      <small className="mtpl-snippet">{step.target || "Ekrana bağlı"} · {step.serviceCodes || "Tüm hizmetler"} · {step.imageNames.length} görsel</small>
+                      <small className="mtpl-snippet">{step.target || "Ekrana bağlı"} · {step.serviceCodes || "Tüm hizmetler"} · {step.images.length} görsel</small>
                     </span>
                     <span className="fav-count">{step.type === "tour" ? "Tur adımı" : "Modal"}</span>
                     <span className={`stype-status ${step.active ? "aktif" : "pasif"}`}>{step.active ? "Aktif" : "Pasif"}</span>
@@ -74,7 +72,7 @@ export default function GuideStepsPage() {
               ))}
             </ul>
           )}
-        </section>
+        </section>}
       </div>
     </AdminShell>
   );

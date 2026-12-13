@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { Hizmet, readHizmetler } from "./data";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoLandingServicesInitial, listLandingServices } from "@/lib/api/siteContent";
 
 function PlusIcon() {
   return (
@@ -19,18 +21,14 @@ function Caret() {
 }
 
 export default function HizmetlerPage() {
-  const [rows, setRows] = useState<Hizmet[]>([]);
+  const state = useResource(() => listLandingServices(), [], { demoInitial: demoLandingServicesInitial });
+  const rows = useMemo(() => state.data?.items ?? [], [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setRows(readHizmetler()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
     if (!needle) return rows;
-    return rows.filter((item) => `${item.baslik} ${item.slug} ${item.kartOzeti}`.toLocaleLowerCase("tr-TR").includes(needle));
+    return rows.filter((item) => `${item.title} ${item.slug} ${item.summary}`.toLocaleLowerCase("tr-TR").includes(needle));
   }, [rows, query]);
 
   return (
@@ -38,13 +36,13 @@ export default function HizmetlerPage() {
       <div className="fav-page">
         <header className="fav-head">
           <div>
-            <h1>Hizmetler <span>{rows.length}</span></h1>
+            <h1>Hizmetler <span>{state.data?.total ?? rows.length}</span></h1>
             
           </div>
           <Link className="orders-create" href="/admin/hizmetler/ekle"><PlusIcon />Yeni hizmet</Link>
         </header>
 
-        <section className="fav-card" aria-label="Hizmet listesi">
+        {!state.data ? <ResourceStatus state={state} label="Hizmetler" /> : <section className="fav-card" aria-label="Hizmet listesi">
           <label className="fav-search">
             <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Başlık, adres veya özette ara" aria-label="Hizmetlerde ara" />
@@ -60,19 +58,19 @@ export default function HizmetlerPage() {
               {visible.map((item) => (
                 <li key={item.id}>
                   <Link href={`/admin/hizmetler/${item.id}`}>
-                    <span className="fav-mark">{item.sira}</span>
+                    <span className="fav-mark">{item.position}</span>
                     <span className="fav-copy">
-                      <strong>{item.baslik}</strong>
+                      <strong>{item.title}</strong>
                       <small className="mtpl-snippet">/hizmetler/{item.slug}{item.videoUrl ? " · Video" : ""}</small>
                     </span>
-                    <span className={`stype-status ${item.aktif ? "aktif" : "pasif"}`}>{item.aktif ? "Aktif" : "Pasif"}</span>
+                    <span className={`stype-status ${item.active ? "aktif" : "pasif"}`}>{item.active ? "Aktif" : "Pasif"}</span>
                     <Caret />
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </section>}
       </div>
     </AdminShell>
   );

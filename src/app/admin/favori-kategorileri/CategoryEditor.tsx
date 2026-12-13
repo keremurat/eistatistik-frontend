@@ -9,6 +9,7 @@ import {
   CategoryIconName,
   FavoriteCategory,
 } from "./categoryData";
+import type { FavoriteCategoryInput } from "@/lib/api/favoriteCategories";
 import { MenuIcon } from "../../components/MenuIcon";
 
 function ArrowLeft() {
@@ -25,7 +26,7 @@ export function CategoryEditor({
 }: {
   initial?: Partial<FavoriteCategory>;
   submitLabel: string;
-  onSubmit: (value: Pick<FavoriteCategory, "name" | "order" | "color" | "icon">) => void;
+  onSubmit: (value: FavoriteCategoryInput) => void;
   onDelete?: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");

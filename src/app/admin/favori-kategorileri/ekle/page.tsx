@@ -1,37 +1,35 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { CategoryEditor } from "../CategoryEditor";
-import { FavoriteCategory, readFavoriteCategories, writeFavoriteCategories } from "../categoryData";
+import { ResourceStatus } from "../../../components/ResourceStatus";
+import { useToast } from "../../../components/ToastProvider";
+import { useResource } from "@/lib/api/useResource";
+import { createFavoriteCategory, demoFavoriteCategoriesInitial, listFavoriteCategories, type FavoriteCategoryInput } from "@/lib/api/favoriteCategories";
 
 export default function AddFavoriteCategoryPage() {
   const router = useRouter();
-  const [order, setOrder] = useState(1);
-  const [ready, setReady] = useState(false);
+  const toast = useToast();
+  // Varsayılan sıra kayıtlı kategori sayısından gelir; demo depodaki sayı tohumdan farklıysa form yeniden kurulur.
+  const state = useResource(() => listFavoriteCategories(), [], { demoInitial: demoFavoriteCategoriesInitial });
+  const order = state.data ? state.data.total + 1 : undefined;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setOrder(readFavoriteCategories().length + 1);
-      setReady(true);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  function save(value: Pick<FavoriteCategory, "name" | "order" | "color" | "icon">) {
-    const current = readFavoriteCategories();
-    writeFavoriteCategories([...current, {
-      id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()),
-      favoriteCount: 0,
-      ...value,
-    }]);
+  async function save(value: FavoriteCategoryInput) {
+    try {
+      await createFavoriteCategory(value);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Kategori kaydedilemedi.");
+      return;
+    }
     router.push("/admin/favori-kategorileri");
   }
 
   return (
     <AdminShell>
-      {ready && <CategoryEditor initial={{ order }} submitLabel="Kaydet" onSubmit={save} />}
+      {order === undefined
+        ? (state.error ? <div className="fav-page"><ResourceStatus state={state} label="Kategoriler" /></div> : null)
+        : <CategoryEditor key={order} initial={{ order }} submitLabel="Kaydet" onSubmit={save} />}
     </AdminShell>
   );
 }

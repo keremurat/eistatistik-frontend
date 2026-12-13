@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { formatTutar, IndirimKodu, readVisibleDiscounts } from "./data";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoDiscountCodesInitial, formatDiscountValue, listDiscountCodes } from "@/lib/api/discountCodes";
+import { dayFromIsoDay } from "@/lib/api/contentDates";
 
 function PlusIcon() {
   return (
@@ -28,18 +31,14 @@ function Tag() {
 export default function IndirimKoduListesiPage() {
   const pathname = usePathname();
   const basePath = pathname.startsWith("/editor") ? "/editor/indirim-kodlari" : "/admin/indirim-kodlari";
-  const [items, setItems] = useState<IndirimKodu[]>([]);
+  const state = useResource(() => listDiscountCodes(), [], { demoInitial: demoDiscountCodesInitial });
+  const items = useMemo(() => state.data?.items ?? [], [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setItems(readVisibleDiscounts()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
     if (!needle) return items;
-    return items.filter((item) => `${item.kod} ${item.aciklama}`.toLocaleLowerCase("tr-TR").includes(needle));
+    return items.filter((item) => `${item.code} ${item.description}`.toLocaleLowerCase("tr-TR").includes(needle));
   }, [items, query]);
 
   return (
@@ -47,13 +46,13 @@ export default function IndirimKoduListesiPage() {
       <div className="fav-page">
         <header className="fav-head">
           <div>
-            <h1>İndirim Kodları <span>{items.length}</span></h1>
+            <h1>İndirim Kodları <span>{state.data?.total ?? items.length}</span></h1>
             
           </div>
           <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Yeni kod</Link>
         </header>
 
-        <section className="fav-card" aria-label="İndirim kodu listesi">
+        {!state.data ? <ResourceStatus state={state} label="İndirim kodları" /> : <section className="fav-card" aria-label="İndirim kodu listesi">
           <label className="fav-search">
             <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Kod veya açıklamada ara" aria-label="İndirim kodlarında ara" />
@@ -67,17 +66,17 @@ export default function IndirimKoduListesiPage() {
           ) : (
             <ul className="fav-list elist-rows">
               {visible.map((item) => {
-                const amount = formatTutar(item.tip, item.tutar);
+                const amount = formatDiscountValue(item.discountType, Number(item.value));
                 return (
                   <li key={item.id}>
                     <Link href={`${basePath}/${item.id}`}>
                       <span className="fav-mark"><Tag /></span>
                       <span className="fav-copy">
-                        <strong>{item.kod}</strong>
-                        <small className="mtpl-snippet">{item.aciklama || "Açıklama yok"} · {item.baslama} – {item.bitis}</small>
+                        <strong>{item.code}</strong>
+                        <small className="mtpl-snippet">{item.description || "Açıklama yok"} · {dayFromIsoDay(item.startsOn)} – {dayFromIsoDay(item.endsOn)}</small>
                       </span>
                       <span className="fav-count" title={amount}>{amount}</span>
-                      <span className={`stype-status ${item.kullanilan >= item.limit ? "pasif" : "aktif"}`}>{item.limit} / {item.kullanilan}</span>
+                      <span className={`stype-status ${item.usedCount >= item.usageLimit ? "pasif" : "aktif"}`}>{item.usageLimit} / {item.usedCount}</span>
                       <Caret />
                     </Link>
                   </li>
@@ -85,7 +84,7 @@ export default function IndirimKoduListesiPage() {
               })}
             </ul>
           )}
-        </section>
+        </section>}
       </div>
     </AdminShell>
   );

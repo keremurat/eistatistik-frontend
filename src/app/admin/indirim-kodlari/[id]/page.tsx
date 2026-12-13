@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { useToast } from "../../../components/ToastProvider";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { DiscountDraft, DiscountEditor } from "../DiscountEditor";
-import { deleteDiscount, IndirimKodu, readVisibleDiscounts, saveDiscount } from "../data";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { deleteDiscountCode, demoDiscountCodeInitial, getDiscountCode, updateDiscountCode } from "@/lib/api/discountCodes";
 
 export default function IndirimKoduDetailPage() {
   const params = useParams<{ id: string }>();
@@ -22,30 +24,33 @@ export function DiscountDetail({ id }: { id: string }) {
   const pathname = usePathname();
   const toast = useToast();
   const basePath = pathname.startsWith("/editor") ? "/editor/indirim-kodlari" : "/admin/indirim-kodlari";
-  const [item, setItem] = useState<IndirimKodu | null | undefined>(undefined);
+  const state = useResource(() => getDiscountCode(id), [id], { demoInitial: () => demoDiscountCodeInitial(id) });
+  const item = state.data;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setItem(readVisibleDiscounts().find((code) => String(code.id) === id) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
-
-  function save(value: DiscountDraft) {
+  async function save(value: DiscountDraft) {
     if (!item) return;
-    saveDiscount({ ...item, ...value, kod: value.kod || item.kod });
+    try {
+      await updateDiscountCode(item.id, value);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "İndirim kodu kaydedilemedi.");
+      return;
+    }
     toast.success("İndirim kodu güncellendi.");
     router.push(basePath);
   }
 
-  function remove() {
-    deleteDiscount(id);
+  async function remove() {
+    try {
+      await deleteDiscountCode(id);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "İndirim kodu silinemedi.");
+      return;
+    }
     toast.success("İndirim kodu silindi.");
     router.push(basePath);
   }
 
-  if (item === undefined) return null;
-  if (item === null) {
+  if (state.error instanceof ApiRequestError && state.error.status === 404) {
     return (
       <div className="fav-page">
         <div className="fav-card fav-empty">
@@ -56,6 +61,7 @@ export function DiscountDetail({ id }: { id: string }) {
       </div>
     );
   }
+  if (!item) return <div className="fav-page"><ResourceStatus state={state} label="İndirim kodu" /></div>;
 
-  return <DiscountEditor initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
+  return <DiscountEditor key={JSON.stringify(item)} initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
 }

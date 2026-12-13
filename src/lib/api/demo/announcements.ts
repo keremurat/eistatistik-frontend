@@ -1,21 +1,22 @@
-export type DuyuruDurum = "Aktif" | "Pasif";
+// Demo duyuru verisi (backend bağlanınca kullanılmaz). Alanlar docs/api/announcements.md ile aynıdır.
+import type { Announcement } from "../announcements";
+import { isoFromStampText } from "../contentDates";
 
-export type Duyuru = {
-  id: number;
-  baslik: string;
-  icerik: string;
-  eklemeTarihi: string;
-  yayinTarihi: string;
-  durum: DuyuruDurum;
-  modalGoster: boolean;
-  gorsel?: string;
-};
+type SeedRow = { id: number; title: string; body: string; createdAt: string; publishAt: string; status: "Aktif" | "Pasif"; showAsModal: boolean };
 
-export const DUYURULAR: Duyuru[] = [
+const toAnnouncement = (row: SeedRow): Announcement => ({
+  ...row,
+  createdAt: isoFromStampText(row.createdAt),
+  publishAt: isoFromStampText(row.publishAt),
+  status: row.status === "Aktif" ? "active" : "passive",
+  imageUrl: null,
+});
+
+export const announcementSeed: Announcement[] = ([
   {
     id: 42,
-    baslik: "15 TEMMUZ RESMİ TATİL DUYURUSU",
-    icerik: `**SİPARİŞLERİN TESLİMİ**
+    title: "15 TEMMUZ RESMİ TATİL DUYURUSU",
+    body: `**SİPARİŞLERİN TESLİMİ**
 
 Değerli Hocalarımız,
 
@@ -24,15 +25,15 @@ Değerli Hocalarımız,
 Bilgilerinize sunar, anlayışınız için teşekkür ederiz.
 
 Saygılarımızla`,
-    eklemeTarihi: "21.04.2026 08:29",
-    yayinTarihi: "13.07.2026 09:00",
-    durum: "Aktif",
-    modalGoster: true,
+    createdAt: "21.04.2026 08:29",
+    publishAt: "13.07.2026 09:00",
+    status: "Aktif",
+    showAsModal: true,
   },
   {
     id: 41,
-    baslik: "BAYRAM TATİLİ",
-    icerik: `**SİPARİŞLERİN TESLİMİ**
+    title: "BAYRAM TATİLİ",
+    body: `**SİPARİŞLERİN TESLİMİ**
 
 Değerli Hocalarımız,
 
@@ -45,60 +46,60 @@ Bayram tatili nedeniyle, teslimatı resmi tatil gününe denk gelen siparişleri
 Bilgilerinize sunar, anlayışınız için teşekkür ederiz.
 
 Saygılarımızla`,
-    eklemeTarihi: "18.03.2026 11:38",
-    yayinTarihi: "18.03.2026 11:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "18.03.2026 11:38",
+    publishAt: "18.03.2026 11:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 40,
-    baslik: "Ramazan Ayı Çalışma Saatleri Duyurusu",
-    icerik: `Değerli Hocalarımız,
+    title: "Ramazan Ayı Çalışma Saatleri Duyurusu",
+    body: `Değerli Hocalarımız,
 
 Ramazan ayı boyunca çalışma saatlerimiz ***08:00 – 17:00*** olarak düzenlenmiştir. Bu saatler içerisinde sizlere hizmet vermeye devam edeceğiz.
 
 Anlayışınız için teşekkür eder, hayırlı ve bereketli bir Ramazan ayı dileriz.
 
 Saygılarımızla`,
-    eklemeTarihi: "14.02.2026 12:05",
-    yayinTarihi: "16.02.2026 10:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "14.02.2026 12:05",
+    publishAt: "16.02.2026 10:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 39,
-    baslik: "Yılbaşı Resmi Tatil Duyurusu",
-    icerik: `**SİPARİŞLERİN TESLİMİ**
+    title: "Yılbaşı Resmi Tatil Duyurusu",
+    body: `**SİPARİŞLERİN TESLİMİ**
 
 Değerli Hocalarımız,
 
 1 Ocak resmi tatil nedeniyle; 1 Ocak gününe denk gelen analizlerin teslimat süreleri **1 iş günü** uzayacaktır.
 
 Bilgilerinize sunar, sağlıklı ve huzurlu bir yıl geçirmenizi dileriz.`,
-    eklemeTarihi: "29.12.2025 09:13",
-    yayinTarihi: "29.12.2025 09:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "29.12.2025 09:13",
+    publishAt: "29.12.2025 09:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 38,
-    baslik: "RESMİ TATİL",
-    icerik: `**BİLGİLENDİRME**
+    title: "RESMİ TATİL",
+    body: `**BİLGİLENDİRME**
 
 ***30 Ağustos Zafer Bayramı***, resmi tatil kapsamında olduğundan dolayı, 30 Ağustos cumartesi günü kurumumuzda mesai yapılmayacaktır.
 
 Çalışmalarımız 1 Eylül tarihinde kaldığı yerden devam edecektir.
 
 Saygılarımızla`,
-    eklemeTarihi: "29.08.2025 14:48",
-    yayinTarihi: "29.08.2025 15:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "29.08.2025 14:48",
+    publishAt: "29.08.2025 15:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 37,
-    baslik: "29 EKİM RESMİ TATİL",
-    icerik: `**Duyuru: 29 Ekim Cumhuriyet Bayramı Teslimat Bilgilendirmesi**
+    title: "29 EKİM RESMİ TATİL",
+    body: `**Duyuru: 29 Ekim Cumhuriyet Bayramı Teslimat Bilgilendirmesi**
 
 Değerli Hocalarımız, 29 Ekim Cumhuriyet Bayramı nedeniyle 28 Ekim Salı günü yarım gün, 29 Ekim Çarşamba günü ise tam gün resmi tatil olacaktır.
 
@@ -109,120 +110,102 @@ Teslimatlar, resmi tatil sonrasında planlanan sırayla gerçekleştirilecektir.
 Anlayışınız için teşekkür eder, Cumhuriyet Bayramınızı kutlarız.
 
 Saygılarımızla`,
-    eklemeTarihi: "01.05.2025 15:33",
-    yayinTarihi: "23.10.2025 17:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "01.05.2025 15:33",
+    publishAt: "23.10.2025 17:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 36,
-    baslik: "Kurban Bayramı Teslimat Bilgilendirmesi",
-    icerik: `**SİPARİŞLERİN TESLİMİ**
+    title: "Kurban Bayramı Teslimat Bilgilendirmesi",
+    body: `**SİPARİŞLERİN TESLİMİ**
 
 Değerli Hocalarımız,
 
 Kurban Bayramı resmi tatili kapsamında, bayram günlerine denk gelen analizlerin teslimat süreleri resmi tatil gün sayısı kadar uzayacaktır.
 
 Bilgilerinize sunar, hayırlı bayramlar dileriz.`,
-    eklemeTarihi: "12.04.2025 10:12",
-    yayinTarihi: "05.06.2025 09:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "12.04.2025 10:12",
+    publishAt: "05.06.2025 09:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 35,
-    baslik: "Yeni Eğitim Modülleri Yayında",
-    icerik: `Değerli Hocalarımız,
+    title: "Yeni Eğitim Modülleri Yayında",
+    body: `Değerli Hocalarımız,
 
 Bibliyometrik Veri Analizi ve Meta Analizi eğitim modüllerimiz güncellenmiştir. Detaylara Eğitimler sekmesinden ulaşabilirsiniz.
 
 Saygılarımızla`,
-    eklemeTarihi: "03.03.2025 16:40",
-    yayinTarihi: "04.03.2025 08:00",
-    durum: "Aktif",
-    modalGoster: false,
+    createdAt: "03.03.2025 16:40",
+    publishAt: "04.03.2025 08:00",
+    status: "Aktif",
+    showAsModal: false,
   },
   {
     id: 34,
-    baslik: "Sistem Bakım Çalışması",
-    icerik: `**BİLGİLENDİRME**
+    title: "Sistem Bakım Çalışması",
+    body: `**BİLGİLENDİRME**
 
 Platformumuzda planlı bakım çalışması nedeniyle, 22 Şubat gecesi 00:00 – 03:00 saatleri arasında kısa süreli erişim kesintileri yaşanabilir.
 
 Anlayışınız için teşekkür ederiz.`,
-    eklemeTarihi: "18.02.2025 09:05",
-    yayinTarihi: "20.02.2025 12:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "18.02.2025 09:05",
+    publishAt: "20.02.2025 12:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 33,
-    baslik: "Sömestr Yoğunluğu Hakkında",
-    icerik: `Değerli Hocalarımız,
+    title: "Sömestr Yoğunluğu Hakkında",
+    body: `Değerli Hocalarımız,
 
 Sömestr dönemindeki yoğunluk nedeniyle analiz teslim sürelerinde kısa gecikmeler olabilir. Planlamalarınızı buna göre yapmanızı rica ederiz.
 
 Saygılarımızla`,
-    eklemeTarihi: "20.01.2025 13:22",
-    yayinTarihi: "22.01.2025 10:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "20.01.2025 13:22",
+    publishAt: "22.01.2025 10:00",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 32,
-    baslik: "İndirim Kampanyası Başladı",
-    icerik: `**KAMPANYA**
+    title: "İndirim Kampanyası Başladı",
+    body: `**KAMPANYA**
 
 Yıl sonuna özel istatistiksel analiz siparişlerinde geçerli indirim kodlarımız aktif edilmiştir. Sipariş oluştururken ilgili kodu girmeyi unutmayın.
 
 Saygılarımızla`,
-    eklemeTarihi: "10.12.2024 11:00",
-    yayinTarihi: "11.12.2024 09:00",
-    durum: "Aktif",
-    modalGoster: true,
+    createdAt: "10.12.2024 11:00",
+    publishAt: "11.12.2024 09:00",
+    status: "Aktif",
+    showAsModal: true,
   },
   {
     id: 31,
-    baslik: "Çalışma Saatleri Güncellemesi",
-    icerik: `Değerli Hocalarımız,
+    title: "Çalışma Saatleri Güncellemesi",
+    body: `Değerli Hocalarımız,
 
 Hafta içi çalışma saatlerimiz 09:00 – 18:00 olarak güncellenmiştir. Hafta sonu talepleriniz ilk iş günü değerlendirmeye alınacaktır.
 
 Saygılarımızla`,
-    eklemeTarihi: "25.11.2024 15:15",
-    yayinTarihi: "26.11.2024 08:30",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "25.11.2024 15:15",
+    publishAt: "26.11.2024 08:30",
+    status: "Pasif",
+    showAsModal: false,
   },
   {
     id: 30,
-    baslik: "Yeni Ödeme Yöntemleri",
-    icerik: `**BİLGİLENDİRME**
+    title: "Yeni Ödeme Yöntemleri",
+    body: `**BİLGİLENDİRME**
 
 Havale/EFT'ye ek olarak kredi kartı ile 3D Secure ödeme seçeneği devreye alınmıştır. Ödeme adımında tercih edebilirsiniz.
 
 Saygılarımızla`,
-    eklemeTarihi: "05.11.2024 10:48",
-    yayinTarihi: "06.11.2024 09:00",
-    durum: "Pasif",
-    modalGoster: false,
+    createdAt: "05.11.2024 10:48",
+    publishAt: "06.11.2024 09:00",
+    status: "Pasif",
+    showAsModal: false,
   },
-];
-
-const STORAGE_KEY = "eistatistik.announcements.v1";
-
-export function readAnnouncements(): Duyuru[] {
-  if (typeof window === "undefined") return DUYURULAR;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DUYURULAR;
-    const parsed = JSON.parse(raw) as Duyuru[];
-    return Array.isArray(parsed) ? parsed : DUYURULAR;
-  } catch {
-    return DUYURULAR;
-  }
-}
-
-export function writeAnnouncements(items: Duyuru[]) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-}
+] as SeedRow[]).map(toAnnouncement);

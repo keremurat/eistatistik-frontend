@@ -1,21 +1,18 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { AdminShell } from "../AdminShell";
 import { useToast } from "../../components/ToastProvider";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoSubscriptionPlanInitial, getSubscriptionPlan, updateSubscriptionPlan, type SubscriptionPlan } from "@/lib/api/subscriptions";
 
-const STORAGE_KEY = "eistatistik.plan-settings.v1";
-const ACTIVE_SUBSCRIBERS = 42;
+type Settings = { planAdi: string; aciklama: string; aylikUcret: string; satisAcik: boolean };
 
-const DEFAULT = {
-  planAdi: "Abonelik Planı",
-  aciklama: "",
-  aylikUcret: "2400",
-  satisAcik: false,
-};
-
-type Settings = typeof DEFAULT;
+function toSettings(plan: SubscriptionPlan): Settings {
+  return { planAdi: plan.name, aciklama: plan.description, aylikUcret: plan.monthlyFee ? String(Number(plan.monthlyFee.amount)) : "", satisAcik: plan.onSale };
+}
 
 const ICONS = {
   card: "card",
@@ -36,57 +33,49 @@ function Switch({ checked, onChange }: { checked: boolean; onChange: (value: boo
   );
 }
 
-function readSettings(): Settings {
-  if (typeof window === "undefined") return DEFAULT;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT;
-    const parsed = JSON.parse(raw) as Partial<Settings>;
-    return {
-      planAdi: parsed.planAdi?.trim() ? parsed.planAdi : DEFAULT.planAdi,
-      aciklama: parsed.aciklama ?? "",
-      aylikUcret: parsed.aylikUcret?.trim() ? parsed.aylikUcret : DEFAULT.aylikUcret,
-      satisAcik: Boolean(parsed.satisAcik),
-    };
-  } catch {
-    return DEFAULT;
-  }
-}
-
 function money(value: number) {
   return `${value.toLocaleString("tr-TR")} TL`;
 }
 
 export default function PlanAyarlariPage() {
-  const toast = useToast();
-  const [values, setValues] = useState<Settings>(DEFAULT);
-  const [error, setError] = useState("");
+  const state = useResource(() => getSubscriptionPlan(), [], { demoInitial: demoSubscriptionPlanInitial });
+  if (!state.data) {
+    return <AdminShell><div className="fav-page"><header className="fav-head"><div><h1>Plan Ayarları</h1></div></header><ResourceStatus state={state} label="Plan ayarları" /></div></AdminShell>;
+  }
+  return <PlanForm key={JSON.stringify(state.data)} plan={state.data} />;
+}
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setValues(readSettings()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+function PlanForm({ plan }: { plan: SubscriptionPlan }) {
+  const toast = useToast();
+  const [values, setValues] = useState<Settings>(() => toSettings(plan));
+  const [error, setError] = useState("");
 
   function set<K extends keyof Settings>(key: K, value: Settings[K]) {
     setValues((current) => ({ ...current, [key]: value }));
     setError("");
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!values.planAdi.trim()) {
       setError("Plan adı boş bırakılamaz.");
       return;
     }
     const next = { ...values, planAdi: values.planAdi.trim(), aciklama: values.aciklama.trim() };
+    const fee = Number(next.aylikUcret);
+    try {
+      await updateSubscriptionPlan({ name: next.planAdi, description: next.aciklama, monthlyFee: { amount: (Number.isFinite(fee) && fee > 0 ? fee : 0).toFixed(2), currency: "TRY" }, onSale: next.satisAcik });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Plan ayarları kaydedilemedi.");
+      return;
+    }
     setValues(next);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     toast.success("Plan ayarları kaydedildi.");
   }
 
   const fee = Number(values.aylikUcret);
   const amount = Number.isFinite(fee) && fee > 0 ? fee : 0;
-  const subscribers = values.satisAcik ? ACTIVE_SUBSCRIBERS : 0;
+  const subscribers = values.satisAcik ? plan.activeSubscriberCount : 0;
   const income = values.satisAcik ? subscribers * amount : 0;
 
   return (

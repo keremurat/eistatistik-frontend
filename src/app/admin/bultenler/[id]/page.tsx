@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AdminShell } from "../../AdminShell";
-import { Bulten, Icerik, readBultenler, readIcerikler, writeIcerikler } from "../data";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
+import { ResourceStatus } from "../../../components/ResourceStatus";
+import { useToast } from "../../../components/ToastProvider";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { stampFromIso } from "@/lib/api/contentDates";
+import { deleteNewsletterContent, demoNewsletterContentsInitial, demoNewsletterInitial, getNewsletter, listNewsletterContents, type NewsletterContentKind } from "@/lib/api/newsletters";
 
 const ICONS = {
   back: "back",
@@ -19,25 +24,30 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
   );
 }
 
-const KIND: Record<Icerik["tur"], string> = { video: "Video", dosya: "Dosya", metin: "Metin" };
+const KIND: Record<NewsletterContentKind, string> = { video: "Video", file: "Dosya", text: "Metin" };
 
 export default function BultenDetayPage() {
   const params = useParams<{ id: string }>();
-  const [item, setItem] = useState<Bulten | null | undefined>(undefined);
-  const [items, setItems] = useState<Icerik[]>([]);
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const toast = useToast();
+  const state = useResource(() => getNewsletter(params.id), [params.id], { demoInitial: () => demoNewsletterInitial(params.id) });
+  const newsletterId = Number(params.id);
+  const contentsState = useResource(() => listNewsletterContents({ newsletterId }), [newsletterId], { demoInitial: () => demoNewsletterContentsInitial({ newsletterId }) });
+  const items = contentsState.data?.items ?? [];
+  const [confirming, setConfirming] = useState<number | null>(null);
+  const item = state.data;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const found = readBultenler().find((record) => record.id === params.id) ?? null;
-      setItem(found);
-      setItems(found ? readIcerikler().filter((entry) => entry.bultenId === found.id) : []);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [params.id]);
+  async function removeContent(id: number) {
+    try {
+      await deleteNewsletterContent(id);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "İçerik silinemedi.");
+      return;
+    }
+    contentsState.reload();
+    setConfirming(null);
+  }
 
-  if (item === undefined) return <AdminShell>{null}</AdminShell>;
-  if (item === null) {
+  if (state.error instanceof ApiRequestError && state.error.status === 404) {
     return (
       <AdminShell>
         <div className="fav-page">
@@ -50,6 +60,7 @@ export default function BultenDetayPage() {
       </AdminShell>
     );
   }
+  if (!item) return <AdminShell><div className="fav-page"><ResourceStatus state={state} label="Bülten" /></div></AdminShell>;
 
   return (
     <AdminShell>
@@ -57,8 +68,8 @@ export default function BultenDetayPage() {
         <Link className="fav-back" href="/admin/bultenler"><Icon name="back" size={16} />Bültenlere dön</Link>
         <header className="fav-head">
           <div>
-            <h1>{item.baslik}</h1>
-            <p>{items.length} içerik · {item.yayinTarihi}</p>
+            <h1>{item.title}</h1>
+            <p>{items.length} içerik · {stampFromIso(item.publishAt)}</p>
           </div>
           <Link className="orders-create" href={`/admin/bultenler/duzenle?id=${item.id}`}>Düzenle</Link>
         </header>
@@ -67,13 +78,13 @@ export default function BultenDetayPage() {
           <header>
             <span className="fav-mark"><Icon name="news" /></span>
             <h2>Bülten</h2>
-            <span className={`stype-status ${item.yayinda ? "aktif" : "pasif"}`}>{item.yayinda ? "Yayında" : "Taslak"}</span>
+            <span className={`stype-status ${item.published ? "aktif" : "pasif"}`}>{item.published ? "Yayında" : "Taslak"}</span>
           </header>
-          <p className="llist-empty">{item.aciklama.trim() || "Açıklama eklenmedi."}</p>
+          <p className="llist-empty">{item.description.trim() || "Açıklama eklenmedi."}</p>
         </section>
 
         <section className="fav-card" aria-label="Bülten içerikleri">
-          {items.length === 0 ? (
+          {!contentsState.data ? <ResourceStatus state={contentsState} label="İçerikler" /> : items.length === 0 ? (
             <div className="fav-empty">
               <strong>Bu bültende içerik yok</strong>
               <p>Bültene içerik ekleyerek başlayın.</p>
@@ -84,19 +95,19 @@ export default function BultenDetayPage() {
                 <li key={content.id}>
                   {confirming === content.id ? (
                     <div className="user-row">
-                      <span className="fav-copy"><strong>{content.baslik}</strong><small>Bu işlem geri alınamaz.</small></span>
+                      <span className="fav-copy"><strong>{content.title}</strong><small>Bu işlem geri alınamaz.</small></span>
                       <button className="user-cancel" type="button" onClick={() => setConfirming(null)}>Vazgeç</button>
-                      <button className="fav-delete" type="button" onClick={() => { const next = readIcerikler().filter((entry) => entry.id !== content.id); writeIcerikler(next); setItems(next.filter((entry) => entry.bultenId === item.id)); setConfirming(null); }}>Evet, sil</button>
+                      <button className="fav-delete" type="button" onClick={() => removeContent(content.id)}>Evet, sil</button>
                     </div>
                   ) : (
                     <div className="appt-row">
                       <Link href={`/admin/icerikler/${content.id}`}>
                         <span className="fav-mark"><Icon name="news" size={16} /></span>
                         <span className="fav-copy">
-                          <strong>{content.baslik}</strong>
-                          <small className="mtpl-snippet">{KIND[content.tur]} · {content.yayinTarihi}</small>
+                          <strong>{content.title}</strong>
+                          <small className="mtpl-snippet">{KIND[content.kind]} · {stampFromIso(content.publishAt)}</small>
                         </span>
-                        <span className={`stype-status ${content.yayinda ? "aktif" : "pasif"}`}>{content.yayinda ? "Yayında" : "Taslak"}</span>
+                        <span className={`stype-status ${content.published ? "aktif" : "pasif"}`}>{content.published ? "Yayında" : "Taslak"}</span>
                         <Icon name="caret" size={16} />
                       </Link>
                       <button className="user-cancel" type="button" onClick={() => setConfirming(content.id)}>Sil</button>

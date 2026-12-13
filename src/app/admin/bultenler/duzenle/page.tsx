@@ -1,25 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { AdminShell } from "../../AdminShell";
 import { BultenForm } from "../BultenForm";
-import { Bulten, readBultenler } from "../data";
 import { QueryParamGuard } from "../../../components/QueryParamGuard";
+import { ResourceStatus } from "../../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { demoNewsletterInitial, getNewsletter } from "@/lib/api/newsletters";
 
 function EditBulten() {
   const params = useSearchParams();
   const id = params.get("id") ?? "";
-  const [item, setItem] = useState<Bulten | null | undefined>(undefined);
+  const state = useResource(() => getNewsletter(id), [id], { demoInitial: () => demoNewsletterInitial(id) });
+  const item = state.data;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setItem(readBultenler().find((record) => record.id === id) ?? null));
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
-
-  if (item === undefined) return null;
-  if (item === null) {
+  if (state.error instanceof ApiRequestError && state.error.status === 404) {
     return (
       <AdminShell>
         <div className="fav-page">
@@ -32,8 +30,9 @@ function EditBulten() {
       </AdminShell>
     );
   }
+  if (!item) return <AdminShell><div className="fav-page"><ResourceStatus state={state} label="Bülten" /></div></AdminShell>;
 
-  return <BultenForm key={item.id} mode="duzenle" initial={item} />;
+  return <BultenForm key={JSON.stringify(item)} mode="duzenle" initial={item} />;
 }
 
 export default function BultenDuzenlePage() {

@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { DuyuruForm } from "../DuyuruForm";
-import { Duyuru, readAnnouncements } from "../data";
+import { ResourceStatus } from "../../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoAnnouncementInitial, getAnnouncement } from "@/lib/api/announcements";
+import { ApiRequestError } from "@/lib/api/client";
 
 export default function DuyuruDetailPage() {
   const params = useParams<{ id: string }>();
@@ -17,17 +19,10 @@ export default function DuyuruDetailPage() {
 }
 
 export function AnnouncementDetail({ id, basePath }: { id: string; basePath: string }) {
-  const [item, setItem] = useState<Duyuru | null | undefined>(undefined);
+  const state = useResource(() => getAnnouncement(id), [id], { demoInitial: () => demoAnnouncementInitial(id) });
+  const item = state.data;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setItem(readAnnouncements().find((record) => String(record.id) === id) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
-
-  if (item === undefined) return null;
-  if (item === null) {
+  if (state.error instanceof ApiRequestError && state.error.status === 404) {
     return (
       <div className="fav-page">
         <div className="fav-card fav-empty">
@@ -38,6 +33,8 @@ export function AnnouncementDetail({ id, basePath }: { id: string; basePath: str
       </div>
     );
   }
+  if (!item) return <div className="fav-page"><ResourceStatus state={state} label="Duyuru" /></div>;
 
-  return <DuyuruForm key={item.id} mode="duzenle" initial={item} basePath={basePath} embedded />;
+  // Demo modda ilk boyama tohum veriyi gösterir; kayıtlı sürüm gelirse form yeniden kurulur.
+  return <DuyuruForm key={JSON.stringify(item)} mode="duzenle" initial={item} basePath={basePath} embedded />;
 }

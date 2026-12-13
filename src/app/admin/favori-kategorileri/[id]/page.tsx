@@ -2,37 +2,44 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { CategoryEditor } from "../CategoryEditor";
-import { FavoriteCategory, readFavoriteCategories, writeFavoriteCategories } from "../categoryData";
+import { ResourceStatus } from "../../../components/ResourceStatus";
+import { useToast } from "../../../components/ToastProvider";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { deleteFavoriteCategory, demoFavoriteCategoryInitial, getFavoriteCategory, updateFavoriteCategory, type FavoriteCategoryInput } from "@/lib/api/favoriteCategories";
 
 export default function FavoriteCategoryDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const [category, setCategory] = useState<FavoriteCategory | null | undefined>(undefined);
+  const toast = useToast();
+  const state = useResource(() => getFavoriteCategory(params.id), [params.id], { demoInitial: demoFavoriteCategoryInitial });
+  const category = state.data;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setCategory(readFavoriteCategories().find((item) => item.id === params.id) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [params.id]);
-
-  function save(value: Pick<FavoriteCategory, "name" | "order" | "color" | "icon">) {
-    const next = readFavoriteCategories().map((item) => item.id === params.id ? { ...item, ...value } : item);
-    writeFavoriteCategories(next);
+  async function save(value: FavoriteCategoryInput) {
+    try {
+      await updateFavoriteCategory(Number(params.id), value);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Kategori kaydedilemedi.");
+      return;
+    }
     router.push("/admin/favori-kategorileri");
   }
 
-  function remove() {
-    writeFavoriteCategories(readFavoriteCategories().filter((item) => item.id !== params.id));
+  async function remove() {
+    try {
+      await deleteFavoriteCategory(Number(params.id));
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Kategori silinemedi.");
+      return;
+    }
     router.push("/admin/favori-kategorileri");
   }
 
   return (
     <AdminShell>
-      {category === undefined ? null : category === null ? (
+      {state.error instanceof ApiRequestError && state.error.status === 404 ? (
         <div className="fav-page">
           <div className="fav-card fav-empty">
             <strong>Kategori bulunamadı</strong>
@@ -40,8 +47,10 @@ export default function FavoriteCategoryDetailPage() {
             <Link className="orders-create" href="/admin/favori-kategorileri">Listeye dön</Link>
           </div>
         </div>
+      ) : !category ? (
+        <div className="fav-page"><ResourceStatus state={state} label="Kategori" /></div>
       ) : (
-        <CategoryEditor initial={category} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />
+        <CategoryEditor key={JSON.stringify(category)} initial={category} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />
       )}
     </AdminShell>
   );

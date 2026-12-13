@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { Bulten, readBultenler, readIcerikler } from "../bultenler/data";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoNewslettersInitial, listNewsletters } from "@/lib/api/newsletters";
+import { stampFromIso } from "@/lib/api/contentDates";
 
 function Caret() {
   return (
@@ -15,25 +18,14 @@ function Caret() {
 const MONTHS = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 
 export default function BultenOnizlemePage() {
-  const [rows, setRows] = useState<Bulten[]>([]);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const state = useResource(() => listNewsletters({ published: true }), [], { demoInitial: () => demoNewslettersInitial({ published: true }) });
+  const rows = useMemo(() => state.data?.items ?? [], [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const published = readBultenler().filter((item) => item.yayinda);
-      const next: Record<string, number> = {};
-      readIcerikler().forEach((item) => { next[item.bultenId] = (next[item.bultenId] ?? 0) + 1; });
-      setRows(published);
-      setCounts(next);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
     if (!needle) return rows;
-    return rows.filter((item) => `${item.baslik} ${item.aciklama}`.toLocaleLowerCase("tr-TR").includes(needle));
+    return rows.filter((item) => `${item.title} ${item.description}`.toLocaleLowerCase("tr-TR").includes(needle));
   }, [rows, query]);
 
   return (
@@ -41,12 +33,12 @@ export default function BultenOnizlemePage() {
       <div className="fav-page">
         <header className="fav-head">
           <div>
-            <h1>Bülten önizleme <span>{rows.length}</span></h1>
+            <h1>Bülten önizleme <span>{state.data?.total ?? rows.length}</span></h1>
             
           </div>
         </header>
 
-        <section className="fav-card" aria-label="Yayınlanan bültenler">
+        {!state.data ? <ResourceStatus state={state} label="Bültenler" /> : <section className="fav-card" aria-label="Yayınlanan bültenler">
           <label className="fav-search">
             <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Başlık veya açıklamada ara" aria-label="Bülten önizlemede ara" />
@@ -60,14 +52,15 @@ export default function BultenOnizlemePage() {
           ) : (
             <ul className="fav-list">
               {visible.map((item) => {
-                const [day, month] = item.yayinTarihi.split(".");
+                const stamp = stampFromIso(item.publishAt);
+                const [day, month] = stamp.split(".");
                 return (
                   <li key={item.id}>
                     <Link href={`/admin/bulten-onizleme/${item.id}`}>
                       <span className="appt-day"><strong>{day}</strong><small>{MONTHS[Number(month)] ?? month}</small></span>
                       <span className="fav-copy">
-                        <strong>{item.baslik}</strong>
-                        <small className="mtpl-snippet">{item.yayinTarihi.split(" ")[0]} · {counts[item.id] ?? 0} içerik</small>
+                        <strong>{item.title}</strong>
+                        <small className="mtpl-snippet">{stamp.split(" ")[0]} · {item.contentCount} içerik</small>
                       </span>
                       <span className="stype-status aktif">Yayında</span>
                       <Caret />
@@ -77,7 +70,7 @@ export default function BultenOnizlemePage() {
               })}
             </ul>
           )}
-        </section>
+        </section>}
       </div>
     </AdminShell>
   );

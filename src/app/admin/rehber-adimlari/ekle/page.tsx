@@ -4,14 +4,19 @@ import { useRouter } from "next/navigation";
 import { AdminShell } from "../../AdminShell";
 import { useToast } from "../../../components/ToastProvider";
 import { GuideDraft, GuideEditor } from "../GuideEditor";
-import { readGuideSteps, writeGuideSteps } from "../guideData";
+import { createGuideStep } from "@/lib/api/siteContent";
 
 export default function AddGuideStepPage() {
   const router = useRouter();
   const toast = useToast();
 
-  function create(value: GuideDraft) {
-    writeGuideSteps([...readGuideSteps(), { id: crypto.randomUUID(), ...value }]);
+  async function create(value: GuideDraft) {
+    try {
+      await createGuideStep(value);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Rehber adımı kaydedilemedi.");
+      return;
+    }
     toast.success("Rehber adımı oluşturuldu.");
     router.push("/admin/rehber-adimlari");
   }

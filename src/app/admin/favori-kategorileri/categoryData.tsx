@@ -1,29 +1,8 @@
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 
-export type CategoryIconName =
-  | "tag"
-  | "bookmark"
-  | "star"
-  | "heart"
-  | "folder"
-  | "layers"
-  | "briefcase"
-  | "archive"
-  | "award"
-  | "chart"
-  | "users"
-  | "calendar";
+import type { CategoryIconName } from "@/lib/api/favoriteCategories";
 
-export type FavoriteCategory = {
-  id: string;
-  name: string;
-  order: number;
-  color: string;
-  icon: CategoryIconName;
-  favoriteCount: number;
-};
-
-export const FAVORITE_CATEGORY_STORAGE_KEY = "eistatistik.favorite-categories.v1";
+export type { CategoryIconName, FavoriteCategory } from "@/lib/api/favoriteCategories";
 
 export const CATEGORY_COLORS = [
   { value: "#1775a9", label: "Mavi" },
@@ -72,20 +51,4 @@ export function CategoryIcon({ name, size = 20 }: { name: CategoryIconName; size
   return (
     <MenuIcon name={ICON_NAMES[name]} size={size} />
   );
-}
-
-export function readFavoriteCategories(): FavoriteCategory[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(FAVORITE_CATEGORY_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as FavoriteCategory[];
-    return Array.isArray(parsed) ? parsed.sort((a, b) => a.order - b.order) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function writeFavoriteCategories(categories: FavoriteCategory[]) {
-  window.localStorage.setItem(FAVORITE_CATEGORY_STORAGE_KEY, JSON.stringify(categories));
 }

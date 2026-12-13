@@ -2,41 +2,46 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { ServiceTypeEditor } from "../ServiceTypeEditor";
-import { readServiceTypes, ServiceType, writeServiceTypes } from "../serviceTypeData";
+import { ResourceStatus } from "../../../components/ResourceStatus";
+import { useToast } from "../../../components/ToastProvider";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { deleteServiceType, demoServiceTypeInitial, demoServiceTypesInitial, getServiceType, listServiceTypes, updateServiceType, type ServiceTypeInput } from "@/lib/api/serviceTypes";
 
 export default function SiparisTuruDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const [serviceType, setServiceType] = useState<ServiceType | null | undefined>(undefined);
-  const [existingCodes, setExistingCodes] = useState<string[]>([]);
+  const toast = useToast();
+  const state = useResource(() => getServiceType(params.id), [params.id], { demoInitial: () => demoServiceTypeInitial(params.id) });
+  const listState = useResource(() => listServiceTypes(), [], { demoInitial: demoServiceTypesInitial });
+  const serviceType = state.data;
+  const existingCodes = (listState.data?.items ?? []).filter((item) => String(item.id) !== params.id).map((item) => item.code);
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const current = readServiceTypes();
-      const found = current.find((item) => item.id === params.id) ?? null;
-      setServiceType(found);
-      setExistingCodes(current.filter((item) => item.id !== params.id).map((item) => item.code));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [params.id]);
-
-  function save(value: Omit<ServiceType, "id">) {
-    const next = readServiceTypes().map((item) => item.id === params.id ? { ...item, ...value } : item);
-    writeServiceTypes(next);
+  async function save(value: ServiceTypeInput) {
+    try {
+      await updateServiceType(Number(params.id), value);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Sipariş türü kaydedilemedi.");
+      return;
+    }
     router.push("/admin/siparis-turleri");
   }
 
-  function remove() {
-    writeServiceTypes(readServiceTypes().filter((item) => item.id !== params.id));
+  async function remove() {
+    try {
+      await deleteServiceType(Number(params.id));
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Sipariş türü silinemedi.");
+      return;
+    }
     router.push("/admin/siparis-turleri");
   }
 
   return (
     <AdminShell>
-      {serviceType === undefined ? null : serviceType === null ? (
+      {state.error instanceof ApiRequestError && state.error.status === 404 ? (
         <div className="fav-page">
           <div className="fav-card fav-empty">
             <strong>Sipariş türü bulunamadı</strong>
@@ -44,8 +49,10 @@ export default function SiparisTuruDetailPage() {
             <Link className="orders-create" href="/admin/siparis-turleri">Listeye dön</Link>
           </div>
         </div>
+      ) : !serviceType ? (
+        <div className="fav-page"><ResourceStatus state={state} label="Sipariş türü" /></div>
       ) : (
-        <ServiceTypeEditor initial={serviceType} existingCodes={existingCodes} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />
+        <ServiceTypeEditor key={JSON.stringify(serviceType)} initial={serviceType} existingCodes={existingCodes} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />
       )}
     </AdminShell>
   );

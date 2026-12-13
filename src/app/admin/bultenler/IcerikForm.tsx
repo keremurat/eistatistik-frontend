@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "../AdminShell";
 import { DatePicker } from "../../components/DatePicker";
 import { TimePicker } from "../../components/TimePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
-import { Icerik, IcerikTuru, bultenOptions, readBultenler, readIcerikler, writeIcerikler } from "./data";
+import { createNewsletterContent, deleteNewsletterContent, demoNewsletterContentInitial, demoNewslettersInitial, getNewsletterContent, listNewsletters, updateNewsletterContent, uploadNewsletterContentFile, type NewsletterContent, type NewsletterContentKind } from "@/lib/api/newsletters";
+import { dayFromIso, isoFromStamp, timeFromIso } from "@/lib/api/contentDates";
+import type { ContentFile } from "@/lib/api/contentUploads";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { ResourceStatus } from "../../components/ResourceStatus";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -25,34 +30,31 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
 
 const turOptions = [
   { value: "video", label: "Video" },
-  { value: "dosya", label: "Dosya" },
-  { value: "metin", label: "Metin" },
+  { value: "file", label: "Dosya" },
+  { value: "text", label: "Metin" },
 ];
 
-const KIND: Record<IcerikTuru, string> = { video: "Video", dosya: "Dosya", metin: "Metin" };
+const KIND: Record<NewsletterContentKind, string> = { video: "Video", file: "Dosya", text: "Metin" };
 
-export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; base?: Icerik | null }) {
+export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; base?: NewsletterContent | null }) {
   const router = useRouter();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [options, setOptions] = useState(bultenOptions());
-  const [bultenId, setBultenId] = useState(base?.bultenId ?? "");
-  const [baslik, setBaslik] = useState(base?.baslik ?? "");
-  const [aciklama, setAciklama] = useState(base?.aciklama ?? "");
-  const [tur, setTur] = useState<IcerikTuru>(base?.tur ?? "video");
-  const [tarih, setTarih] = useState(base ? base.yayinTarihi.split(" ")[0] : "");
-  const [saat, setSaat] = useState(base ? base.yayinTarihi.split(" ")[1] ?? "09:00" : "09:00");
+  const newslettersState = useResource(() => listNewsletters(), [], { demoInitial: () => demoNewslettersInitial() });
+  const options = useMemo(() => (newslettersState.data?.items ?? []).map((item) => ({ value: String(item.id), label: item.title })), [newslettersState.data]);
+  const [bultenId, setBultenId] = useState(base?.newsletterId ? String(base.newsletterId) : "");
+  const [baslik, setBaslik] = useState(base?.title ?? "");
+  const [aciklama, setAciklama] = useState(base?.description ?? "");
+  const [tur, setTur] = useState<NewsletterContentKind>(base?.kind ?? "video");
+  const [tarih, setTarih] = useState(dayFromIso(base?.publishAt));
+  const [saat, setSaat] = useState(timeFromIso(base?.publishAt) || "09:00");
   const [youtube, setYoutube] = useState(base?.youtubeUrl ?? "");
-  const [dosya, setDosya] = useState(base?.dosya ?? "");
-  const [genislik, setGenislik] = useState<"normal" | "tam">(base?.genislik ?? "normal");
-  const [yayinda, setYayinda] = useState(base?.yayinda ?? false);
+  const [file, setFile] = useState<ContentFile | null>(base?.file ?? null);
+  const dosya = file?.name ?? "";
+  const [genislik, setGenislik] = useState<"normal" | "full">(base?.width ?? "normal");
+  const [yayinda, setYayinda] = useState(base?.published ?? false);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setOptions(readBultenler().map((item) => ({ value: item.id, label: item.baslik }))));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   if (mode === "duzenle" && !base) {
     return (
@@ -68,33 +70,42 @@ export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
     );
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!baslik.trim()) {
       setError("Başlık zorunludur.");
       return;
     }
-    const current = readIcerikler();
-    const record: Icerik = {
-      id: base?.id ?? `i${Date.now()}`,
-      bultenId,
-      baslik: baslik.trim(),
-      aciklama: aciklama.trim(),
-      tur,
-      yayinTarihi: `${tarih} ${saat}`.trim(),
+    const input = {
+      newsletterId: bultenId ? Number(bultenId) : null,
+      title: baslik.trim(),
+      description: aciklama.trim(),
+      kind: tur,
+      publishAt: isoFromStamp(tarih, saat),
       youtubeUrl: youtube.trim(),
-      dosya,
-      genislik,
-      yayinda,
+      file,
+      width: genislik,
+      published: yayinda,
     };
-    writeIcerikler(base?.id ? current.map((item) => item.id === base.id ? record : item) : [record, ...current]);
+    try {
+      if (base?.id) await updateNewsletterContent(base.id, input);
+      else await createNewsletterContent(input);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "İçerik kaydedilemedi.");
+      return;
+    }
     toast.success(mode === "duzenle" ? "İçerik güncellendi." : "İçerik oluşturuldu.");
     router.push("/admin/icerikler");
   }
 
-  function remove() {
+  async function remove() {
     if (!base?.id) return;
-    writeIcerikler(readIcerikler().filter((item) => item.id !== base.id));
+    try {
+      await deleteNewsletterContent(base.id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "İçerik silinemedi.");
+      return;
+    }
     toast.success("İçerik silindi.");
     router.push("/admin/icerikler");
   }
@@ -125,7 +136,7 @@ export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
               <div className="icerik-split">
                 <label className="stype-field">
                   <span>İçerik türü</span>
-                  <SystemDropdown value={tur} onChange={(value) => setTur(value as IcerikTuru)} ariaLabel="İçerik türü" options={turOptions} />
+                  <SystemDropdown value={tur} onChange={(value) => setTur(value as NewsletterContentKind)} ariaLabel="İçerik türü" options={turOptions} />
                 </label>
                 <label className="stype-field">
                   <span>Yayın tarihi</span>
@@ -142,7 +153,12 @@ export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
               </label>
               <div className="stype-field">
                 <span>Dosya</span>
-                <input ref={fileRef} className="lesson-file-input" type="file" onChange={(event) => { setDosya(event.target.files?.[0]?.name ?? ""); event.target.value = ""; }} />
+                <input ref={fileRef} className="lesson-file-input" type="file" onChange={(event) => {
+                  const selected = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!selected) { setFile(null); return; }
+                  uploadNewsletterContentFile(selected).then(setFile, (reason: unknown) => setError(reason instanceof Error ? reason.message : "Dosya yüklenemedi."));
+                }} />
                 <button className="llist-upload" type="button" onClick={() => fileRef.current?.click()}>
                   {dosya || "Dosya seç veya sürükle bırak"}
                   <small>YouTube yoksa dosya gösterilir.</small>
@@ -156,7 +172,7 @@ export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
                 <span>Sayfada kaç kolon?</span>
                 <div className="icerik-width">
                   <button className={genislik === "normal" ? "on" : ""} type="button" onClick={() => setGenislik("normal")}>Normal</button>
-                  <button className={genislik === "tam" ? "on" : ""} type="button" onClick={() => setGenislik("tam")}>Tam genişlik</button>
+                  <button className={genislik === "full" ? "on" : ""} type="button" onClick={() => setGenislik("full")}>Tam genişlik</button>
                 </div>
               </div>
               <div className="role-option">
@@ -188,7 +204,7 @@ export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
               <div><dt>Başlık</dt><dd className="wrap">{baslik.trim() || "Başlıksız içerik"}</dd></div>
               <div><dt>Bülten</dt><dd className="wrap">{newsletter}</dd></div>
               <div><dt>Tarih</dt><dd>{`${tarih} ${saat}`.trim() || "—"}</dd></div>
-              <div><dt>Genişlik</dt><dd>{genislik === "tam" ? "Tam genişlik" : "Normal"}</dd></div>
+              <div><dt>Genişlik</dt><dd>{genislik === "full" ? "Tam genişlik" : "Normal"}</dd></div>
               <div><dt>Kaynak</dt><dd className="wrap">{youtube.trim() ? "YouTube" : dosya || "Eklenmedi"}</dd></div>
             </dl>
             <p className="tm-bubble">{aciklama.trim() || "Açıklama eklenmedi."}</p>
@@ -197,4 +213,12 @@ export function IcerikForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
       </div>
     </AdminShell>
   );
+}
+
+/** Kayıtlı içeriği getirip düzenleme formunu açar; kayıt yoksa formun "bulunamadı" durumu gösterilir. */
+export function IcerikDetail({ id }: { id: string }) {
+  const state = useResource(() => getNewsletterContent(id), [id], { demoInitial: () => demoNewsletterContentInitial(id) });
+  if (state.error instanceof ApiRequestError && state.error.status === 404) return <IcerikForm key="missing" mode="duzenle" base={null} />;
+  if (!state.data) return <AdminShell><div className="fav-page"><ResourceStatus state={state} label="İçerik" /></div></AdminShell>;
+  return <IcerikForm key={JSON.stringify(state.data)} mode="duzenle" base={state.data} />;
 }

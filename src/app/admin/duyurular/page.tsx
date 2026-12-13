@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { Duyuru, readAnnouncements } from "./data";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoAnnouncementsInitial, listAnnouncements } from "@/lib/api/announcements";
+import { stampFromIso } from "@/lib/api/contentDates";
 
 function PlusIcon() {
   return (
@@ -27,31 +30,27 @@ export default function DuyurularPage() {
 }
 
 export function AnnouncementsContent({ basePath = "/admin/duyurular" }: { basePath?: string }) {
-  const [rows, setRows] = useState<Duyuru[]>([]);
+  const state = useResource(() => listAnnouncements(), [], { demoInitial: demoAnnouncementsInitial });
+  const rows = useMemo(() => state.data?.items ?? [], [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setRows(readAnnouncements().sort((a, b) => b.id - a.id)));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
     if (!needle) return rows;
-    return rows.filter((item) => `${item.baslik} ${plainPreview(item.icerik)}`.toLocaleLowerCase("tr-TR").includes(needle));
+    return rows.filter((item) => `${item.title} ${plainPreview(item.body)}`.toLocaleLowerCase("tr-TR").includes(needle));
   }, [rows, query]);
 
   return (
     <div className="fav-page">
       <header className="fav-head">
         <div>
-          <h1>Duyurular <span>{rows.length}</span></h1>
+          <h1>Duyurular <span>{state.data?.total ?? rows.length}</span></h1>
           
         </div>
         <Link className="orders-create" href={`${basePath}/ekle`}><PlusIcon />Duyuru ekle</Link>
       </header>
 
-      <section className="fav-card" aria-label="Duyuru listesi">
+      {!state.data ? <ResourceStatus state={state} label="Duyurular" /> : <section className="fav-card" aria-label="Duyuru listesi">
         <label className="fav-search">
           <MenuIcon name="search" size={18} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Başlık veya açıklamada ara" aria-label="Duyurularda ara" />
@@ -69,18 +68,18 @@ export function AnnouncementsContent({ basePath = "/admin/duyurular" }: { basePa
                 <Link href={`${basePath}/${item.id}`}>
                   <span className="appt-day"><strong>{item.id}</strong></span>
                   <span className="fav-copy">
-                    <strong>{item.baslik}</strong>
-                    <small className="mtpl-snippet">{plainPreview(item.icerik)}</small>
+                    <strong>{item.title}</strong>
+                    <small className="mtpl-snippet">{plainPreview(item.body)}</small>
                   </span>
-                  <span className="fav-count">{item.yayinTarihi}</span>
-                  <span className={`stype-status ${item.durum === "Aktif" ? "aktif" : "pasif"}`}>{item.durum}</span>
+                  <span className="fav-count">{stampFromIso(item.publishAt)}</span>
+                  <span className={`stype-status ${item.status === "active" ? "aktif" : "pasif"}`}>{item.status === "active" ? "Aktif" : "Pasif"}</span>
                   <Caret />
                 </Link>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { Bulten, readBultenler, readIcerikler } from "./data";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { useResource } from "@/lib/api/useResource";
+import { demoNewslettersInitial, listNewsletters } from "@/lib/api/newsletters";
+import { stampFromIso } from "@/lib/api/contentDates";
 
 function PlusIcon() {
   return (
@@ -21,24 +24,14 @@ function Caret() {
 }
 
 export default function BultenlerPage() {
-  const [rows, setRows] = useState<Bulten[]>([]);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const state = useResource(() => listNewsletters(), [], { demoInitial: () => demoNewslettersInitial() });
+  const rows = useMemo(() => state.data?.items ?? [], [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setRows(readBultenler());
-      const next: Record<string, number> = {};
-      readIcerikler().forEach((item) => { next[item.bultenId] = (next[item.bultenId] ?? 0) + 1; });
-      setCounts(next);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
     if (!needle) return rows;
-    return rows.filter((item) => `${item.baslik} ${item.aciklama}`.toLocaleLowerCase("tr-TR").includes(needle));
+    return rows.filter((item) => `${item.title} ${item.description}`.toLocaleLowerCase("tr-TR").includes(needle));
   }, [rows, query]);
 
   return (
@@ -46,13 +39,13 @@ export default function BultenlerPage() {
       <div className="fav-page">
         <header className="fav-head">
           <div>
-            <h1>Bültenler <span>{rows.length}</span></h1>
+            <h1>Bültenler <span>{state.data?.total ?? rows.length}</span></h1>
             
           </div>
           <Link className="orders-create" href="/admin/bultenler/ekle"><PlusIcon />Yeni bülten</Link>
         </header>
 
-        <section className="fav-card" aria-label="Bülten listesi">
+        {!state.data ? <ResourceStatus state={state} label="Bültenler" /> : <section className="fav-card" aria-label="Bülten listesi">
           <label className="fav-search">
             <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Başlık veya açıklamada ara" aria-label="Bültenlerde ara" />
@@ -66,16 +59,17 @@ export default function BultenlerPage() {
           ) : (
             <ul className="fav-list elist-rows">
               {visible.map((item) => {
-                const [day, month] = item.yayinTarihi.split(".");
+                const stamp = stampFromIso(item.publishAt);
+                const [day, month] = stamp.split(".");
                 return (
                 <li key={item.id}>
                   <Link href={`/admin/bultenler/${item.id}`}>
                     <span className="appt-day"><strong>{day}</strong><small>{MONTHS[Number(month)] ?? month}</small></span>
                     <span className="fav-copy">
-                      <strong>{item.baslik}</strong>
-                      <small className="mtpl-snippet">{item.yayinTarihi} · {counts[item.id] ?? 0} içerik</small>
+                      <strong>{item.title}</strong>
+                      <small className="mtpl-snippet">{stamp} · {item.contentCount} içerik</small>
                     </span>
-                    <span className={`stype-status ${item.yayinda ? "aktif" : "pasif"}`}>{item.yayinda ? "Yayında" : "Taslak"}</span>
+                    <span className={`stype-status ${item.published ? "aktif" : "pasif"}`}>{item.published ? "Yayında" : "Taslak"}</span>
                     <Caret />
                   </Link>
                 </li>
@@ -83,7 +77,7 @@ export default function BultenlerPage() {
               })}
             </ul>
           )}
-        </section>
+        </section>}
       </div>
     </AdminShell>
   );

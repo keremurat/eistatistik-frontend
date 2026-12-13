@@ -7,7 +7,8 @@ import { AdminShell } from "../AdminShell";
 import { DatePicker } from "../../components/DatePicker";
 import { TimePicker } from "../../components/TimePicker";
 import { useToast } from "../../components/ToastProvider";
-import { Bulten, readBultenler, writeBultenler } from "./data";
+import { createNewsletter, deleteNewsletter, updateNewsletter, uploadNewsletterCover, type Newsletter } from "@/lib/api/newsletters";
+import { dayFromIso, isoFromStamp, timeFromIso } from "@/lib/api/contentDates";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -35,42 +36,51 @@ function todayStamp() {
   return `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
 }
 
-export function BultenForm({ mode, initial = {}, basePath = "/admin/bultenler" }: { mode: "ekle" | "duzenle"; initial?: Partial<Bulten>; basePath?: string }) {
+export function BultenForm({ mode, initial = {}, basePath = "/admin/bultenler" }: { mode: "ekle" | "duzenle"; initial?: Partial<Newsletter>; basePath?: string }) {
   const router = useRouter();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [baslik, setBaslik] = useState(initial.baslik ?? "");
-  const [aciklama, setAciklama] = useState(initial.aciklama ?? "");
-  const [tarih, setTarih] = useState(initial.yayinTarihi?.split(" ")[0] || todayStamp());
-  const [saat, setSaat] = useState(initial.yayinTarihi?.split(" ")[1] || "09:00");
-  const [yayinda, setYayinda] = useState(initial.yayinda ?? false);
-  const [kapak, setKapak] = useState<string | null>(initial.kapak ?? null);
+  const [baslik, setBaslik] = useState(initial.title ?? "");
+  const [aciklama, setAciklama] = useState(initial.description ?? "");
+  const [tarih, setTarih] = useState(dayFromIso(initial.publishAt) || todayStamp());
+  const [saat, setSaat] = useState(timeFromIso(initial.publishAt) || "09:00");
+  const [yayinda, setYayinda] = useState(initial.published ?? false);
+  const [kapak, setKapak] = useState<string | null>(initial.coverUrl ?? null);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!baslik.trim()) {
       setError("Başlık zorunludur.");
       return;
     }
-    const current = readBultenler();
-    const record: Bulten = {
-      id: initial.id ?? `b${Date.now()}`,
-      baslik: baslik.trim(),
-      aciklama: aciklama.trim(),
-      yayinTarihi: `${tarih} ${saat}`.trim(),
-      yayinda,
-      kapak: kapak || undefined,
+    const input = {
+      title: baslik.trim(),
+      description: aciklama.trim(),
+      publishAt: isoFromStamp(tarih, saat),
+      published: yayinda,
+      coverUrl: kapak || null,
     };
-    writeBultenler(initial.id ? current.map((item) => item.id === initial.id ? record : item) : [record, ...current]);
+    try {
+      if (initial.id) await updateNewsletter(initial.id, input);
+      else await createNewsletter(input);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Bülten kaydedilemedi.");
+      return;
+    }
     toast.success(mode === "duzenle" ? "Bülten güncellendi." : "Bülten oluşturuldu.");
     router.push(basePath);
   }
 
-  function remove() {
+  async function remove() {
     if (!initial.id) return;
-    writeBultenler(readBultenler().filter((item) => item.id !== initial.id));
+    try {
+      await deleteNewsletter(initial.id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Bülten silinemedi.");
+      return;
+    }
     toast.success("Bülten silindi.");
     router.push(basePath);
   }
@@ -98,9 +108,7 @@ export function BultenForm({ mode, initial = {}, basePath = "/admin/bultenler" }
                   const file = event.target.files?.[0];
                   event.target.value = "";
                   if (!file) return;
-                  const reader = new FileReader();
-                  reader.onload = () => setKapak(String(reader.result || ""));
-                  reader.readAsDataURL(file);
+                  uploadNewsletterCover(file).then(setKapak, (reason: unknown) => setError(reason instanceof Error ? reason.message : "Görsel yüklenemedi."));
                 }} />
                 {kapak ? (
                   <div className="ann-upload">

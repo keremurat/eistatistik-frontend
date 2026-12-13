@@ -5,7 +5,10 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "../AdminShell";
 import { useToast } from "../../components/ToastProvider";
-import { Hizmet, readHizmetler, slugify, writeHizmetler } from "./data";
+import { createLandingService, deleteLandingService, demoLandingServiceInitial, getLandingService, slugify, updateLandingService, type LandingService } from "@/lib/api/siteContent";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { ResourceStatus } from "../../components/ResourceStatus";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -20,17 +23,17 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
   );
 }
 
-export function HizmetForm({ mode, base = null }: { mode: "ekle" | "duzenle"; base?: Hizmet | null }) {
+export function HizmetForm({ mode, base = null }: { mode: "ekle" | "duzenle"; base?: LandingService | null }) {
   const router = useRouter();
   const toast = useToast();
-  const [baslik, setBaslik] = useState(base?.baslik ?? "");
-  const [kartOzeti, setKartOzeti] = useState(base?.kartOzeti ?? "");
-  const [icerik, setIcerik] = useState(base?.icerik ?? "");
-  const [ikon, setIkon] = useState(base?.ikon ?? "");
+  const [baslik, setBaslik] = useState(base?.title ?? "");
+  const [kartOzeti, setKartOzeti] = useState(base?.summary ?? "");
+  const [icerik, setIcerik] = useState(base?.body ?? "");
+  const [ikon, setIkon] = useState(base?.icon ?? "");
   const [videoUrl, setVideoUrl] = useState(base?.videoUrl ?? "");
-  const [seoMeta, setSeoMeta] = useState(base?.seoMeta ?? "");
-  const [sira, setSira] = useState(String(base?.sira ?? 0));
-  const [aktif, setAktif] = useState(base?.aktif ?? true);
+  const [seoMeta, setSeoMeta] = useState(base?.seoDescription ?? "");
+  const [sira, setSira] = useState(String(base?.position ?? 0));
+  const [aktif, setAktif] = useState(base?.active ?? true);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
   const slug = mode === "duzenle" && base ? base.slug : (baslik.trim() ? slugify(baslik) : "");
@@ -49,34 +52,42 @@ export function HizmetForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
     );
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!baslik.trim()) {
       setError("Başlık zorunludur.");
       return;
     }
     const order = Number(sira);
-    const current = readHizmetler();
-    const record: Hizmet = {
-      id: base?.id ?? `h${Date.now()}`,
-      sira: Number.isFinite(order) ? order : 0,
-      baslik: baslik.trim(),
-      slug,
-      kartOzeti: kartOzeti.trim(),
-      icerik: icerik.trim(),
-      ikon: ikon.trim(),
+    const input = {
+      position: Number.isFinite(order) ? order : 0,
+      title: baslik.trim(),
+      summary: kartOzeti.trim(),
+      body: icerik.trim(),
+      icon: ikon.trim(),
       videoUrl: videoUrl.trim(),
-      seoMeta: seoMeta.trim(),
-      aktif,
+      seoDescription: seoMeta.trim(),
+      active: aktif,
     };
-    writeHizmetler(base?.id ? current.map((item) => item.id === base.id ? record : item) : [record, ...current]);
+    try {
+      if (base?.id) await updateLandingService(base.id, input);
+      else await createLandingService({ ...input, slug });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Hizmet kaydedilemedi.");
+      return;
+    }
     toast.success(mode === "duzenle" ? "Hizmet güncellendi." : "Hizmet oluşturuldu.");
     router.push("/admin/hizmetler");
   }
 
-  function remove() {
+  async function remove() {
     if (!base?.id) return;
-    writeHizmetler(readHizmetler().filter((item) => item.id !== base.id));
+    try {
+      await deleteLandingService(base.id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Hizmet silinemedi.");
+      return;
+    }
     toast.success("Hizmet silindi.");
     router.push("/admin/hizmetler");
   }
@@ -162,4 +173,12 @@ export function HizmetForm({ mode, base = null }: { mode: "ekle" | "duzenle"; ba
       </div>
     </AdminShell>
   );
+}
+
+/** Kayıtlı hizmeti getirip düzenleme formunu açar; kayıt yoksa formun "bulunamadı" durumu gösterilir. */
+export function HizmetDetail({ id }: { id: string }) {
+  const state = useResource(() => getLandingService(id), [id], { demoInitial: () => demoLandingServiceInitial(id) });
+  if (state.error instanceof ApiRequestError && state.error.status === 404) return <HizmetForm key="missing" mode="duzenle" base={null} />;
+  if (!state.data) return <AdminShell><div className="fav-page"><ResourceStatus state={state} label="Hizmet" /></div></AdminShell>;
+  return <HizmetForm key={JSON.stringify(state.data)} mode="duzenle" base={state.data} />;
 }

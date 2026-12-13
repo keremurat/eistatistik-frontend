@@ -4,7 +4,8 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
-import { formatTutar, IndirimKodu } from "./data";
+import { formatDiscountValue as formatTutar, type DiscountCode, type DiscountCodeInput } from "@/lib/api/discountCodes";
+import { dayFromIsoDay, isoDayFromDay } from "@/lib/api/contentDates";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
 import { FormPageTitle } from "../../components/FormPageTitle";
 
@@ -18,7 +19,7 @@ const ICONS = {
   tag: "tag",
 } as const satisfies Record<string, MenuIconName>;
 
-export type DiscountDraft = Omit<IndirimKodu, "id">;
+export type DiscountDraft = DiscountCodeInput;
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
@@ -33,19 +34,19 @@ export function DiscountEditor({
   onSubmit,
   onDelete,
 }: {
-  initial?: IndirimKodu;
+  initial?: DiscountCode;
   basePath: string;
   submitLabel: string;
   onSubmit: (value: DiscountDraft) => void;
   onDelete?: () => void;
 }) {
-  const [kod, setKod] = useState(initial?.kod ?? "");
-  const [aciklama, setAciklama] = useState(initial?.aciklama ?? "");
-  const [tip, setTip] = useState(initial?.tip ?? "");
-  const [tutar, setTutar] = useState(initial ? String(initial.tutar) : "");
-  const [limit, setLimit] = useState(initial ? String(initial.limit) : "");
-  const [baslama, setBaslama] = useState(initial?.baslama ?? "");
-  const [bitis, setBitis] = useState(initial?.bitis ?? "");
+  const [kod, setKod] = useState(initial?.code ?? "");
+  const [aciklama, setAciklama] = useState(initial?.description ?? "");
+  const [tip, setTip] = useState<string>(initial?.discountType ?? "");
+  const [tutar, setTutar] = useState(initial ? String(Number(initial.value)) : "");
+  const [limit, setLimit] = useState(initial ? String(initial.usageLimit) : "");
+  const [baslama, setBaslama] = useState(dayFromIsoDay(initial?.startsOn));
+  const [bitis, setBitis] = useState(dayFromIsoDay(initial?.endsOn));
   const [error, setError] = useState("");
   const ordersHref = basePath.startsWith("/editor") ? "/editor/siparisler" : "/admin/siparisler";
   const amount = Number(tutar);
@@ -59,15 +60,13 @@ export function DiscountEditor({
       return;
     }
     onSubmit({
-      kod: kod.trim(),
-      aciklama: aciklama.trim(),
-      aciklamaLink: initial?.aciklamaLink ?? false,
-      tip: tip as "percentage" | "amount",
-      tutar: amount,
-      limit: usageLimit,
-      kullanilan: initial?.kullanilan ?? 0,
-      baslama,
-      bitis,
+      code: kod.trim(),
+      description: aciklama.trim(),
+      discountType: tip as "percentage" | "amount",
+      value: amount.toFixed(2),
+      usageLimit,
+      startsOn: isoDayFromDay(baslama),
+      endsOn: isoDayFromDay(bitis),
     });
   }
 
@@ -87,7 +86,7 @@ export function DiscountEditor({
             <label className="stype-field">
               <span>Kupon açıklaması</span>
               <textarea value={aciklama} onChange={(event) => { setAciklama(event.target.value); setError(""); }} placeholder="Kodun nerede kullanılacağını yazın" />
-              {initial?.aciklamaLink && <Link href={ordersHref}>Siparişlere git</Link>}
+              {initial?.orderCode && <Link href={ordersHref}>Siparişlere git</Link>}
             </label>
             <div className="stype-grid two">
               <label className="stype-field">
@@ -127,7 +126,7 @@ export function DiscountEditor({
           <strong className="ik-code">{kod.trim() || "Otomatik kod"}</strong>
           <dl className="acct-rows">
             <div><dt>Tip</dt><dd>{tipLabel || "—"}</dd></div>
-            <div><dt>Limit</dt><dd>{limit.trim() || "—"} / {initial?.kullanilan ?? 0}</dd></div>
+            <div><dt>Limit</dt><dd>{limit.trim() || "—"} / {initial?.usedCount ?? 0}</dd></div>
             <div><dt>Başlangıç</dt><dd>{baslama || "—"}</dd></div>
             <div><dt>Bitiş</dt><dd>{bitis || "—"}</dd></div>
           </dl>

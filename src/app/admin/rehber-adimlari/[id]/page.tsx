@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { useToast } from "../../../components/ToastProvider";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { GuideDraft, GuideEditor } from "../GuideEditor";
-import { GuideStep, readGuideSteps, writeGuideSteps } from "../guideData";
+import { useResource } from "@/lib/api/useResource";
+import { ApiRequestError } from "@/lib/api/client";
+import { deleteGuideStep, demoGuideStepInitial, getGuideStep, updateGuideStep } from "@/lib/api/siteContent";
 
 export default function GuideStepDetailPage() {
   const params = useParams<{ id: string }>();
@@ -20,29 +22,32 @@ export default function GuideStepDetailPage() {
 export function GuideStepDetail({ id }: { id: string }) {
   const router = useRouter();
   const toast = useToast();
-  const [item, setItem] = useState<GuideStep | null | undefined>(undefined);
+  const state = useResource(() => getGuideStep(id), [id], { demoInitial: demoGuideStepInitial });
+  const item = state.data;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setItem(readGuideSteps().find((step) => step.id === id) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
-
-  function save(value: GuideDraft) {
-    writeGuideSteps(readGuideSteps().map((step) => step.id === id ? { ...step, ...value } : step));
+  async function save(value: GuideDraft) {
+    try {
+      await updateGuideStep(Number(id), value);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Rehber adımı kaydedilemedi.");
+      return;
+    }
     toast.success("Rehber adımı güncellendi.");
     router.push("/admin/rehber-adimlari");
   }
 
-  function remove() {
-    writeGuideSteps(readGuideSteps().filter((step) => step.id !== id));
+  async function remove() {
+    try {
+      await deleteGuideStep(Number(id));
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Rehber adımı silinemedi.");
+      return;
+    }
     toast.success("Rehber adımı silindi.");
     router.push("/admin/rehber-adimlari");
   }
 
-  if (item === undefined) return null;
-  if (item === null) {
+  if (state.error instanceof ApiRequestError && state.error.status === 404) {
     return (
       <div className="fav-page">
         <div className="fav-card fav-empty">
@@ -53,6 +58,7 @@ export function GuideStepDetail({ id }: { id: string }) {
       </div>
     );
   }
+  if (!item) return <div className="fav-page"><ResourceStatus state={state} label="Rehber adımı" /></div>;
 
-  return <GuideEditor initial={item} basePath="/admin/rehber-adimlari" submitLabel="Güncelle" onSubmit={save} onDelete={remove} />;
+  return <GuideEditor key={JSON.stringify(item)} initial={item} basePath="/admin/rehber-adimlari" submitLabel="Güncelle" onSubmit={save} onDelete={remove} />;
 }
