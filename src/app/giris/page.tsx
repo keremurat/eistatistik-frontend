@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiRequestError, landingForRole, loginUser, registerUser } from "@/lib/api/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoMode } from "@/lib/demo";
 import { parseRequestIntent, rememberRequestIntent, takeRequestIntent } from "@/lib/requestIntent";
-import { AuthShowcase } from "./AuthShowcase";
+import { AuthLayout, SignField } from "./AuthLayout";
 
 type IconName = "arrow" | "eye" | "eyeOff" | "lock" | "mail" | "shield" | "user";
 type LegalDocument = "membership" | "kvkk";
@@ -158,29 +157,12 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
     ? "Analizlerinizi, görüşmelerinizi ve eğitimlerinizi tek hesap üzerinden yönetin."
     : "Siparişlerinizi takip edin, uzmanınızla görüşün ve eğitimlerinize devam edin.";
 
-  return <main className="signin-page">
-    <aside className="signin-showcase">
-      <AuthShowcase />
-      <span className="signin-fade" aria-hidden="true" />
-      <Link href="/" className="signin-home" aria-label="eistatistik ana sayfasına dön">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-        <Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority />
-      </Link>
-      <div className="signin-copy">
-        <p className="signin-copy-title">{showcaseTitle}</p>
-        <p className="signin-copy-text">{showcaseCopy}</p>
-        {requestIntent ? <ol className="auth-intent-steps" aria-label="Talep adımları">
+  return <>
+    <AuthLayout showcaseTitle={showcaseTitle} showcaseText={showcaseCopy} showcaseExtra={requestIntent ? <ol className="auth-intent-steps" aria-label="Talep adımları">
           <li className={isRegister && !registrationCompleteEmail ? "current" : "done"}><i>{isRegister && !registrationCompleteEmail ? "1" : "✓"}</i><span><b>Hesap oluşturun</b><small>Ad, e-posta ve şifreyle ücretsiz kayıt</small></span></li>
           <li className={registrationCompleteEmail ? "current" : ""}><i>2</i><span><b>E-postanızı doğrulayın</b><small>Gelen bağlantıyla hesabınızı etkinleştirin</small></span></li>
           <li className={!isRegister ? "current" : ""}><i>3</i><span><b>Talebinizi gönderin</b><small>{requestIntent.serviceTitle ? `Giriş yapınca ${requestIntent.serviceTitle} formu açılır` : "Giriş yapınca hizmet seçimi açılır"}</small></span></li>
-        </ol> : <ul className="signin-chips">{["İstatistiksel analiz", "Power analizi", "Online mentörlük", "Geçerlilik ve güvenilirlik", "Graphical abstract", "Eğitimler"].map(chip => <li key={chip}>{chip}</li>)}</ul>}
-      </div>
-    </aside>
-
-    <section className="signin-panel">
-      <div className="signin-inner">
-        <Link href="/" className="signin-mobile-logo" aria-label="eistatistik ana sayfasına dön"><Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} /></Link>
-
+        </ol> : undefined}>
         {!isRegister ? <>
           <header className="signin-head">
             <h1>Tekrar hoş geldiniz</h1>
@@ -234,9 +216,7 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
             <p className="signin-switch">Zaten hesabınız var mı? <button type="button" onClick={() => changeMode("login")}>Giriş yapın</button></p>
           </div>
         </>}
-        <p className="signin-note">© 2026 eistatistik · Güvenli müşteri platformu</p>
-      </div>
-    </section>
+    </AuthLayout>
     {legalDocument && <LegalModal key={legalDocument} document={legalDocument} onClose={() => setLegalDocument(null)} onAccept={() => {
       if (legalDocument === "membership") {
         setMembershipAccepted(true);
@@ -246,7 +226,7 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
         setLegalDocument(null);
       }
     }} />}
-  </main>;
+  </>;
 }
 
 function registrationErrorsFrom(fields?: Record<string, string[]>): RegisterErrors {
@@ -275,14 +255,6 @@ function clearRegisterError(
     delete next[field];
     return next;
   });
-}
-
-function SignField({ label, name, autoComplete, type = "text", placeholder, value, onChange, invalid = false, error, action }: { label: string; name: string; autoComplete: string; type?: string; placeholder: string; value: string; onChange: (value: string) => void; invalid?: boolean; error?: string; action?: React.ReactNode }) {
-  return <label className={`signin-field ${invalid ? "invalid" : ""}`}>
-    <span>{label}</span>
-    <div><input name={name} type={type} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} autoComplete={autoComplete} inputMode={type === "email" ? "email" : undefined} autoCapitalize={type === "email" || type === "password" ? "none" : "words"} spellCheck={type === "email" || type === "password" ? false : undefined} aria-invalid={invalid} />{action}</div>
-    {invalid && error && <small>{error}</small>}
-  </label>;
 }
 
 function GoogleIcon() {

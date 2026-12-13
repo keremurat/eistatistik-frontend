@@ -1189,9 +1189,8 @@ sağlar.
 
 ### 7.8 E-posta doğrulama durumu — `/hesap-dogrulama`
 
-E-posta doğrulama sayfası yeni bir görsel dil oluşturmaz. Giriş ve şifre sıfırlama
-ekranlarındaki `auth-page`, `auth-card`, `auth-brand-panel`, `auth-form-area`,
-`auth-form-inner`, `auth-reset-success` ve `auth-primary-button` kalıplarını yeniden kullanır.
+E-posta doğrulama sayfası yeni bir görsel dil oluşturmaz. §7.8.1 `AuthLayout` düzenini ve
+`auth-reset-success`, `auth-confirmation-panel`, `auth-primary-button` kalıplarını kullanır.
 
 - Sayfa açılışında token otomatik tüketilmez. Kullanıcı `E-posta adresimi doğrula` düğmesine
   açıkça basınca confirmation isteği gönderilir; böylece e-posta güvenlik tarayıcıları hesabı
@@ -1216,7 +1215,9 @@ adres `history.replaceState` ile güncellenir (`/giris` ↔ `/giris?mod=kayit`, 
   (44px, 12px radius, 1.5px `--line` kenar, odakta `--blue` halka; hata kırmızı kenar + alt metin); ikili alanlar
   `.signin-row-fields`; mevcut `auth-form-options`, `auth-legal-consents`, `auth-primary-button` (lacivert, 46px),
   `auth-divider`, demo hesaplar / Google ve `.signin-switch` mod bağlantısı.
-- Şifre sıfırlama ve e-posta doğrulama ekranları eski `auth-page` / `auth-card` kabuğunu kullanmaya devam eder.
+- Düzen ortak `AuthLayout` bileşenidir (`src/app/giris/AuthLayout.tsx`; vitrin + form paneli + mobil logo + alt not)
+  ve etiketli alan `SignField` de oradadır. Giriş/kayıt, şifre sıfırlama (`/sifre-sifirlama`) ve e-posta doğrulama
+  (`/hesap-dogrulama`) aynı düzeni kullanır; eski `auth-page` / `auth-card` / `auth-brand-panel` kabuğu kullanılmaz.
 
 ### 7.9 Gerçek session girişi — `/giris`
 

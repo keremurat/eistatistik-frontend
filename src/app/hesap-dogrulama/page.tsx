@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default function ConfirmationPage() {
-  return <Suspense fallback={<main className="auth-page" aria-busy="true" />}>
+  return <Suspense fallback={<main className="signin-page" aria-busy="true" />}>
     <ConfirmationClient />
   </Suspense>;
 }

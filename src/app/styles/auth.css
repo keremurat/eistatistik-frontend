@@ -188,6 +188,8 @@
 .signin-panel .auth-divider { height:44px; font-size:.78rem; }
 .signin-panel .auth-google { width:100%; min-height:44px; border-radius:12px; font-size:.88rem; }
 .signin-switch { margin:1.1rem 0 0; color:#617689; font-size:.86rem; text-align:center; }
+.signin-switch a { color:var(--blue); font-weight:650; }
+.signin-switch a:hover { text-decoration:underline; }
 .signin-switch button { padding:0; border:0; background:none; color:var(--blue); font:inherit; font-weight:650; cursor:pointer; }
 .signin-switch button:hover { text-decoration:underline; }
 .signin-note { margin:2rem 0 0; color:#8493a0; font-size:.72rem; text-align:center; }
@@ -206,3 +208,8 @@
   .signin-copy .auth-intent-steps small { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { .signin-row { animation:none; } }
+.signin-panel .auth-reset-success, .signin-panel .auth-confirmation-panel { width:100%; margin:0; padding:1.4rem 0 0; }
+.signin-panel .auth-reset-success-title { font-size:1.05rem; }
+.signin-panel .auth-reset-success-copy { font-size:.88rem; line-height:1.6; }
+.signin-panel .auth-confirmation-panel { min-height:0; }
+.signin-panel .auth-confirmation-panel .auth-primary-button { width:100%; max-width:none; text-decoration:none; }
