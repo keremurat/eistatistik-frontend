@@ -8,7 +8,7 @@ import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
 
 const ICONS = {
   back: "back",
-  stack: "layers",
+  stack: "archive",
 } as const satisfies Record<string, MenuIconName>;
 
 export type ModuleDraft = Omit<Modul, "id">;

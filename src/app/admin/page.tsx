@@ -16,7 +16,7 @@ const pulse: { value: string; label: string; href: string; icon: DashIconName; t
 ];
 
 const updates: DashUpdate[] = [
-  { id: "order", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260731014", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: D, unread: true },
+  { id: "order", icon: "orders", title: "Yeni sipariş oluşturuldu", code: "SA260731014", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: D, unread: true },
   { id: "payment", icon: "card", title: "Ödeme bildirimi bekliyor", code: "DS260731008", context: "Dekont kontrolü gerekli", when: "14 dakika önce", href: `${D}?section=payment`, unread: true },
   { id: "user", icon: "users", title: "Yeni kullanıcı kaydı", context: "Müşteri hesabı", when: "1 saat önce", href: "/admin/kullanici-yonetimi" },
   { id: "calendar", icon: "calendar", title: "Takvim ataması güncellendi", code: "SA260803014", context: "Analizör görüşmesi", when: "Dün", href: `${D}?section=appointments` },
@@ -154,7 +154,7 @@ function AnalysisHome() {
 
   return (
     <div className="cd-page cd-staff admin-home">
-      <DashHead date="Cuma, 31 Temmuz 2026" title={<TimeGreeting name="Kerem" />} summary={hidden ? "Veriler gizlendi." : <>Bugün <strong>13 teslimi geçen sipariş</strong> ve <strong>1 ücretlendirme</strong> bekliyor.</>} action={{ label: "Siparişler", href: "/admin/siparisler", icon: "file" }} />
+      <DashHead date="Cuma, 31 Temmuz 2026" title={<TimeGreeting name="Kerem" />} summary={hidden ? "Veriler gizlendi." : <>Bugün <strong>13 teslimi geçen sipariş</strong> ve <strong>1 ücretlendirme</strong> bekliyor.</>} action={{ label: "Siparişler", href: "/admin/siparisler", icon: "orders" }} />
       <DashStats label="Günün özeti" items={pulse.map((item) => ({ ...item, value: hidden ? "•••" : item.value }))} />
 
       <section className="cd-grid">

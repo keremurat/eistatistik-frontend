@@ -21,7 +21,7 @@ function Caret() {
 
 function Stack() {
   return (
-    <MenuIcon name="layers" size={18} />
+    <MenuIcon name="archive" size={18} />
   );
 }
 

@@ -45,7 +45,7 @@ const showcasedServices: Array<{ id: string; title: string; description: string;
 const D = "/siparislerim/DS260723008";
 
 const stats: DashStat[] = [
-  { value: "2", label: "Aktif analiz", href: "/siparislerim?tab=active", icon: "file" },
+  { value: "2", label: "Aktif analiz", href: "/siparislerim?tab=active", icon: "orders" },
   { value: "1", label: "Bekleyen işlem", href: "/siparislerim?tab=action", icon: "clock", tone: "amber" },
   { value: "2", label: "Yaklaşan görüşme", href: "/gorusmelerim?tab=upcoming", icon: "calendar", tone: "green" },
 ];

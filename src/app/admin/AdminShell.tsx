@@ -52,13 +52,13 @@ const managementGroups: ManagementGroup[] = [
     { label: "Proje Muhasebesi", href: "/admin/proje-muhasebesi", icon: "card", permission: "siparis.dashboard" },
   ] },
   { label: "Şablonlar", items: [
-    { label: "Analiz Şablonları", href: "/admin/analiz-sablonlari", icon: "layers", permission: "diger.dashboard" },
+    { label: "Analiz Şablonları", href: "/admin/analiz-sablonlari", icon: "layout", permission: "diger.dashboard" },
     { label: "Şablon Görünümü", href: "/admin/sablon-gorunumu", icon: "eye", permission: "diger.dashboard" },
     { label: "Mesaj Şablonları", href: "/admin/mesaj-sablonlari", icon: "message", permission: "diger.mesaj" },
   ] },
   { label: "Eğitim İçerikleri", items: [
     { label: "Eğitim Listesi", href: "/admin/egitim-talepleri/egitim-listesi", icon: "education", permission: "egitim.yonetim" },
-    { label: "Modül Listesi", href: "/admin/egitim-talepleri/modul-listesi", icon: "layers", permission: "egitim.yonetim" },
+    { label: "Modül Listesi", href: "/admin/egitim-talepleri/modul-listesi", icon: "archive", permission: "egitim.yonetim" },
     { label: "Ders Listesi", href: "/admin/egitim-talepleri/ders-listesi", icon: "book", permission: "egitim.yonetim" },
     { label: "Mentörlük Ayarı", href: "/admin/egitim-talepleri/mentorluk-ayari", icon: "users", permission: "egitim.yonetim" },
   ] },

@@ -9,7 +9,7 @@ const order = (code: string, section?: string) => `${orders}/${code}${section ? 
 const tasks = "/editor/gorev-isleri/gorev-listesi-kart";
 
 const stats: DashStat[] = [
-  { value: "27", label: "Aktif sipariş", href: `${orders}?tab=active`, icon: "file" },
+  { value: "27", label: "Aktif sipariş", href: `${orders}?tab=active`, icon: "orders" },
   { value: "7", label: "Bekleyen işlem", href: `${orders}?tab=action`, icon: "clock", tone: "amber" },
   { value: "13", label: "Yapılacak görev", href: tasks, icon: "tasks", tone: "green" },
 ];
@@ -27,7 +27,7 @@ const watchlist: DashWorkItem[] = [
 ];
 
 const updates: DashUpdate[] = [
-  { id: "order", icon: "file", title: "Yeni sipariş oluşturuldu", code: "SA260807003", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: order("SA260807003"), unread: true },
+  { id: "order", icon: "orders", title: "Yeni sipariş oluşturuldu", code: "SA260807003", context: "İstatistiksel veri analizi", when: "5 dakika önce", href: order("SA260807003"), unread: true },
   { id: "payment", price: true, icon: "card", title: "Havale bildirimi geldi", code: "DS260731008", context: "Dekont kontrolü bekliyor", when: "40 dakika önce", href: order("DS260731008", "payment"), unread: true },
   { id: "delivery", icon: "upload", title: "Analizör teslimat dosyası ekledi", code: "SA260801009", context: "Regresyon analizi", when: "Dün", href: order("SA260801009", "delivery") },
 ];
@@ -36,7 +36,7 @@ export default function EditorPage() {
   return (
     <AdminShell>
       <div className="cd-page cd-staff">
-        <DashHead date="Cuma, 7 Ağustos 2026" title={<TimeGreeting name="Editör" />} summary={<>Bugün <strong>7 geciken teslim</strong> ve <strong>49 ek analiz talebi</strong> öncelikli görünüyor.</>} action={{ label: "Siparişler", href: orders, icon: "file" }} />
+        <DashHead date="Cuma, 7 Ağustos 2026" title={<TimeGreeting name="Editör" />} summary={<>Bugün <strong>7 geciken teslim</strong> ve <strong>49 ek analiz talebi</strong> öncelikli görünüyor.</>} action={{ label: "Siparişler", href: orders, icon: "orders" }} />
 
         <DashStats label="Editör çalışma özeti" items={stats} />
 

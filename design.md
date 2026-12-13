@@ -62,6 +62,12 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
    çerçeveli (`.delivery-cancel-btn`, `.fav-delete`), son onay dolu (`.dm-confirm-danger`, `.fav-delete-confirm`),
    bağlam menüsü satırı `.ctx-item.ctx-danger`. Pencereyi kapatan "Vazgeç" butonları kırmızı değildir.
 
+8. **Menü kaydı + özellik bayrakları:** sistemdeki her menü öğesi (üst bar bağlantıları, Sipariş/Eğitim açılır menü
+   satırları, bütün yönetim sayfaları, profil menüsü öğeleri, üst bar araçları: bildirim, veri gizleme, İstabot) tek bir
+   anahtarla `src/lib/menuFlags.ts` içinde tanımlıdır; `roles` öğenin o rolde ekranı olan rollerdir. Yeni bir menü öğesi
+   eklenirken önce buraya kaydı eklenir, menüyü çizen bileşen `useFlags()(anahtar)` ile ve yetkisiyle birlikte kontrol
+   eder. Özellik Bayrakları ekranı bu kayıttan otomatik çizilir (gruplu, aranabilir, rol başına anahtar, grup aç/kapat,
+   varsayılana dön); `manage.ozellikler` ve `profile.dashboard` yönetici için kilitlidir.
 8. **Özellik bayrakları** (`src/lib/features.ts`, yönetim ekranı `/admin/ozellikler`, yetki `diger.rol`): bir özellik
    rol bazında açılıp kapatılabiliyorsa bileşen `useFeature(anahtar)` ile kontrol eder ve kapalıysa hiç çizilmez.
    Mevcut bayraklar: `favorites` (Favoriler; müşteri için kullanılmaz) ve `price_visibility` (Fiyat bilgisi;
@@ -172,8 +178,9 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 ### 2.1 Kabuk ikon seti — tek kaynak `components/MenuIcon.tsx`
 
 Üst bar bağlantıları (`CustomerNavIcon` bu sete eşlenir), açılır menü satırları, profil menüsü, bildirim ve favori
-menüleri, yönetici kenar menüsü ve üst bar ikon butonları **yalnızca** `MenuIcon` setini kullanır (24px çizgi ailesi).
-256'lık dolgulu ikon ailesi kabukta kullanılmaz. Aynı kavram her yerde aynı ikondur:
+menüleri, yönetici kenar menüsü, anasayfa parçaları (`DashIcon`) ve bütün yönetim sayfaları **yalnızca** `MenuIcon`
+setini kullanır (24px çizgi ailesi). 256'lık dolgulu ikon ailesi uygulamada hiç kullanılmaz. Eğitim modülleri `archive`,
+şablonlar `layout` ikonunu kullanır (`layers` yalnızca Hizmetler / Yeni analiz talebi içindir). Aynı kavram her yerde aynı ikondur:
 
 | Kavram | İkon | Kavram | İkon |
 |---|---|---|---|

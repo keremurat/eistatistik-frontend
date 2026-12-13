@@ -12,7 +12,7 @@ import { FavoritesMenu } from "../components/FavoritesMenu";
 const work = (code: string, section?: string) => `/analizor/islerim/${code}${section ? `?section=${section}` : ""}`;
 
 const stats: DashStat[] = [
-  { value: "1", label: "Aktif analiz", href: "/analizor/islerim?tab=active", icon: "file" },
+  { value: "1", label: "Aktif analiz", href: "/analizor/islerim?tab=active", icon: "orders" },
   { value: "1", label: "Bekleyen işlem", href: "/analizor/islerim?tab=waiting", icon: "clock", tone: "amber" },
   { value: "3", label: "Yaklaşan görüşme", href: "/analizor/gorusmeler?tab=upcoming", icon: "calendar", tone: "green" },
 ];
@@ -30,7 +30,7 @@ const jobs: DashWorkItem[] = [
 ];
 
 const updates: DashUpdate[] = [
-  { id: "assigned", icon: "file", title: "Yeni bir iş size atandı", code: "PA260802006", context: "Power ve örneklem analizi", when: "8 dakika önce", href: work("PA260802006"), unread: true },
+  { id: "assigned", icon: "orders", title: "Yeni bir iş size atandı", code: "PA260802006", context: "Power ve örneklem analizi", when: "8 dakika önce", href: work("PA260802006"), unread: true },
   { id: "reply", icon: "message", title: "Müşteri yeni yanıt gönderdi", code: "SA260803014", context: "Kerem Murat", when: "36 dakika önce", href: work("SA260803014", "messages"), unread: true },
   { id: "upload", icon: "upload", title: "Müşteri yeni dosya yükledi", code: "SA260801009", context: "Regresyon analizi", when: "Dün", href: work("SA260801009", "items") },
 ];

@@ -8,7 +8,7 @@ const orders = "/asistan/siparisler";
 const order = (code: string, section?: string) => `${orders}/${code}${section ? `?section=${section}` : ""}`;
 
 const stats: DashStat[] = [
-  { value: "27", label: "Aktif sipariş", href: `${orders}?tab=active`, icon: "file" },
+  { value: "27", label: "Aktif sipariş", href: `${orders}?tab=active`, icon: "orders" },
   { value: "7", label: "Bekleyen işlem", href: `${orders}?tab=action`, icon: "clock", tone: "amber" },
   { value: "13", label: "Yapılacak görev", href: "/asistan/yonetim/gorev-listesi", icon: "tasks", tone: "green" },
 ];
@@ -38,7 +38,7 @@ export default function AssistantHomePage() {
       <AssistantHeader />
 
       <main id="assistant-main" className="dashboard cd-page">
-        <DashHead date="Cuma, 7 Ağustos 2026" title={<TimeGreeting name="Asistan" />} summary={<>Bugün <strong>10 geciken teslim</strong> ve <strong>3 müşteri yanıtı</strong> öncelikli görünüyor.</>} action={{ label: "Siparişler", href: orders, icon: "file" }} />
+        <DashHead date="Cuma, 7 Ağustos 2026" title={<TimeGreeting name="Asistan" />} summary={<>Bugün <strong>10 geciken teslim</strong> ve <strong>3 müşteri yanıtı</strong> öncelikli görünüyor.</>} action={{ label: "Siparişler", href: orders, icon: "orders" }} />
 
         <DashStats label="Asistan operasyon özeti" items={stats} />
 
