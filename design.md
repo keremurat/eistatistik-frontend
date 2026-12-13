@@ -182,9 +182,20 @@ Daha küçük masaüstü ekranlarda bölüm gizlemek ya da kırpmak yerine büt�
   tipografi, satır yüksekliği ve `--blue-soft` hover durumu kullanılır. İçeriği kısa olan ilk iki
   menü tek sütunlu `.admin-section-menu`, yoğun `Yönetim` menüsü iki sütunlu
   `.admin-management-menu` olarak akar; sütun sayısı dışında görsel dil değişmez.
-- Yönetici üst barındaki `Yönetim` açılır alanı iç içe flyout kullanmaz. İçerik; Sipariş Ayarları,
-  Eğitim Talepleri, Kullanıcı Yönetimi, Abonelik, Şablon Ayarları, Görev İşlemleri ve Site Ayarları
-  başlıklarına ayrılır. Kategoriler `.admin-management-menu` içinde iki sütunlu (`column-count:2`) bir
+- Yönetici üst barındaki `Yönetim` açılır alanı iç içe flyout kullanmaz. Her sayfa işlevine göre tek bir
+  grupta durur (kaynak: `AdminShell.tsx` `managementGroups`; yöneticinin `adminMenus.manage` listesi boştur):
+  - **Sipariş Ayarları:** Sipariş Türleri, Rehber Adımları (sipariş formu adımları), Favori Kategorileri,
+    Sipariş Analizör Değiştir, Proje Muhasebesi
+  - **Şablonlar:** Analiz Şablonları, Şablon Görünümü, Mesaj Şablonları
+  - **Eğitim İçerikleri:** Eğitim / Modül / Ders Listesi, Mentörlük Ayarı ("Eğitimler" menüsündeki
+    müşteri "Eğitim İstekleri" ile karışmasın diye "Eğitim Talepleri" adı kullanılmaz)
+  - **Kullanıcılar ve Yetkiler:** Kullanıcılar, Rol Yönetimi
+  - **Satış ve Abonelik:** Abonelikler, Plan Ayarları, İndirim Kodları
+  - **İletişim:** Duyurular, Toplu Mesaj Gönder, Bültenler, Bülten İçerikleri, Bülten Önizleme
+  - **Görevler ve Randevular:** Görev Listesi (Kart), Görev Listesi, Görev Arşivi, Randevular
+  - **Site Ayarları:** Anasayfa Ayarları, Hizmetler (landing hizmetleri ve SEO sayfaları)
+  Editör ve asistan menüleri aynı adları kullanır; tek öğeli alt menü açılmaz, öğe doğrudan bağlantıdır.
+- Kategoriler `.admin-management-menu` içinde iki sütunlu (`column-count:2`) bir
   akışa dağıtılır; her kategori `break-inside:avoid` ile bütün kalır ve öğelerini **tek sütun** halinde
   listeler. İki sütun; panelin hem alçak kalıp iç scroll olmadan sığmasını hem de sağa gereksiz
   genişleyip ölü alan bırakmadan dengeli dolmasını sağlar. Kategori

@@ -133,48 +133,51 @@ function filterMenuItems(items: MenuItemDef[], canSee: (permission?: string) => 
   });
 }
 
+// Yönetim masası grupları (design.md §3 "Yönetim mega menüsü"): her sayfa işlevine göre tek bir grupta durur.
 const managementGroups: ManagementGroup[] = [
   { label: "Sipariş Ayarları", items: [
-    { label: "Favori Kategorileri", href: "/admin/favori-kategorileri", icon: "star", permission: "siparis.dashboard" },
     { label: "Sipariş Türleri", href: "/admin/siparis-turleri", icon: "orders", permission: "siparis.dashboard" },
+    { label: "Rehber Adımları", href: "/admin/rehber-adimlari", icon: "book", permission: "diger.dashboard" },
+    { label: "Favori Kategorileri", href: "/admin/favori-kategorileri", icon: "star", permission: "siparis.dashboard" },
     { label: "Sipariş Analizör Değiştir", href: "/admin/analizor-degistir", icon: "transfer", permission: "siparis.analizor" },
-    { label: "Mesaj Şablonları", href: "/admin/mesaj-sablonlari", icon: "message", permission: "diger.mesaj" },
     { label: "Proje Muhasebesi", href: "/admin/proje-muhasebesi", icon: "card", permission: "siparis.dashboard" },
   ] },
-  { label: "Eğitim Talepleri", items: [
+  { label: "Şablonlar", items: [
+    { label: "Analiz Şablonları", href: "/admin/analiz-sablonlari", icon: "layers", permission: "diger.dashboard" },
+    { label: "Şablon Görünümü", href: "/admin/sablon-gorunumu", icon: "eye", permission: "diger.dashboard" },
+    { label: "Mesaj Şablonları", href: "/admin/mesaj-sablonlari", icon: "message", permission: "diger.mesaj" },
+  ] },
+  { label: "Eğitim İçerikleri", items: [
     { label: "Eğitim Listesi", href: "/admin/egitim-talepleri/egitim-listesi", icon: "education", permission: "egitim.yonetim" },
     { label: "Modül Listesi", href: "/admin/egitim-talepleri/modul-listesi", icon: "layers", permission: "egitim.yonetim" },
     { label: "Ders Listesi", href: "/admin/egitim-talepleri/ders-listesi", icon: "book", permission: "egitim.yonetim" },
     { label: "Mentörlük Ayarı", href: "/admin/egitim-talepleri/mentorluk-ayari", icon: "users", permission: "egitim.yonetim" },
-    { label: "İndirim Kodları", href: "/admin/indirim-kodlari", icon: "tag", permission: "kupon.listele" },
+  ] },
+  { label: "Kullanıcılar ve Yetkiler", items: [
+    { label: "Kullanıcılar", href: "/admin/kullanici-yonetimi", icon: "users", permission: "kullanici.listele" },
     { label: "Rol Yönetimi", href: "/admin/rol-yonetimi", icon: "role", permission: "diger.rol" },
   ] },
-  { label: "Kullanıcı Yönetimi", items: [
-    { label: "Kullanıcılar", href: "/admin/kullanici-yonetimi", icon: "users", permission: "kullanici.listele" },
-    { label: "Toplu Mesaj Gönder", href: "/admin/toplu-mesaj", icon: "send", permission: "kullanici.whatsapp" },
-    { label: "Randevular", href: "/admin/randevular", icon: "calendar", permission: "diger.takvim" },
-    { label: "Rehber Adımları", href: "/admin/rehber-adimlari", icon: "book", permission: "diger.dashboard" },
-    { label: "Duyurular", href: "/admin/duyurular", icon: "message", permission: "diger.duyuru" },
-  ] },
-  { label: "Abonelik", items: [
+  { label: "Satış ve Abonelik", items: [
     { label: "Abonelikler", href: "/admin/abonelikler", icon: "card", permission: "diger.dashboard" },
     { label: "Plan Ayarları", href: "/admin/plan-ayarlari", icon: "settings", permission: "diger.dashboard" },
+    { label: "İndirim Kodları", href: "/admin/indirim-kodlari", icon: "tag", permission: "kupon.listele" },
+  ] },
+  { label: "İletişim", items: [
+    { label: "Duyurular", href: "/admin/duyurular", icon: "message", permission: "diger.duyuru" },
+    { label: "Toplu Mesaj Gönder", href: "/admin/toplu-mesaj", icon: "send", permission: "kullanici.whatsapp" },
     { label: "Bültenler", href: "/admin/bultenler", icon: "send", permission: "diger.dashboard" },
-    { label: "İçerikler", href: "/admin/icerikler", icon: "inbox", permission: "diger.dashboard" },
+    { label: "Bülten İçerikleri", href: "/admin/icerikler", icon: "inbox", permission: "diger.dashboard" },
     { label: "Bülten Önizleme", href: "/admin/bulten-onizleme", icon: "eye", permission: "diger.dashboard" },
-    { label: "Hizmetler", href: "/admin/hizmetler", icon: "orders", permission: "diger.dashboard" },
   ] },
-  { label: "Şablon Ayarları", items: [
-    { label: "Analiz Şablonları", href: "/admin/analiz-sablonlari", icon: "layers", permission: "diger.dashboard" },
-    { label: "Şablon Görünümü", href: "/admin/sablon-gorunumu", icon: "eye", permission: "diger.dashboard" },
-  ] },
-  { label: "Görev İşlemleri", items: [
+  { label: "Görevler ve Randevular", items: [
     { label: "Görev Listesi (Kart)", href: "/admin/gorev-isleri/gorev-listesi-kart", icon: "orders", permission: "pano.listele" },
     { label: "Görev Listesi", href: "/admin/gorev-isleri/gorev-listesi", icon: "manage", permission: "pano.listele" },
-    { label: "Arşiv", href: "/admin/gorev-isleri/arsiv", icon: "inbox", permission: "pano.listele" },
+    { label: "Görev Arşivi", href: "/admin/gorev-isleri/arsiv", icon: "inbox", permission: "pano.listele" },
+    { label: "Randevular", href: "/admin/randevular", icon: "calendar", permission: "diger.takvim" },
   ] },
   { label: "Site Ayarları", items: [
     { label: "Anasayfa Ayarları", href: "/admin/anasayfa-ayarlari", icon: "home", permission: "diger.dashboard" },
+    { label: "Hizmetler", href: "/admin/hizmetler", icon: "orders", permission: "diger.dashboard" },
   ] },
 ];
 const adminMenus: { key: MenuKey; label: string; icon: AdminIconName; items: MenuItemDef[] }[] = [
@@ -189,30 +192,8 @@ const adminMenus: { key: MenuKey; label: string; icon: AdminIconName; items: Men
     { label: "Eğitim İstekleri", href: "/admin/egitimler/istekler", icon: "message", permission: "egitim.listele" },
     { label: "Arşiv", href: "/admin/egitimler/arsiv", icon: "inbox", permission: "egitim.listele" },
   ] },
-  { key: "manage", label: "Yönetim", icon: "manage", items: [
-    { label: "Sipariş Türleri", href: "/admin/siparis-turleri", permission: "siparis.dashboard" },
-    { label: "Sipariş Analizör Değiştir", href: "/admin/analizor-degistir", permission: "siparis.analizor" },
-    { label: "Mesaj Şablonları", href: "/admin/mesaj-sablonlari", permission: "diger.mesaj" },
-    { label: "Eğitim Talepleri", href: "#", permission: "egitim.yonetim", subItems: [
-      { label: "Eğitim Listesi", href: "/admin/egitim-talepleri/egitim-listesi", permission: "egitim.yonetim" },
-      { label: "Modül Listesi", href: "/admin/egitim-talepleri/modul-listesi", permission: "egitim.yonetim" },
-      { label: "Ders Listesi", href: "/admin/egitim-talepleri/ders-listesi", permission: "egitim.yonetim" },
-      { label: "Mentörlük Ayarı", href: "/admin/egitim-talepleri/mentorluk-ayari", permission: "egitim.yonetim" },
-    ] },
-    { label: "İndirim Kodları", href: "/admin/indirim-kodlari", permission: "kupon.listele" },
-    { label: "Rol Yönetimi", href: "/admin/rol-yonetimi", permission: "diger.rol" },
-    { label: "Kullanıcı Yönetimi", href: "#", permission: "kullanici.listele", subItems: [
-      { label: "Kullanıcılar", href: "/admin/kullanici-yonetimi", permission: "kullanici.listele" },
-      { label: "Toplu Mesaj Gönder", href: "/admin/toplu-mesaj", permission: "kullanici.whatsapp" },
-    ] },
-    { label: "Duyurular", href: "/admin/duyurular", permission: "diger.duyuru" },
-    { label: "Görev İşlemleri", href: "#", permission: "pano.listele", subItems: [
-      { label: "Görev Listesi (Kart)", href: "/admin/gorev-isleri/gorev-listesi-kart", permission: "pano.listele" },
-      { label: "Görev Listesi", href: "/admin/gorev-isleri/gorev-listesi", permission: "pano.listele" },
-      { label: "Arşiv", href: "/admin/gorev-isleri/arsiv", permission: "pano.listele" },
-    ] },
-    { label: "Proje Muhasebesi Ekle", href: "/admin/proje-muhasebesi", permission: "siparis.dashboard" },
-  ] },
+  // Yöneticinin "Yönetim" içeriği yukarıdaki `managementGroups`tan gelir (tek kaynak).
+  { key: "manage", label: "Yönetim", icon: "manage", items: [] },
 ];
 
 const editorMenus: typeof adminMenus = [
@@ -225,21 +206,19 @@ const editorMenus: typeof adminMenus = [
     { label: "Yeni Eğitim Satın Al", href: "/editor/egitimler/yeni", icon: "book", permission: "egitim.olustur" },
   ] },
   { key: "manage", label: "Yönetim", icon: "manage", items: [
-    { label: "Eğitim Talepleri", href: "#", permission: "egitim.yonetim", subItems: [
+    { label: "Eğitim İçerikleri", href: "#", permission: "egitim.yonetim", subItems: [
       { label: "Eğitim Listesi", href: "/editor/egitim-talepleri/egitim-listesi", permission: "egitim.yonetim" },
       { label: "Modül Listesi", href: "/editor/egitim-talepleri/modul-listesi", permission: "egitim.yonetim" },
       { label: "Ders Listesi", href: "/editor/egitim-talepleri/ders-listesi", permission: "egitim.yonetim" },
       { label: "Mentörlük Ayarı", href: "/editor/egitim-talepleri/mentorluk-ayari", permission: "egitim.yonetim" },
     ] },
+    { label: "Kullanıcılar", href: "/editor/kullanici-yonetimi", permission: "kullanici.listele" },
     { label: "İndirim Kodları", href: "/editor/indirim-kodlari", permission: "kupon.listele" },
-    { label: "Kullanıcı Yönetimi", href: "#", permission: "kullanici.listele", subItems: [
-      { label: "Kullanıcılar", href: "/editor/kullanici-yonetimi", permission: "kullanici.listele" },
-    ] },
     { label: "Duyurular", href: "/editor/duyurular", permission: "diger.duyuru" },
-    { label: "Görev İşlemleri", href: "#", permission: "pano.listele", subItems: [
+    { label: "Görevler", href: "#", permission: "pano.listele", subItems: [
       { label: "Görev Listesi (Kart)", href: "/editor/gorev-isleri/gorev-listesi-kart", permission: "pano.listele" },
       { label: "Görev Listesi", href: "/editor/gorev-isleri/gorev-listesi", permission: "pano.listele" },
-      { label: "Arşiv", href: "/editor/gorev-isleri/arsiv", permission: "pano.listele" },
+      { label: "Görev Arşivi", href: "/editor/gorev-isleri/arsiv", permission: "pano.listele" },
     ] },
   ] },
 ];

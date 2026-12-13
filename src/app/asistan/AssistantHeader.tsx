@@ -15,10 +15,8 @@ function NavIcon({ name }: { name: "home" | "orders" | "education" | "manage" | 
 }
 
 const managementItems: { label: string; permission: string; href?: string; children?: [string, string][] }[] = [
-  { label: "Eğitim Talepleri", permission: "egitim.yonetim", children: [
-    ["Eğitim Listesi", "/asistan/yonetim/egitim-listesi"],
-  ] },
-  { label: "Kullanıcı Yönetimi", permission: "kullanici.listele", children: [["Kullanıcılar", "/asistan/yonetim/kullanicilar"]] },
+  { label: "Eğitim İçerikleri", permission: "egitim.yonetim", href: "/asistan/yonetim/egitim-listesi" },
+  { label: "Kullanıcılar", permission: "kullanici.listele", href: "/asistan/yonetim/kullanicilar" },
   { label: "Duyurular", permission: "diger.duyuru", href: "/asistan/yonetim/duyurular" },
   { label: "Görev Listesi", permission: "pano.listele", href: "/asistan/yonetim/gorev-listesi" },
 ];
