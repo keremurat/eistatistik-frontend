@@ -1488,3 +1488,28 @@
   .customer-shell .st-page > .cal-page .cal-cell { min-height:0; overflow:hidden; }
   .customer-shell .st-page > .cal-page .cal-sidebar { overflow-y:auto; }
 }
+
+/* Yönetici / editör / asistan takvimi (`.staff-calendar`): analizör takviminin düzeni; kabuk içinde ekrana sığar. */
+.customer-shell > main:has(> .staff-calendar),.customer-shell > main:has(> div > .staff-calendar) { display:flex; flex-direction:column; }
+.customer-shell .staff-calendar { padding-top:0; }
+.customer-shell .staff-calendar-tools { display:flex; align-items:center; gap:.6rem; }
+.customer-shell .staff-calendar .cal-user-filter { position:relative; }
+.customer-shell .staff-calendar .cal-user-filter-trigger { min-height:35px; padding:0 .55rem 0 .7rem; display:flex; align-items:center; gap:.5rem; border:0; border-radius:8px; background:#fff; color:#132b46; box-shadow:inset 0 0 0 1px #dce5ea; font:inherit; font-size:.8rem; font-weight:650; cursor:pointer; }
+.customer-shell .staff-calendar .cal-user-filter-trigger small { margin-right:.35rem; color:#8a97a3; font-size:.72rem; font-weight:600; }
+.customer-shell .staff-calendar .cal-user-filter-trigger:hover,.customer-shell .staff-calendar .cal-user-filter-trigger.open { background:#f7fafb; }
+.customer-shell .staff-calendar .cal-user-filter-panel { position:absolute; top:calc(100% + .4rem); right:0; z-index:40; min-width:220px; max-height:320px; overflow-y:auto; }
+@media (min-width:1101px) {
+  .customer-shell > main:has(> .staff-calendar),.customer-shell > main:has(> div > .staff-calendar) { overflow:hidden; }
+  .customer-shell .staff-calendar { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .customer-shell .staff-week-view { overflow-y:auto; }
+}
+@media (max-width:1100px) { .customer-shell .staff-calendar-tools { flex-wrap:wrap; } }
+@media (min-width:1101px) {
+  .customer-shell .analyst-calendar-page .analyst-month-cell { padding:.35rem .45rem; }
+  .customer-shell .analyst-calendar-page .analyst-month-cell > div { margin-top:.2rem; display:grid; gap:.2rem; }
+  .customer-shell .analyst-calendar-page .analyst-date-number { width:24px; height:24px; }
+}
+@media (min-width:1101px) {
+  .customer-shell .analyst-calendar-page .analyst-month-view .analyst-cal-event.compact { min-height:21px; height:21px; padding:0 .35rem; line-height:1; }
+  .customer-shell .analyst-calendar-page .analyst-month-cell > div { margin-top:.15rem; gap:.18rem; }
+}

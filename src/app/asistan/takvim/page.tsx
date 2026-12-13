@@ -5,10 +5,7 @@ export default function AssistantCalendarPage() {
   return <div className="app-shell customer-shell">
     <AssistantHeader />
     <main className="admin-dash assistant-calendar-main">
-      <div className="st-page">
-        <header className="orders-hero"><div><div className="orders-title"><h1>Takvim</h1></div></div></header>
-        <CalendarContent basePath="/asistan/siparisler" showOwner onePage />
-      </div>
+      <CalendarContent basePath="/asistan/siparisler" showOwner />
     </main>
   </div>;
 }

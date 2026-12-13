@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { AdminShell } from "../AdminShell";
 import { kisiAdi } from "../../lib/nameFormat";
+import { NavCaret } from "../../components/NavCaret";
 
 // ── Tipler ────────────────────────────────────────────────────────────────────
 type ViewMode = "ay" | "hafta" | "gun";
@@ -24,7 +26,8 @@ const USERS = [
   "eistatistik Genel Analizör", "E YÖNETİM", "ALİİHSAN ŞÜKÜR", "FATİH AKAR", "NACİ MURAT",
 ];
 
-const DAYS   = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+const DAYS   = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
+const WEEKDAY_LONG = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const HOURS  = ["08","09","10","11","12","13","14","15","16","17","18","19"];
 
@@ -140,34 +143,38 @@ const ALL_EVENTS: CalEvent[] = [
 ];
 
 // ── Yardımcı fonksiyonlar ─────────────────────────────────────────────────────
-function toStr(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
+const toStr = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fromStr = (value: string) => { const [y, m, d] = value.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const mondayOf = (d: Date) => addDays(d, -((d.getDay() + 6) % 7));
 
-function monthGrid(y: number, m: number): Date[] {
-  const start = new Date(y, m, 1).getDay();
-  return Array.from({ length: 42 }, (_, i) => new Date(y, m, 1 - start + i));
-}
-
-function weekDays(base: Date): Date[] {
-  const d = base.getDay();
-  return Array.from({ length: 7 }, (_, i) => new Date(base.getFullYear(), base.getMonth(), base.getDate() - d + i));
+/** Pazartesiden başlayan ay ızgarası; yalnızca ayın düştüğü haftalar. */
+function monthCells(cursor: Date): Date[] {
+  const start = mondayOf(new Date(cursor.getFullYear(), cursor.getMonth(), 1));
+  const last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
+  const total = Math.ceil(((last.getTime() - start.getTime()) / 86400000 + 1) / 7) * 7;
+  return Array.from({ length: total }, (_, i) => addDays(start, i));
 }
 
 function byDateMap(events: CalEvent[]): Record<string, CalEvent[]> {
   const m: Record<string, CalEvent[]> = {};
   events.forEach(e => { (m[e.dateStr] ??= []).push(e); });
+  Object.values(m).forEach(list => list.sort((a, b) => a.time.localeCompare(b.time)));
   return m;
 }
 
-// ── İkon ─────────────────────────────────────────────────────────────────────
-type IName = "left" | "right";
-function Icon({ name, size = 15 }: { name: IName; size?: number }) {
+const typeClass = (ev: CalEvent) => ev.type === "pa" ? "task" : "";
+const typeLabel = (ev: CalEvent) => ev.type === "pa" ? "Görüşme" : ev.isEk ? "Ek analiz" : "Analiz teslimi";
+const eventHref = (ev: CalEvent, basePath: string) => `${basePath}/${ev.code}?section=${ev.type === "pa" ? "appointments" : "overview"}`;
+
+type IName = "file" | "video" | "calendar";
+function Icon({ name, size = 16 }: { name: IName; size?: number }) {
   const p: Record<IName, React.ReactNode> = {
-    left:  <polyline points="15 18 9 12 15 6" />,
-    right: <polyline points="9 6 15 12 9 18" />,
+    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></>,
+    video: <><rect x="3" y="5" width="14" height="14" rx="2" /><path d="m17 10 4-2v8l-4-2" /></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
   };
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[name]}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[name]}</svg>;
 }
 
 function UserFilterSelect({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
@@ -191,9 +198,8 @@ function UserFilterSelect({ value, onChange }: { value: string | null; onChange:
   }, []);
 
   return <div className="cal-user-filter" ref={wrapRef}>
-    <button type="button" className={`cs-trigger cal-user-filter-trigger${open ? " open" : ""}`} onClick={() => setOpen(current => !current)} aria-haspopup="listbox" aria-expanded={open}>
-      <span><small>Kişi</small>{selectedLabel}</span>
-      <span className="cs-arrow" aria-hidden="true">▾</span>
+    <button type="button" className={`cal-user-filter-trigger${open ? " open" : ""}`} onClick={() => setOpen(current => !current)} aria-haspopup="listbox" aria-expanded={open}>
+      <span><small>Kişi</small>{selectedLabel}</span><NavCaret />
     </button>
     {open && <div className="cs-panel cal-user-filter-panel" role="listbox">
       <button type="button" role="option" aria-selected={!value} className={`cs-option${!value ? " active" : ""}`} onClick={() => { onChange(null); setOpen(false); }}>Tümü</button>
@@ -202,229 +208,103 @@ function UserFilterSelect({ value, onChange }: { value: string | null; onChange:
   </div>;
 }
 
-// ── Etkinlik çipi ─────────────────────────────────────────────────────────────
-function EventChip({ ev, basePath, showOwner = false }: { ev: CalEvent; basePath: string; showOwner?: boolean }) {
-  const label = `${ev.time} ${ev.code}${ev.isEk ? " Ek" : ""}${showOwner ? ` · ${ev.atanan}` : ""}`;
-  return (
-    <a
-      className={`cal-event${ev.type === "pa" ? " cal-event-pa" : ""}`}
-      href={`${basePath}/${ev.code}?section=${ev.type === "pa" ? "notes" : "overview"}`}
-      title={label}
-    >
-      <span className="cal-dot" />
-      <span className="cal-event-text">{label}</span>
-    </a>
-  );
+function EventPill({ ev, basePath, compact = false }: { ev: CalEvent; basePath: string; compact?: boolean }) {
+  const label = `${ev.code}${ev.isEk ? " · Ek" : ""}`;
+  return <Link className={`analyst-cal-event ${typeClass(ev)} ${compact ? "compact" : ""}`} href={eventHref(ev, basePath)} title={`${ev.time} · ${typeLabel(ev)} · ${label} · ${kisiAdi(ev.atanan)}`} onClick={(e) => e.stopPropagation()}>
+    <span /><b>{ev.time}</b><span>{label}</span>
+  </Link>;
 }
 
-// ── Ay görünümü ───────────────────────────────────────────────────────────────
-function MonthView({ year, month, events, basePath, showOwner }: { year: number; month: number; events: CalEvent[]; basePath: string; showOwner?: boolean }) {
-  const days  = useMemo(() => monthGrid(year, month), [year, month]);
-  const byDay = useMemo(() => byDateMap(events), [events]);
-  const today = toStr(new Date());
+const TODAY = "2026-08-03";
+const MAX_IN_CELL = 2;
 
-  return (
-    <div className="cal-month">
-      {DAYS.map(d => <div key={d} className="cal-day-head">{d}</div>)}
-      {days.map((d, i) => {
-        const str   = toStr(d);
-        const other = d.getMonth() !== month;
-        return (
-          <div key={i} className={`cal-cell${other ? " cal-cell-other" : ""}${str === today ? " cal-cell-today" : ""}`}>
-            <span className="cal-date-row"><span className="cal-date-num">{d.getDate()}</span>{(byDay[str]?.length ?? 0) > 0 && <span className="cal-day-count" title={`${byDay[str].length} kayıt`}>{byDay[str].length}</span>}</span>
-            <div className="cal-cell-events">
-              {(byDay[str] ?? []).slice(0, 3).map(ev => <EventChip key={ev.id} ev={ev} basePath={basePath} showOwner={showOwner} />)}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+/**
+ * Yönetici / editör / asistan takvimi (design.md §7.6.2.2 "Takvim ekranları"): analizör takvimiyle aynı tasarım.
+ * Başlık + araç çubuğu (ay okları, tür filtresi, kişi seçici) + ay/hafta/gün görünümü + sağda seçili günün planı.
+ */
+export function CalendarContent({ basePath = "/admin/siparisler" }: { basePath?: string; showOwner?: boolean; onePage?: boolean }) {
+  const [view, setView] = useState<ViewMode>("ay");
+  const [selected, setSelected] = useState(TODAY);
+  const [selectedUser, setSelectedUser] = useState<string | null>(null);
+  const [types, setTypes] = useState({ sa: true, pa: true });
 
-// ── Hafta görünümü ────────────────────────────────────────────────────────────
-function WeekView({ base, events, basePath, showOwner }: { base: Date; events: CalEvent[]; basePath: string; showOwner?: boolean }) {
-  const days  = useMemo(() => weekDays(base), [base]);
-  const byDay = useMemo(() => byDateMap(events), [events]);
-  const today = toStr(new Date());
+  const filtered = useMemo(() => ALL_EVENTS.filter(e => types[e.type] && (!selectedUser || e.atanan === selectedUser)), [selectedUser, types]);
+  const byDay = useMemo(() => byDateMap(filtered), [filtered]);
+  const cursor = fromStr(selected);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(mondayOf(cursor), i));
+  const dayEvents = byDay[selected] ?? [];
+  const monthPrefix = selected.slice(0, 7);
+  const monthCount = filtered.filter(e => e.dateStr.startsWith(monthPrefix)).length;
 
-  return (
-    <div className="cal-week">
-      <div className="cal-week-head">
-        <div className="cal-week-gutter" />
-        {days.map((d, i) => {
-          const str = toStr(d);
-          return (
-            <div key={i} className={`cal-week-day-head${str === today ? " today" : ""}`}>
-              <span>{DAYS[d.getDay()]}</span>
-              <strong>{d.getDate()}</strong>
-            </div>
-          );
-        })}
-      </div>
-      <div className="cal-week-body">
-        {HOURS.map(h => (
-          <div key={h} className="cal-week-row">
-            <div className="cal-week-gutter">{h}:00</div>
-            {days.map((d, i) => {
-              const str  = toStr(d);
-              const evs  = (byDay[str] ?? []).filter(e => e.time.startsWith(h));
-              return (
-                <div key={i} className={`cal-week-cell${str === today ? " today" : ""}`}>
-                  {evs.map(ev => <EventChip key={ev.id} ev={ev} basePath={basePath} showOwner={showOwner} />)}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ── Gün görünümü ──────────────────────────────────────────────────────────────
-function DayView({ base, events, basePath, showOwner }: { base: Date; events: CalEvent[]; basePath: string; showOwner?: boolean }) {
-  const str      = toStr(base);
-  const dayEvs   = events.filter(e => e.dateStr === str);
-  const today    = toStr(new Date());
-  const isToday  = str === today;
-
-  return (
-    <div className="cal-day-view">
-      <div className={`cal-day-view-head${isToday ? " today" : ""}`}>
-        <span>{DAYS[base.getDay()]}</span>
-        <strong>{base.getDate()} {MONTHS[base.getMonth()]} {base.getFullYear()}</strong>
-      </div>
-      <div className="cal-day-body">
-        {HOURS.map(h => {
-          const evs = dayEvs.filter(e => e.time.startsWith(h));
-          return (
-            <div key={h} className={`cal-day-row${evs.length > 0 ? " has-events" : ""}`}>
-              <span className="cal-day-time">{h}:00</span>
-              <div className="cal-day-events">
-                {evs.map(ev => <EventChip key={ev.id} ev={ev} basePath={basePath} showOwner={showOwner} />)}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ── Ana sayfa ─────────────────────────────────────────────────────────────────
-const TODAY = new Date(2026, 7, 3); // 3 Ağustos 2026
-
-export function CalendarContent({ basePath = "/admin/siparisler", showOwner = false, onePage = false }: { basePath?: string; showOwner?: boolean; onePage?: boolean }) {
-  const [view,         setView]        = useState<ViewMode>("ay");
-  const [current,      setCurrent]     = useState<Date>(TODAY);
-  const [selectedUser, setSelectedUser]= useState<string | null>(null);
-
-  const y = current.getFullYear();
-  const m = current.getMonth();
-
-  function prev() {
-    if (view === "ay")    setCurrent(new Date(y, m - 1, 1));
-    else if (view === "hafta") setCurrent(new Date(y, m, current.getDate() - 7));
-    else                  setCurrent(new Date(y, m, current.getDate() - 1));
+  function shift(step: number) {
+    if (view === "ay") setSelected(toStr(new Date(cursor.getFullYear(), cursor.getMonth() + step, 1)));
+    else setSelected(toStr(addDays(cursor, view === "hafta" ? step * 7 : step)));
   }
-  function next() {
-    if (view === "ay")    setCurrent(new Date(y, m + 1, 1));
-    else if (view === "hafta") setCurrent(new Date(y, m, current.getDate() + 7));
-    else                  setCurrent(new Date(y, m, current.getDate() + 1));
-  }
-  function goToday() { setCurrent(TODAY); }
+  const title = view === "gun"
+    ? `${cursor.getDate()} ${MONTHS[cursor.getMonth()]} ${cursor.getFullYear()}`
+    : view === "hafta"
+      ? (week[0].getMonth() === week[6].getMonth()
+        ? `${week[0].getDate()}–${week[6].getDate()} ${MONTHS[week[6].getMonth()]} ${week[6].getFullYear()}`
+        : `${week[0].getDate()} ${MONTHS[week[0].getMonth()]} – ${week[6].getDate()} ${MONTHS[week[6].getMonth()]} ${week[6].getFullYear()}`)
+      : `${MONTHS[cursor.getMonth()]} ${cursor.getFullYear()}`;
+  const period = view === "ay" ? "ay" : view === "hafta" ? "hafta" : "gün";
 
-  const filtered = useMemo(
-    () => selectedUser ? ALL_EVENTS.filter(e => e.atanan === selectedUser) : ALL_EVENTS,
-    [selectedUser],
-  );
+  return <div className="analyst-calendar-page staff-calendar">
+    <header className="analyst-calendar-hero">
+      <div><div className="orders-title"><h1>Takvim</h1><span className="orders-count">{monthCount} kayıt</span></div></div>
+      <div className="calendar-hero-actions">
+        <button type="button" onClick={() => setSelected(TODAY)}>Bugüne dön</button>
+        <div>{(["ay", "hafta", "gun"] as ViewMode[]).map(v => <button type="button" key={v} className={view === v ? "active" : ""} onClick={() => setView(v)}>{v === "ay" ? "Ay" : v === "hafta" ? "Hafta" : "Gün"}</button>)}</div>
+      </div>
+    </header>
 
-  function headerLabel() {
-    if (view === "ay") return `${MONTHS[m]} ${y}`;
-    if (view === "hafta") {
-      const [first, last] = [weekDays(current)[0], weekDays(current)[6]];
-      return first.getMonth() === last.getMonth()
-        ? `${first.getDate()}–${last.getDate()} ${MONTHS[first.getMonth()]} ${y}`
-        : `${first.getDate()} ${MONTHS[first.getMonth()]} – ${last.getDate()} ${MONTHS[last.getMonth()]} ${y}`;
-    }
-    return `${current.getDate()} ${MONTHS[m]} ${y}`;
-  }
-
-  return (
-      <div className={`cal-page${onePage ? " cal-page-one" : ""}`}>
-
-        {/* Takvim ana alanı */}
-        <div className="cal-main">
-
-          {/* Kontroller */}
-          <div className="cal-controls">
-            <div className="cal-nav-group">
-              <button className="cal-nav-btn" onClick={prev}   aria-label="Önceki"><Icon name="left"  /></button>
-              <button className="cal-nav-btn" onClick={next}   aria-label="Sonraki"><Icon name="right" /></button>
-              <button className="cal-today-btn" onClick={goToday}>Bugün</button>
-            </div>
-            <span className="cal-period-label">{headerLabel()}</span>
-            <div className="cal-view-group">
-              {(["ay","hafta","gun"] as ViewMode[]).map(v => (
-                <button key={v} className={`cal-view-btn${view === v ? " active" : ""}`} onClick={() => setView(v)}>
-                  {v === "ay" ? "Ay" : v === "hafta" ? "Hafta" : "Gün"}
-                </button>
-              ))}
-            </div>
-            {onePage && <div className="cal-inline-tools">
-              <span className="cal-inline-legend" aria-label="Renk göstergesi">
-                <i className="cal-legend-dot cal-legend-dot-sa" />Analiz
-                <i className="cal-legend-dot cal-legend-dot-pa" />Görüşme
-              </span>
-              <UserFilterSelect value={selectedUser} onChange={setSelectedUser} />
-            </div>}
-          </div>
-
-          {/* Görünüm */}
-          <div className="cal-view-wrap">
-            {view === "ay"    && <MonthView year={y} month={m} events={filtered} basePath={basePath} showOwner={showOwner} />}
-            {view === "hafta" && <WeekView  base={current} events={filtered} basePath={basePath} showOwner={showOwner} />}
-            {view === "gun"   && <DayView   base={current} events={filtered} basePath={basePath} showOwner={showOwner} />}
-          </div>
+    <section className="analyst-calendar-toolbar">
+      <div><button type="button" onClick={() => shift(-1)} aria-label={`Önceki ${period}`}>‹</button><h2>{title}</h2><button type="button" onClick={() => shift(1)} aria-label={`Sonraki ${period}`}>›</button></div>
+      <div className="staff-calendar-tools">
+        <div className="calendar-type-filters">
+          <button type="button" className={types.sa ? "active meeting" : ""} onClick={() => setTypes(t => ({ ...t, sa: !t.sa }))}><span />Analiz</button>
+          <button type="button" className={types.pa ? "active task" : ""} onClick={() => setTypes(t => ({ ...t, pa: !t.pa }))}><span />Görüşme</button>
         </div>
-
-        {/* Sağ kenar */}
-        {!onePage && <aside className="cal-sidebar">
-
-          {/* Renk açıklaması */}
-          <div className="cal-legend">
-            <p className="cal-legend-title">Renk göstergesi</p>
-            <div className="cal-legend-item">
-              <span className="cal-legend-dot cal-legend-dot-sa" />
-              <span>Sipariş / Analiz</span>
-            </div>
-            <div className="cal-legend-item">
-              <span className="cal-legend-dot cal-legend-dot-pa" />
-              <span>Görüşme / Toplantı</span>
-            </div>
-          </div>
-
-          <div className="cal-sidebar-divider" />
-
-          {/* Kullanıcı filtresi */}
-          <button
-            className={`cal-user-item${!selectedUser ? " active" : ""}`}
-            onClick={() => setSelectedUser(null)}
-          >Tümü</button>
-          {USERS.map(u => (
-            <button
-              key={u}
-              className={`cal-user-item${selectedUser === u ? " active" : ""}`}
-              onClick={() => setSelectedUser(selectedUser === u ? null : u)}
-            >{kisiAdi(u)}</button>
-          ))}
-        </aside>}
-
+        <UserFilterSelect value={selectedUser} onChange={setSelectedUser} />
       </div>
-  );
+    </section>
+
+    <div className="analyst-calendar-workspace">
+      <section className="analyst-calendar-main">
+        {view === "ay" && <div className="analyst-month-view">
+          {DAYS.map(d => <span className="analyst-cal-day-head" key={d}>{d}</span>)}
+          {monthCells(cursor).map(date => {
+            const iso = toStr(date);
+            const list = byDay[iso] ?? [];
+            const pick = () => setSelected(iso);
+            return <div key={iso} className={`analyst-month-cell ${date.getMonth() !== cursor.getMonth() ? "other" : ""} ${iso === TODAY ? "today" : ""} ${iso === selected ? "selected" : ""}`} role="button" tabIndex={0} aria-label={`${date.getDate()} ${MONTHS[date.getMonth()]}, ${list.length} kayıt — planı göster`} onClick={pick} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }}>
+              <span className="analyst-date-row"><span className="analyst-date-number">{date.getDate()}</span>{list.length > 0 && <span className="analyst-day-count" title={`${list.length} kayıt`}>{list.length}</span>}</span>
+              <div>{list.slice(0, MAX_IN_CELL).map(ev => <EventPill ev={ev} basePath={basePath} compact key={ev.id} />)}</div>
+            </div>;
+          })}
+        </div>}
+        {view === "hafta" && <div className="analyst-week-view staff-week-view">
+          <div className="analyst-week-header"><span />{week.map((date, i) => { const iso = toStr(date); const count = (byDay[iso] ?? []).length; return <button type="button" className={`${iso === TODAY ? "today" : ""} ${iso === selected ? "selected" : ""}`} onClick={() => setSelected(iso)} key={iso}><small>{DAYS[i]}{count ? ` · ${count}` : ""}</small><strong>{date.getDate()}</strong></button>; })}</div>
+          {HOURS.map(h => <div className="analyst-week-hour" key={h}><span>{h}:00</span>{week.map(date => <div key={toStr(date)}>{(byDay[toStr(date)] ?? []).filter(e => e.time.startsWith(h)).map(ev => <EventPill ev={ev} basePath={basePath} compact key={ev.id} />)}</div>)}</div>)}
+        </div>}
+        {view === "gun" && <div className="analyst-day-view">
+          {HOURS.map(h => <div className="analyst-day-hour" key={h}><span>{h}:00</span><div>{dayEvents.filter(e => e.time.startsWith(h)).map(ev => <EventPill ev={ev} basePath={basePath} key={ev.id} />)}</div></div>)}
+        </div>}
+      </section>
+
+      <aside className="analyst-day-agenda">
+        <header><p className="eyebrow">Seçili gün</p><div><strong>{cursor.getDate()}</strong><span>{MONTHS[cursor.getMonth()]}<small>{cursor.getFullYear()} · {WEEKDAY_LONG[cursor.getDay()]} · {dayEvents.length} kayıt</small></span></div></header>
+        <div className="analyst-day-events">{dayEvents.length ? dayEvents.map(ev => <Link className="analyst-day-event-link" href={eventHref(ev, basePath)} key={ev.id} aria-label={`${ev.code} ayrıntılarını aç`}>
+          <span className={`agenda-event-icon ${typeClass(ev)}`}><Icon name={ev.type === "pa" ? "video" : "file"} /></span>
+          <div><small>{ev.time} · {typeLabel(ev)}</small><strong>{ev.code}</strong><p>{kisiAdi(ev.atanan)}</p></div>
+          <span className="analyst-event-open" aria-hidden="true">→</span>
+        </Link>) : <div className="analyst-day-empty"><Icon name="calendar" size={23} /><strong>Plan boş</strong><p>Bu gün için kayıt bulunmuyor.</p></div>}</div>
+        <footer><div><span className="meeting" />Analiz</div><div><span className="task" />Görüşme</div></footer>
+      </aside>
+    </div>
+  </div>;
 }
 
 export default function TakvimPage() {
-  return <AdminShell><div className="st-page"><header className="orders-hero"><div><div className="orders-title"><h1>Takvim</h1></div></div></header><CalendarContent /></div></AdminShell>;
+  return <AdminShell><CalendarContent /></AdminShell>;
 }

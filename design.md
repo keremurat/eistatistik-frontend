@@ -1191,10 +1191,13 @@ olayın gerçekleştiği yere gider; genel listeye bırakılmaz.
   yaklaşan sekmesi. Kart sayısı, gittiği sekmedeki sayıyla aynı olmalıdır.
 - `DashUpdates` ve bildirim menüsü satırı: üstte ne olduğu, altta sipariş numarası çipi (`.cd-code` /
   `.notification-code`) + bağlam + zaman; tıklanınca o siparişin ilgili bölümü açılır.
+- **Takvim ekranları** tek tasarımdır: yönetici/editör/asistan `CalendarContent` (`.staff-calendar`) analizör takviminin
+  sınıflarını (`analyst-calendar-*`, `analyst-month-*`, `analyst-day-agenda`) kullanır; hafta pazartesiden başlar, kişi
+  filtresi araç çubuğundaki açılır seçicidir, sağ panel seçili günün planıdır (saat, tür, sipariş kodu, analizör).
+  Analiz mavi, Görüşme amber.
 - **Takvim ekranları** (analizör `/analizor/takvim`, yönetici/editör/asistan `CalendarContent`): oklar görünüme göre bir
   ay / hafta / gün gezinir, `Bugüne dön` bugüne getirir; takvim gerçek tarihten çizilir. Ay hücresinde gün numarasının
-  yanında o günün kayıt sayısı rozeti (`.analyst-day-count` / `.cal-day-count`) yazar; hücrede analizörde en fazla 2,
-  personelde en fazla 3 kayıt görünür, tamamı güne tıklayınca sağdaki planda (analizör) ya da gün görünümünde listelenir.
+  yanında o günün kayıt sayısı rozeti (`.analyst-day-count` / `.cal-day-count`) yazar; hücrede en fazla 2 kayıt görünür, tamamı güne tıklayınca sağdaki planda (analizör) ya da gün görünümünde listelenir.
   Masaüstünde takvim ekran yüksekliğine sığar, ayın bütün haftaları görünür.
 - **Görüşmeler ekranı** (`/gorusmelerim` müşteri, yetki `menu.gorusme`; `/analizor/gorusmeler`): başlık + "Sıradaki
   görüşme" kartı sayfada, gövde ortak `components/MeetingsBoard.tsx`. Masaüstünde liste ve takvim kartı ekranın altına
