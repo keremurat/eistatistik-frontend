@@ -631,12 +631,12 @@
 .comparison .centerHead{margin-bottom:2.6rem}
 .cmpWrap{width:min(1080px,100%);margin:0 auto;overflow:hidden;border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgba(19,43,70,.06),0 18px 40px -30px rgba(19,43,70,.3)}
 .cmpTable{width:100%;border-collapse:collapse;font-size:.92rem}
-.cmpTable thead{background:#1775a9;color:#fff}
+.cmpTable thead{background:#132b46;color:#fff}
 .cmpTable thead th{padding:1.15rem 1.5rem;font-size:.95rem;font-weight:650;line-height:1.35;text-align:center;vertical-align:middle}
 .cmpTable thead th:first-child{text-align:left}
-.cmpTable thead small{color:rgba(255,255,255,.82);font-size:.8rem;font-weight:500}
+.cmpTable thead small{color:#83b6d1;font-size:.8rem;font-weight:500}
 .cmpBrand{display:inline-flex;justify-content:center}
-.cmpBrand img{width:128px;height:auto}
+.cmpBrand img{width:128px;height:auto;filter:brightness(0) invert(1)}
 .cmpTable tbody tr{border-top:1px solid #eceef1;transition:background-color .2s ease}
 .cmpTable tbody tr:first-child{border-top:0}
 .cmpTable tbody tr:hover{background:#f6faff}

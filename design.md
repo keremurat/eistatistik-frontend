@@ -1329,7 +1329,7 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   footer. Sabit fiyat veya doğrulanmamış başarı metriği üretilmez.
 - Ürün kanıtı `.demo-proof-grid` içinde bir büyük arayüz paneli ve dört kompakt işlev özeti taşır.
   **Karşılaştırma (`#karsilastirma`)** İstabot landing tablosunun uyarlamasıdır: ortalanmış başlık, beyaz
-  24px radius kap içinde semantik `<table>` (`.cmpTable`); `--blue` (#1775a9) başlık bandında “Özellik | beyaz
+  24px radius kap içinde semantik `<table>` (`.cmpTable`); `--navy` (#132b46) başlık bandında “Özellik | sistem kabuğundaki gibi tamamen beyaz (`brightness(0) invert(1)`)
   eistatistik logosu | Geleneksel (e-posta, WhatsApp, serbest çalışan)”. Satırlarda solda özellik adı, ortada
   yeşil (`#287a55`) değer + gri alt metin, sağda koyu gri değer + gri alt metin; zebra yok, ince ayraç ve
   hover'da açık mavi satır. 760px altında tablo yatay kayar. İki bölüm de beyaz/açık gri

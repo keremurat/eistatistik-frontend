@@ -743,7 +743,7 @@ export function HomeLanding() {
               <thead>
                 <tr>
                   <th scope="col">Özellik</th>
-                  <th scope="col"><span className={styles.cmpBrand}><Image src="/Beyaz e-istatistik.png" alt="" width={300} height={69} /><span className={styles.srOnly}>eistatistik</span></span></th>
+                  <th scope="col"><span className={styles.cmpBrand}><Image src="/Siyah e-istatistik.png" alt="" width={300} height={69} /><span className={styles.srOnly}>eistatistik</span></span></th>
                   <th scope="col">Geleneksel<br /><small>(e-posta, WhatsApp, serbest çalışan)</small></th>
                 </tr>
               </thead>
