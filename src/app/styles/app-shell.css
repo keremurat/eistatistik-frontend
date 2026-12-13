@@ -37,7 +37,7 @@
 .profile-logout-error { margin:.35rem .7rem .25rem; color:#a64f4f; font-size:.62rem; line-height:1.4; }
 .notification-menu-wrap { position:relative; }
 .icon-button.open { background:#eef3f5; color:var(--navy); }
-.notification-dropdown { width:min(344px,calc(100vw - 1.5rem)); position:absolute; z-index:60; top:calc(100% + 10px); right:0; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 18px 45px rgba(19,43,70,.16); animation:profile-menu-in .18s ease-out; }
+.notification-dropdown { width:min(344px,calc(var(--vw-full) - 1.5rem)); position:absolute; z-index:60; top:calc(100% + 10px); right:0; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 18px 45px rgba(19,43,70,.16); animation:profile-menu-in .18s ease-out; }
 .notification-dropdown-head { padding:.85rem .9rem; display:flex; align-items:center; justify-content:space-between; gap:.6rem; border-bottom:1px solid #e8eef1; }
 .notification-dropdown-head > div { display:flex; align-items:center; gap:.5rem; }
 .notification-dropdown-head strong { color:var(--navy); font-size:.74rem; }
@@ -72,7 +72,7 @@
   .topbar .profile-button { gap:.35rem; }
 }
 
-.customer-shell { height:100dvh; min-height:100dvh; display:flex; flex-direction:column; overflow:hidden; background:#132b46; }
+.customer-shell { height:var(--dvh-full); min-height:var(--dvh-full); display:flex; flex-direction:column; overflow:hidden; background:#132b46; }
 .customer-shell.dash-app { flex-direction:row; }
 .customer-shell.dash-app > main.admin-dash { margin:.85rem .85rem .85rem 0; }
 .dash-side { width:252px; flex:0 0 252px; min-height:0; padding:.9rem .7rem .75rem; display:flex; flex-direction:column; position:relative; z-index:30; overflow:visible; color:#fff; }
@@ -339,7 +339,7 @@
   .customer-shell .dashboard-home { --home-brief-height:168px; --home-section-gap:1rem; }
   .customer-shell .dashboard-home .daily-brief { height:var(--home-brief-height); min-height:0; padding-block:1.15rem; }
   .customer-shell .dashboard-home .focus-grid {
-    height:calc(100dvh - 64px - 5.1rem - var(--home-brief-height) - var(--home-section-gap));
+    height:calc(var(--dvh-full) - 64px - 5.1rem - var(--home-brief-height) - var(--home-section-gap));
     min-height:280px;
     margin-top:var(--home-section-gap);
   }
@@ -474,6 +474,16 @@
 .customer-shell .settings-scroll .settings-save:hover { background:#0d2137; }
 .customer-shell .settings-scroll .choice-field button { min-height:40px; border-radius:12px; }
 .customer-shell .settings-scroll .choice-field button.active { border-color:#132b46; background:#eaf4f8; color:#132b46; }
+
+/* 801–1280px: form solda, "Eklenen dosyalar" ve "Talep özeti" sağda alt alta. Yükseklik ekrana kilitlenmez;
+   hiçbir panel kırpılmaz, sayfa gerekirse kaydırılır (design.md §3.1). */
+@media (min-width:801px) and (max-width:1280px) {
+  .customer-shell > main.request-one-page { height:auto; overflow:auto; }
+  .customer-shell .request-one-layout { height:auto; grid-template-rows:auto minmax(0,1fr); align-items:start; }
+  .customer-shell .request-one-layout .request-one-form { grid-row:1 / span 2; height:auto; }
+  .customer-shell .request-one-layout .request-file-panel { grid-column:2; grid-row:1; max-height:none; overflow:visible; }
+  .customer-shell .request-one-layout .request-one-summary { grid-column:2; grid-row:2; max-height:none; overflow:visible; position:static; }
+}
 
 @media (min-width:1281px) {
   .customer-shell > main.request-one-page { display:flex; flex-direction:column; overflow:hidden; }

@@ -13,6 +13,7 @@ import { useToast } from "../../../components/ToastProvider";
 import { copyText } from "../../../utils/clipboard";
 import { useFavorites } from "../../FavoritesContext";
 import { saveOrderDiscount, saveOrderTask } from "../../orderActionData";
+import { cssRect } from "../../../../lib/uiZoom";
 
 type AdminSection = "overview" | "settings" | "items" | "pricing" | "payment" | "messages" | "proforma" | "results" | "analyst" | "delivery" | "notes" | "appointments";
 type IconName = "arrow" | "assign" | "back" | "card" | "chart" | "check" | "chevron" | "clock" | "cloudUp" | "copy" | "download" | "eye" | "file" | "invoice" | "link" | "list" | "message" | "note" | "package" | "percent" | "plus" | "search" | "settings" | "star" | "tag" | "upload" | "user" | "video" | "x";
@@ -959,7 +960,7 @@ function CustomDropdown({ value, onChange, options, placeholder = "Seçin…" }:
     return () => { document.removeEventListener("mousedown", h); document.removeEventListener("keydown", esc); };
   }, []);
   function openMenu() {
-    if (btnRef.current) { const r = btnRef.current.getBoundingClientRect(); setMenuPos({ top: r.bottom + 4, left: r.left, width: r.width }); }
+    if (btnRef.current) { const r = cssRect(btnRef.current); setMenuPos({ top: r.bottom + 4, left: r.left, width: r.width }); }
     setOpen((o) => !o);
   }
   return (
@@ -1004,7 +1005,7 @@ function AnalystDropdown({ value, onChange }: { value: string; onChange: (v: str
 
   function openMenu() {
     if (btnRef.current) {
-      const r = btnRef.current.getBoundingClientRect();
+      const r = cssRect(btnRef.current);
       setMenuPos({ top: r.bottom + 4, left: r.left, width: r.width });
     }
     setOpen((o) => !o);
@@ -1054,7 +1055,7 @@ function DateRangePicker({ value, onChange }: { value: { start: Date; end: Date 
 
   function openCalendar() {
     if (btnRef.current) {
-      const r = btnRef.current.getBoundingClientRect();
+      const r = cssRect(btnRef.current);
       setPopupPos({ top: r.bottom + 6, left: r.left, width: Math.max(310, r.width) });
     }
     setViewYear(value.start.getFullYear());

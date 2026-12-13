@@ -11,6 +11,7 @@ import { TimePicker } from "../../../components/TimePicker";
 import { readOrderTasks } from "../../orderActionData";
 import { useToast } from "../../../components/ToastProvider";
 import { basHarf, kisiAdi } from "../taskFormat";
+import { cssRect, cssViewport } from "../../../../lib/uiZoom";
 
 // ── Tipler ────────────────────────────────────────────────────────────────────
 type EtiketKey = "Acil" | "Arama Talebi" | "Önemli" | "Düşük Öncelikli" | "Hatırlatma";
@@ -126,8 +127,8 @@ function SimpleSelect({ id, value, onChange, options, placeholder = "Seçin" }: 
 
   function toggle() {
     if (!trigRef.current) return;
-    const r = trigRef.current.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - r.bottom - 8;
+    const r = cssRect(trigRef.current);
+    const spaceBelow = cssViewport().height - r.bottom - 8;
     const top = spaceBelow < panH ? r.top - panH - 4 : r.bottom + 4;
     setPos({ top, left: r.left, width: r.width });
     setOpen(o => !o);
@@ -202,7 +203,7 @@ function CardMenu({ onEdit, onArchive, onDelete }: {
 
   function toggle() {
     if (!btnRef.current) return;
-    const r = btnRef.current.getBoundingClientRect();
+    const r = cssRect(btnRef.current);
     setPos({ top: r.bottom + 4, left: r.right - 156 });
     setOpen(o => !o);
   }
@@ -497,13 +498,13 @@ export function TaskKanbanContent() {
   const [draggingId,   setDraggingId]   = useState<number | null>(null);
   const [dragOverPano, setDragOverPano] = useState<string | null>(null);
   const cardRefs = useRef<Map<number, HTMLElement>>(new Map());
-  const prevRects = useRef<Map<number, DOMRect>>(new Map());
+  const prevRects = useRef<Map<number, ReturnType<typeof cssRect>>>(new Map());
 
   // FLIP: kartların sırası değiştiğinde yeni konumlarına yumuşak kaysın
   useIsoLayoutEffect(() => {
     const refs = cardRefs.current;
-    const newRects = new Map<number, DOMRect>();
-    refs.forEach((el, id) => newRects.set(id, el.getBoundingClientRect()));
+    const newRects = new Map<number, ReturnType<typeof cssRect>>();
+    refs.forEach((el, id) => newRects.set(id, cssRect(el)));
     refs.forEach((el, id) => {
       const prev = prevRects.current.get(id);
       const next = newRects.get(id);

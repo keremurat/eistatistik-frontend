@@ -20,6 +20,10 @@ const inter = Inter({
   display: "swap",
 });
 
+// Ekran ölçeği (design.md §3.1): ≥1024px masaüstünde arayüz 1440×900 ölçüsüne göre orantılı küçülür (en az %80).
+// İlk boyamadan önce senkron çalışır; değer yalnızca `.app-shell` içeren uygulama ekranlarında kullanılır (tokens.css).
+const UI_SCALE_SCRIPT = `(function(){var d=document.documentElement;function f(){var w=window.innerWidth,h=window.innerHeight;var z=w<1024?1:Math.max(.8,Math.min(1,w/1440,h/900));d.style.setProperty("--ui-zoom",String(Math.round(z*1000)/1000));}f();window.addEventListener("resize",f);})();`;
+
 export const metadata: Metadata = {
   title: "eistatistik | Analiz, Eğitim ve Akademik Danışmanlık",
   description: "İstatistiksel analiz, akademik danışmanlık, uzman görüşmeleri ve eğitim süreçlerinizi tek çalışma alanından yönetin.",
@@ -31,7 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" className={`${inter.variable} h-full antialiased`}>
+    <html lang="tr" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: UI_SCALE_SCRIPT }} /></head>
       <body className="min-h-full flex flex-col"><ToastProvider><AccessProvider><RouteAccess /><AppBreadcrumbs />{children}</AccessProvider><IamxChatbot /></ToastProvider></body>
     </html>
   );

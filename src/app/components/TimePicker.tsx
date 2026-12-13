@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { cssRect, cssViewport } from "../../lib/uiZoom";
 
 const HOURS   = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
@@ -57,13 +58,13 @@ export function TimePicker({ id, value, onChange, placeholder = "SS:DD" }: TimeP
 
   function openPanel() {
     if (!inputRef.current) return;
-    const r   = inputRef.current.getBoundingClientRect();
+    const r   = cssRect(inputRef.current);
     const pad = 8;
-    const top = window.innerHeight - r.bottom - pad < PANEL_H
+    const top = cssViewport().height - r.bottom - pad < PANEL_H
       ? r.top - PANEL_H - 4
       : r.bottom + 6;
     // Paneli viewport içinde tut: sağ/sol kenardan taşmasın.
-    const maxLeft = Math.max(pad, window.innerWidth - PANEL_W - pad);
+    const maxLeft = Math.max(pad, cssViewport().width - PANEL_W - pad);
     const left = Math.min(Math.max(pad, r.left), maxLeft);
     setPos({ top, left });
     setOpen((o) => !o);

@@ -157,6 +157,24 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 
 ## 3. Uygulama iskeleti (her sayfada aynı)
 
+### 3.1 Ekran ölçeği — her ekranda her şey görünür
+
+Giriş yapılmış uygulama ekranları (`.app-shell` içeren her sayfa) **1440×900** tasarım ölçüsüne göre çizilir.
+Daha küçük masaüstü ekranlarda bölüm gizlemek ya da kırpmak yerine bütün arayüz orantılı küçülür:
+
+- Ölçek `min(1, genişlik/1440, yükseklik/900)`, alt sınır **0.8**; 1024px altındaki ekranlarda ölçek 1'dir ve
+  tablet/mobil kırılımları devreye girer. Örnek: 1366×768 → 0.853, 1280×720 → 0.8, 1920×1080 → 1.
+- `src/app/layout.tsx` içindeki satır içi betik değeri ilk boyamadan önce `--ui-zoom` olarak yazar; `tokens.css`
+  yalnızca `html:has(body .app-shell)` için `zoom` uygular. Landing ve giriş sayfaları ölçeklenmez.
+- Yakınlaştırılmış kökte viewport birimleri de küçülür. Uygulama CSS'inde tam ekran ölçüleri `100dvh/100svh/100vh/100vw`
+  yerine `var(--dvh-full)` / `--svh-full` / `--vh-full` / `--vw-full` ile yazılır.
+- JS ile konumlanan açılır paneller ölçüyü `src/lib/uiZoom.ts` üzerinden alır: `getBoundingClientRect()` yerine
+  `cssRect(el)`, `window.innerWidth/innerHeight` yerine `cssViewport()`. Kırılım (breakpoint) kontrolleri gerçek
+  piksel kullanmaya devam eder.
+- Ekrana kilitli (`height:calc(var(--svh-full) - …); overflow:hidden`) düzenler küçük ekranda içeriği kırpmamalıdır:
+  sığmayan düzen kilidi açar ve sayfa kaydırılır (ör. talep formu 801–1280px aralığında form + "Eklenen dosyalar" +
+  "Talep özeti" kilitsiz akar). Bir paneli küçük ekranda `display:none` ile gizlemek yasaktır.
+
 ### Yönetim mega menüsü
 
 - Yönetici üst barındaki `Sipariş Yönetimi`, `Eğitimler` ve `Yönetim` açılır menüleri tek görsel

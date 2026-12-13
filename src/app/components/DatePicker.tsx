@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { cssRect, cssViewport } from "../../lib/uiZoom";
 
 const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const DAYS   = ["Pt","Sa","Ça","Pe","Cu","Ct","Pz"];
@@ -26,14 +27,14 @@ export function DatePicker({ id, value, onChange, required, placeholder = "GG.AA
   const updatePosition = useCallback((choosePlacement = false) => {
     if (!inputRef.current) return;
 
-    const rect = inputRef.current.getBoundingClientRect();
+    const rect = cssRect(inputRef.current);
     const panelHeight = 290;
     const panelWidth = 272;
     const gap = 6;
     const viewportPadding = 8;
 
     if (choosePlacement) {
-      const spaceBelow = window.innerHeight - rect.bottom - viewportPadding;
+      const spaceBelow = cssViewport().height - rect.bottom - viewportPadding;
       const spaceAbove = rect.top - viewportPadding;
       placementRef.current = spaceBelow < panelHeight && spaceAbove > spaceBelow ? "above" : "below";
     }
@@ -41,7 +42,7 @@ export function DatePicker({ id, value, onChange, required, placeholder = "GG.AA
     const top = placementRef.current === "above"
       ? rect.top - panelHeight - gap
       : rect.bottom + gap;
-    const maxLeft = Math.max(viewportPadding, window.innerWidth - panelWidth - viewportPadding);
+    const maxLeft = Math.max(viewportPadding, cssViewport().width - panelWidth - viewportPadding);
     const left = Math.min(Math.max(viewportPadding, rect.left), maxLeft);
 
     setPos({ top, left });

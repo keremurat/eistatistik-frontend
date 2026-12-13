@@ -8,6 +8,7 @@ import { pickParam, useParamState, type PageSearchParams, type QueryValue } from
 import { AdminShell } from "../AdminShell";
 import { kisiAdi } from "../../lib/nameFormat";
 import { useFavorites } from "../FavoritesContext";
+import { cssRect, cssViewport } from "../../../lib/uiZoom";
 
 // ── Tipler ────────────────────────────────────────────────────────
 type IconName    = "arrow" | "file" | "plus" | "search" | "user";
@@ -385,10 +386,10 @@ function OrderContextMenu({ detailHref, isFavorite, isMessageClosed, onFavoriteT
     function update() {
       const btn = btnRef.current;
       if (!btn) return;
-      const r     = btn.getBoundingClientRect();
+      const r     = cssRect(btn);
       const menuH = menuRef.current?.offsetHeight ?? 460;
-      const top   = window.innerHeight - r.bottom - 8 < menuH ? r.top - menuH - 4 : r.bottom + 4;
-      setPos({ top, right: window.innerWidth - r.right });
+      const top   = cssViewport().height - r.bottom - 8 < menuH ? r.top - menuH - 4 : r.bottom + 4;
+      setPos({ top, right: cssViewport().width - r.right });
     }
     function onDown(e: MouseEvent) {
       if (btnRef.current?.contains(e.target as Node)) return;
@@ -409,10 +410,10 @@ function OrderContextMenu({ detailHref, isFavorite, isMessageClosed, onFavoriteT
 
   function toggle() {
     if (!btnRef.current) return;
-    const r      = btnRef.current.getBoundingClientRect();
+    const r      = cssRect(btnRef.current);
     const MENU_H = 460; // sabit tahmini yükseklik — flicker önler
-    const top    = window.innerHeight - r.bottom - 8 < MENU_H ? r.top - MENU_H - 4 : r.bottom + 4;
-    setPos({ top, right: window.innerWidth - r.right });
+    const top    = cssViewport().height - r.bottom - 8 < MENU_H ? r.top - MENU_H - 4 : r.bottom + 4;
+    setPos({ top, right: cssViewport().width - r.right });
     setOpen((o) => !o);
   }
 

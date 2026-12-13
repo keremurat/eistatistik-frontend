@@ -10,3 +10,19 @@
   --surface: #fff;
   --amber: #b66d2e;
 }
+
+/*
+ * Ekran ölçeği (design.md §3.1): giriş yapılmış uygulama ekranları 1440×900 tasarım ölçüsüne göre çizilir.
+ * Daha küçük masaüstü ekranlarda (≥1024px) bütün arayüz orantılı küçülür (en az %80); böylece dört kolonlu
+ * ekranlar dahil hiçbir bölüm kırpılmaz. `--ui-zoom` kök düzendeki satır içi betikle ilk boyamadan önce yazılır.
+ * Yakınlaştırılmış kökte viewport birimleri de küçüldüğünden tam yükseklik/genişlik gereken yerler
+ * `100dvh` yerine `var(--dvh-full)` (ve `--svh-full`, `--vh-full`, `--vw-full`) kullanır.
+ */
+:root {
+  --vz: 1;
+  --dvh-full: calc(100dvh / var(--vz));
+  --svh-full: calc(100svh / var(--vz));
+  --vh-full: calc(100vh / var(--vz));
+  --vw-full: calc(100vw / var(--vz));
+}
+html:has(body .app-shell) { zoom: var(--ui-zoom, 1); --vz: var(--ui-zoom, 1); }

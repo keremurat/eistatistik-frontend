@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { cssRect, cssViewport } from "../../lib/uiZoom";
 
 type TemplateScope = "order" | "education";
 
@@ -29,12 +30,12 @@ export function MessageTemplatePicker({ scope = "order", onSelect }: { scope?: T
   useEffect(() => {
     if (!open) return;
     const update = () => {
-      const rect = buttonRef.current?.getBoundingClientRect();
+      const rect = (buttonRef.current ? cssRect(buttonRef.current) : undefined);
       if (!rect) return;
-      const width = Math.min(340, window.innerWidth - 24);
+      const width = Math.min(340, cssViewport().width - 24);
       const menuHeight = menuRef.current?.offsetHeight ?? 280;
-      const top = window.innerHeight - rect.bottom < menuHeight ? Math.max(12, rect.top - menuHeight - 6) : rect.bottom + 6;
-      const left = Math.min(Math.max(12, rect.right - width), window.innerWidth - width - 12);
+      const top = cssViewport().height - rect.bottom < menuHeight ? Math.max(12, rect.top - menuHeight - 6) : rect.bottom + 6;
+      const left = Math.min(Math.max(12, rect.right - width), cssViewport().width - width - 12);
       setPosition({ top, left, width });
     };
     const close = (event: MouseEvent) => {

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AdminShell } from "../../AdminShell";
 import { SystemDropdown } from "../../../components/SystemDropdown";
+import { cssRect, cssViewport } from "../../../../lib/uiZoom";
 
 type EducationStatus = "pending" | "active" | "cancelled";
 type StatusFilter = "all" | EducationStatus;
@@ -73,11 +74,11 @@ function EducationMenu({ code, student, basePath, onAction }: { code: string; st
   useEffect(() => {
     if (!open) return;
     const update = () => {
-      const rect = buttonRef.current?.getBoundingClientRect();
+      const rect = (buttonRef.current ? cssRect(buttonRef.current) : undefined);
       if (!rect) return;
       const menuHeight = menuRef.current?.offsetHeight ?? 340;
-      const top = window.innerHeight - rect.bottom < menuHeight ? Math.max(8, rect.top - menuHeight - 5) : rect.bottom + 5;
-      setPos({ top, right: window.innerWidth - rect.right });
+      const top = cssViewport().height - rect.bottom < menuHeight ? Math.max(8, rect.top - menuHeight - 5) : rect.bottom + 5;
+      setPos({ top, right: cssViewport().width - rect.right });
     };
     const close = (event: MouseEvent) => {
       const node = event.target as Node;

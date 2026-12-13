@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { cssRect, cssViewport } from "../../lib/uiZoom";
 
 export type SystemDropdownOption = { value: string; label: string; image?: string };
 
@@ -43,14 +44,14 @@ export function SystemDropdown({ value, options, onChange, placeholder = "Seçin
     : options;
 
   const syncPosition = useCallback(() => {
-    const rect = triggerRef.current?.getBoundingClientRect();
+    const rect = (triggerRef.current ? cssRect(triggerRef.current) : undefined);
     if (!rect) return;
     // Aşağıda yeterli yer yoksa (ve yukarıda daha çok yer varsa) paneli yukarı doğru aç.
     const count = Math.max(1, searchable && search.trim() ? shown.length : options.length);
     const estimated = Math.min((searchable ? 44 : 8) + count * 34 + 8, 300);
-    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceBelow = cssViewport().height - rect.bottom;
     const up = spaceBelow < estimated + 8 && rect.top > spaceBelow;
-    setPosition({ up, top: rect.bottom + 4, bottom: window.innerHeight - rect.top + 4, left: rect.left, width: rect.width });
+    setPosition({ up, top: rect.bottom + 4, bottom: cssViewport().height - rect.top + 4, left: rect.left, width: rect.width });
   }, [options.length, search, searchable, shown.length]);
 
   useEffect(() => {

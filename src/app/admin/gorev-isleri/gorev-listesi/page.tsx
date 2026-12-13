@@ -8,6 +8,7 @@ import { TimePicker } from "../../../components/TimePicker";
 import { readOrderTasks } from "../../orderActionData";
 import { useToast } from "../../../components/ToastProvider";
 import { basHarf, kisiAdi } from "../taskFormat";
+import { cssRect, cssViewport } from "../../../../lib/uiZoom";
 
 // ── Tipler ────────────────────────────────────────────────────────────────────
 type EtiketKey = "Acil" | "Arama Talebi" | "Önemli" | "Düşük Öncelikli" | "Hatırlatma";
@@ -119,8 +120,8 @@ function SimpleSelect({ id, value, onChange, options, placeholder = "Seçin" }: 
 
   function toggle() {
     if (!trigRef.current) return;
-    const r = trigRef.current.getBoundingClientRect();
-    const top = window.innerHeight - r.bottom - 8 < panH ? r.top - panH - 4 : r.bottom + 4;
+    const r = cssRect(trigRef.current);
+    const top = cssViewport().height - r.bottom - 8 < panH ? r.top - panH - 4 : r.bottom + 4;
     setPos({ top, left: r.left, width: r.width });
     setOpen(o => !o);
   }
@@ -307,7 +308,7 @@ function RowMenu({ onEdit, onArchive, onDelete }: { onEdit: () => void; onArchiv
 
   function toggle() {
     if (!btnRef.current) return;
-    const r = btnRef.current.getBoundingClientRect();
+    const r = cssRect(btnRef.current);
     setPos({ top: r.bottom + 4, left: r.right - 156 });
     setOpen(o => !o);
   }
@@ -405,7 +406,7 @@ function TasiDropdown({ panolar, onPick, onClose, anchorRef }: {
 
   useEffect(() => {
     if (anchorRef.current) {
-      const r = anchorRef.current.getBoundingClientRect();
+      const r = cssRect(anchorRef.current);
       setPos({ top: r.bottom + 6, left: r.left });
     }
     function onDown(e: MouseEvent) {

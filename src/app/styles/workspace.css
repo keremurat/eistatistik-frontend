@@ -199,7 +199,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #69b9dc; outline-offset
     padding-block:clamp(1.25rem,3dvh,2.25rem);
   }
   .dashboard-home .focus-grid {
-    height:calc(100dvh - 72px - var(--home-top-space) - var(--home-brief-height) - var(--home-section-gap) - 12px);
+    height:calc(var(--dvh-full) - 72px - var(--home-top-space) - var(--home-brief-height) - var(--home-section-gap) - 12px);
     min-height:0;
     margin-top:var(--home-section-gap);
   }
@@ -571,7 +571,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #69b9dc; outline-offset
 .guidance-panel h2 { margin:0; font-size:.9rem; }.guidance-panel p:not(.eyebrow) { margin:.4rem 0 0; color:#adbfcd; font-size:.61rem; }
 .guidance-panel button,.guidance-panel > a { min-height:39px; padding:0 .75rem; display:flex; align-items:center; gap:.4rem; position:relative; z-index:1; border:0; border-radius:7px; background:#fff; color:var(--navy); font-size:.61rem; font-weight:800; white-space:nowrap; }
 .service-selection-page { padding-top:.45rem; }
-.service-selection-viewport { min-height:calc(100dvh - 72px - .45rem); display:flex; flex-direction:column; }
+.service-selection-viewport { min-height:calc(var(--dvh-full) - 72px - .45rem); display:flex; flex-direction:column; }
 .service-selection-viewport .service-grid { flex:1; grid-auto-rows:minmax(300px,1fr); margin-bottom:1rem; }
 .service-selection-hero { min-height:72px; padding:.65rem 0 .55rem; }
 
@@ -760,7 +760,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #69b9dc; outline-offset
 .request-one-page .request-note span { font-size:.62rem; }
 
 @media (min-width:801px) {
-  .request-one-page { height:calc(100svh - 72px); padding:.55rem 0 .75rem; overflow:hidden; }
+  .request-one-page { height:calc(var(--svh-full) - 72px); padding:.55rem 0 .75rem; overflow:hidden; }
   .request-one-page .request-back-row { min-height:24px; height:24px; }
   .request-one-hero { min-height:70px; height:70px; padding:.35rem 0 .65rem; }
   .request-one-hero h1 { font-size:clamp(1.75rem,2.5vw,2.45rem); }

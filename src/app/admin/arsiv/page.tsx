@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminShell } from "../AdminShell";
 import { kisiAdi } from "../../lib/nameFormat";
+import { cssRect, cssViewport } from "../../../lib/uiZoom";
 
 // ── Tipler ────────────────────────────────────────────────────────
 type IconName    = "arrow" | "archive" | "file" | "search" | "user";
@@ -274,10 +275,10 @@ function ArchiveContextMenu({
     function update() {
       const btn = btnRef.current;
       if (!btn) return;
-      const r     = btn.getBoundingClientRect();
+      const r     = cssRect(btn);
       const menuH = menuRef.current?.offsetHeight ?? 220;
-      const top   = window.innerHeight - r.bottom - 8 < menuH ? r.top - menuH - 4 : r.bottom + 4;
-      setPos({ top, right: window.innerWidth - r.right });
+      const top   = cssViewport().height - r.bottom - 8 < menuH ? r.top - menuH - 4 : r.bottom + 4;
+      setPos({ top, right: cssViewport().width - r.right });
     }
     function onDown(e: MouseEvent) {
       if (btnRef.current?.contains(e.target as Node)) return;
@@ -298,10 +299,10 @@ function ArchiveContextMenu({
 
   function toggle() {
     if (!btnRef.current) return;
-    const r      = btnRef.current.getBoundingClientRect();
+    const r      = cssRect(btnRef.current);
     const MENU_H = 270;
-    const top    = window.innerHeight - r.bottom - 8 < MENU_H ? r.top - MENU_H - 4 : r.bottom + 4;
-    setPos({ top, right: window.innerWidth - r.right });
+    const top    = cssViewport().height - r.bottom - 8 < MENU_H ? r.top - MENU_H - 4 : r.bottom + 4;
+    setPos({ top, right: cssViewport().width - r.right });
     setOpen((o) => !o);
   }
 
