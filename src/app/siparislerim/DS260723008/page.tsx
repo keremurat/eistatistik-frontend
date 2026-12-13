@@ -159,8 +159,9 @@ function PanelHeading({ eyebrow, title, description }: { eyebrow: string; title:
 function Overview({ onPayment }: { onPayment: () => void }) {
   const priceVisible = useFeature("price_visibility");
   const steps = [
-    ["Talep oluşturuldu", "23 Tem · 23:11", "done"], ["Teklif hazırlandı", "24 Tem · 09:18", "current"],
-    ["Ödeme", "Bekleniyor", ""], ["Analiz", "Sırada", ""], ["Teslim", "Planlandı", ""],
+    // Tamamlanan her adımın altında gerçekleştiği tarih ve saat (design.md §5); sıradaki adımlar bekleme durumunu gösterir.
+    ["Talep oluşturuldu", "23 Tem · 23:11", "done"], ["Teklif hazırlandı", "24 Tem · 09:18", "done"],
+    ["Ödeme", "Bekleniyor", "current"], ["Analiz", "Sırada", ""], ["Teslim", "Planlandı", ""],
   ];
   return <div className="detail-stack">
     <section className="overview-status">

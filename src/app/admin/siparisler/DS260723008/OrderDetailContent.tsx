@@ -119,13 +119,15 @@ const adminSidebarItems = sidebarItems;
 const analystSidebarItems = sidebarItems.filter((item) => ["overview", "items", "messages", "results", "delivery", "notes", "appointments"].includes(item.key));
 const staffSidebarItems = sidebarItems.filter((item) => item.key !== "settings");
 
+// Süreç adımları (design.md §5): tamamlanan ve süren her adımın altında gerçekleştiği tarih ve saat yazar;
+// henüz gelmemiş adımda bekleme durumu ya da planlanan tarih gösterilir.
 const timelineSteps = [
-  { label: "Sipariş Verildi",  sub: "31.07.2026 14:34", state: "done"    as const },
-  { label: "Ücret Belirlendi", sub: "",                  state: "done"    as const },
-  { label: "Ödeme Yapıldı",   sub: "",                  state: "done"    as const },
-  { label: "Yapılıyor",       sub: "",                  state: "current" as const },
-  { label: "Yapıldı",         sub: "",                  state: ""        as const },
-  { label: "Teslim Edildi",   sub: "06.08.2026",        state: ""        as const },
+  { label: "Sipariş Verildi",  sub: "31 Tem · 09:02",          state: "done"    as const },
+  { label: "Ücret Belirlendi", sub: "31 Tem · 09:18",          state: "done"    as const },
+  { label: "Ödeme Yapıldı",   sub: "31 Tem · 11:40",          state: "done"    as const },
+  { label: "Yapılıyor",       sub: "1 Ağu · 10:05",           state: "current" as const },
+  { label: "Yapıldı",         sub: "Bekleniyor",              state: ""        as const },
+  { label: "Teslim Edildi",   sub: "Planlanan · 6 Ağu",       state: ""        as const },
 ];
 
 const assigneeOptions = [

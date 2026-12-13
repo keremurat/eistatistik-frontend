@@ -544,7 +544,9 @@ sonrası `extra`). Sidebar öğesi bildirim rozetini `<i>1</i>` ile gösterir (a
 Birden çok panel dikeyde `.detail-stack` (gap:1rem) ile dizilir.
 
 **Tekrar eden panel içerik kalıpları:**
-- **Süreç zaman çizelgesi:** `.detail-timeline` → adımlar `done` / `current` / (boş) durumlu.
+- **Süreç zaman çizelgesi:** `.detail-timeline` → adımlar `done` / `current` / (boş) durumlu. Tamamlanan (`done`)
+  ve süren (`current`) her adımın altında o adımın gerçekleştiği tarih ve saat `gün Ay · SS:DD` biçiminde yazar
+  (ör. "31 Tem · 09:18"); henüz gelmemiş adımda "Bekleniyor" / "Sırada" ya da "Planlanan · 6 Ağu" yazar. Boş bırakılmaz.
 - **Bilgi listesi:** `<dl className="detail-facts">` → `dt`/`dd` çiftleri; kritik değer `dd.warning`.
 - **Kilitli durum** (ödeme öncesi teslim/fatura): `.locked-panel` içinde `.locked-state`
   (ikon + h3 + açıklama + "Ödemeye git" butonu). Kompakt varyant `.locked-state.compact`.
