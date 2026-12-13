@@ -1297,6 +1297,10 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   hareket azaltma tercihinde elle kaydırılabilir statik listeye döner. 900px altında tek kolon.
 - **SSS**: açık kartta soru satırının alt köşeleri düzleşir, cevap paneliyle tek beyaz kart oluşturur;
   bölüm açık gri zemindedir (yorumlar beyaz) ki ardışık bölümler ayrışsın.
+- **Renk birliği (ZORUNLU):** Landing ve tanıtım sayfaları giriş sonrası sistemle aynı paleti kullanır.
+  Dolu birincil butonlar ve öne çıkan koyu kartlar (`HomeCta` paneli dahil) `--navy` #132b46, hover `--navy-deep`
+  #0d2137; vurgu metni, ikon, çubuk ve tablo başlık bandı `--blue` #1775a9; açık vurgu zemini `--blue-soft`
+  #eaf4f8; koyu zeminde açık etiket #83b6d1. İstabot'un açık mavisi (#489cea ve türevleri) kullanılmaz.
 - Demo, aynı marka ailesindeki İstabot landing sayfasının açık ve ürün-odaklı kompozisyonunu
   eistatistik'e uyarlar: opak beyaz üst bar, çok açık `--canvas` hero yüzeyi, `--navy` ana metin,
   `--blue` vurgu ve beyaz ürün çerçeveleri kullanılır. Yeni bir ikinci vurgu rengi veya mor “AI
@@ -1325,7 +1329,7 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   footer. Sabit fiyat veya doğrulanmamış başarı metriği üretilmez.
 - Ürün kanıtı `.demo-proof-grid` içinde bir büyük arayüz paneli ve dört kompakt işlev özeti taşır.
   **Karşılaştırma (`#karsilastirma`)** İstabot landing tablosunun uyarlamasıdır: ortalanmış başlık, beyaz
-  24px radius kap içinde semantik `<table>` (`.cmpTable`); `#489cea` başlık bandında “Özellik | beyaz
+  24px radius kap içinde semantik `<table>` (`.cmpTable`); `--blue` (#1775a9) başlık bandında “Özellik | beyaz
   eistatistik logosu | Geleneksel (e-posta, WhatsApp, serbest çalışan)”. Satırlarda solda özellik adı, ortada
   yeşil (`#287a55`) değer + gri alt metin, sağda koyu gri değer + gri alt metin; zebra yok, ince ayraç ve
   hover'da açık mavi satır. 760px altında tablo yatay kayar. İki bölüm de beyaz/açık gri
