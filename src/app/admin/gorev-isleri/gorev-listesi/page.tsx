@@ -1,79 +1,20 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { AdminShell } from "../../AdminShell";
 import { DatePicker } from "../../../components/DatePicker";
 import { TimePicker } from "../../../components/TimePicker";
-import { readOrderTasks } from "../../orderActionData";
 import { useToast } from "../../../components/ToastProvider";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { basHarf, kisiAdi } from "../taskFormat";
 import { cssRect, cssViewport } from "../../../../lib/uiZoom";
+import { useResource } from "@/lib/api/useResource";
+import { archiveTask, bulkUpdateTasks, createTask, createTaskBoard, deleteTask, demoTaskAssignees, demoTaskBoards, demoTaskList, listTaskAssignees, listTaskBoards, listTasks, updateTask, type TaskAssignee } from "@/lib/api/tasks";
+import { assigneeOptions, ETIKET_CLS, ETIKET_LIST, toGorev, toPano, toTaskInput, type EtiketKey, type Gorev, type GorevForm, type Pano, type YapilanItem } from "../taskView";
 
-// ── Tipler ────────────────────────────────────────────────────────────────────
-type EtiketKey = "Acil" | "Arama Talebi" | "Önemli" | "Düşük Öncelikli" | "Hatırlatma";
-
-interface YapilanItem { id: number; metin: string; tamamlandi: boolean; }
-interface Gorev {
-  id: number; baslik: string; pano: string; etiket: EtiketKey;
-  tarih: string; siparisKodu?: string; musteriAdi?: string; musteriTel?: string;
-  aciklama: string; atanan: string; yapilanlar: YapilanItem[];
-}
-interface Pano { key: string; baslik: string; sira: number; }
-
-// ── Atanabilir kullanıcılar ───────────────────────────────────────────────────
-interface AtanabilirKullanici { value: string; label: string; rol: "Admin" | "Analist" | "Asistan"; }
-const ATANABILIR: AtanabilirKullanici[] = [
-  { value: "KEREM MURAT",          label: "Kerem Murat",          rol: "Admin"   },
-  { value: "NACİ YILMAZ",           label: "Naci Yılmaz",           rol: "Analist" },
-  { value: "SÜMEYYE İNAN",         label: "Sümeyye İnan",         rol: "Analist" },
-  { value: "MEHMET MEŞE",          label: "Mehmet Meşe",          rol: "Analist" },
-  { value: "ALİHSAN ŞÜKÜR",        label: "Alihsan Şükür",        rol: "Analist" },
-  { value: "eistatistik ANALİZÖR", label: "eistatistik Analizör", rol: "Analist" },
-  { value: "EMRE KAYA",            label: "Emre Kaya",            rol: "Asistan" },
-  { value: "DİLARA YILMAZ",        label: "Dilara Yılmaz",        rol: "Asistan" },
-];
-const ROL_RENK: Record<AtanabilirKullanici["rol"], { bg: string; color: string }> = {
-  Admin:   { bg: "#fff3f2", color: "#c85a51" },
-  Analist: { bg: "var(--blue-soft)", color: "var(--blue)" },
-  Asistan: { bg: "#f0faf6", color: "#287a55" },
-};
-
-// ── Etiket ────────────────────────────────────────────────────────────────────
-const ETIKET_CLS: Record<EtiketKey, string> = {
-  "Acil":            "gorev-etiket gorev-etiket-acil",
-  "Arama Talebi":    "gorev-etiket gorev-etiket-aramatalebi",
-  "Önemli":          "gorev-etiket gorev-etiket-onemli",
-  "Düşük Öncelikli": "gorev-etiket gorev-etiket-dusuk",
-  "Hatırlatma":      "gorev-etiket gorev-etiket-hatirlatma",
-};
-const ETIKET_LIST: EtiketKey[] = ["Acil", "Arama Talebi", "Önemli", "Düşük Öncelikli", "Hatırlatma"];
-
-// ── Mock veri ─────────────────────────────────────────────────────────────────
-const INIT_PANOLAR: Pano[] = [
-  { key: "yapilacaklar", baslik: "Yapılacaklar", sira: 1 },
-  { key: "yapiliyor",    baslik: "Yapılıyor",    sira: 2 },
-  { key: "yapildi",      baslik: "Yapıldı",      sira: 3 },
-];
-
-let _nextId = 200;
-const INIT_GOREVLER: Gorev[] = [
-  { id: 1,  baslik: "EĞİTİM",                    pano: "yapilacaklar", etiket: "Hatırlatma",    tarih: "03.07.2026 15:26", aciklama: "Hocam müsait olduğunuzda MODÜL 17 ve 18 eğitimleri offline olarak sisteme yükleyebilir misiniz?", atanan: "NACİ YILMAZ", yapilanlar: [] },
-  { id: 2,  baslik: "BİLGİLENDİRME",             pano: "yapilacaklar", etiket: "Acil",          tarih: "13.07.2026 16:30", siparisKodu: "SA251007010", musteriAdi: "PELİN UYSAL", musteriTel: "555 957 52 88", aciklama: "Ek analiz ödemeyini yapınca yazışması kapandı, geldiğinde bakabilir misiniz? ***TESLİMAT TARİHİ 4 AĞUSTOS SALI", atanan: "MEHMET MEŞE", yapilanlar: [] },
-  { id: 3,  baslik: "Teslimat",                   pano: "yapilacaklar", etiket: "Acil",          tarih: "21.07.2026 16:57", siparisKodu: "SA260708001", musteriAdi: "KAAN NALBANT",   musteriTel: "555 830 01 23", aciklama: "Teslimat tarihi 31 Temmuz cuma, pazartesi online görüşme ile birlikte teslim edilecek.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
-  { id: 4,  baslik: "Ek analiz teslim",           pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 10:28", siparisKodu: "SA260715003", musteriAdi: "CEREN AKIN",           musteriTel: "555 092 55 34", aciklama: "İlave istatistik raporu hazırlanacak.", atanan: "ALİHSAN ŞÜKÜR", yapilanlar: [] },
-  { id: 5,  baslik: "Ek analiz teslim",           pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 11:48", siparisKodu: "SA260718002", musteriAdi: "YAĞMUR DEMİRTAŞ",         musteriTel: "555 280 11 37", aciklama: "Teslim zamanı yaklaşıyor, kontrol edilecek.", atanan: "RABİA AKTAŞ", yapilanlar: [] },
-  { id: 6,  baslik: "Teslimat",                   pano: "yapilacaklar", etiket: "Acil",          tarih: "30.07.2026 17:40", siparisKodu: "SA260720001", musteriAdi: "NAZLI NALBANT",    musteriTel: "555 936 85 46", aciklama: "", atanan: "ESRA ÖZTÜRK", yapilanlar: [] },
-  { id: 7,  baslik: "ANALİZ TESLİMİ",            pano: "yapilacaklar", etiket: "Acil",          tarih: "31.07.2026 09:56", siparisKodu: "SA260722003", musteriAdi: "MELİS DUMAN",   musteriTel: "555 827 28 66", aciklama: "", atanan: "NACİ YILMAZ", yapilanlar: [] },
-  { id: 8,  baslik: "İNCELEME",                  pano: "yapilacaklar", etiket: "Acil",          tarih: "31.07.2026 10:04", siparisKodu: "SA260723001", musteriAdi: "KORAY PINAR",          musteriTel: "555 956 08 67", aciklama: "Rapor verisi kontrol edilecek.", atanan: "NACİ YILMAZ", yapilanlar: [] },
-  { id: 9,  baslik: "HATIRLATMA",                 pano: "yapiliyor",    etiket: "Arama Talebi",  tarih: "08.06.2026 16:45", musteriAdi: "OZAN RONA",             musteriTel: "555 850 29 88", aciklama: "DÜZCE ÜNİ. Tıbbi Biyokimya Eylül başında webinar için aranacak.", atanan: "SÜMEYYE İNAN", yapilanlar: [] },
-  { id: 10, baslik: "Ek Analiz Ücreti Verilecek", pano: "yapiliyor",    etiket: "Önemli",        tarih: "31.07.2026 09:28", siparisKodu: "SA260301001", musteriAdi: "TOLGA UYSAL",            musteriTel: "555 981 40 77", aciklama: "Ek analiz ücret bilgisi verildi 9600 TL.", atanan: "NACİ YILMAZ", yapilanlar: [] },
-  { id: 11, baslik: "Rapor teslim",               pano: "yapildi",      etiket: "Acil",          tarih: "27.07.2026 14:27", siparisKodu: "SA260720005", musteriAdi: "ECE MERTER", musteriTel: "555 701 49 27", aciklama: "", atanan: "KAAN KARAKAYA", yapilanlar: [] },
-  { id: 12, baslik: "Hatırlatma",                 pano: "yapildi",      etiket: "Hatırlatma",    tarih: "28.07.2026 11:10", musteriAdi: "CEREN ŞAHİN",              musteriTel: "555 964 67 14", aciklama: "Cumartesi görüşme yapıldı.", atanan: "FATİH AKAR", yapilanlar: [] },
-  { id: 13, baslik: "IDP ek analiz teslim",       pano: "yapildi",      etiket: "Acil",          tarih: "30.07.2026 14:11", siparisKodu: "SA260728001", musteriAdi: "DORUK COŞKUN",    musteriTel: "555 453 55 47", aciklama: "", atanan: "RABİA AKTAŞ", yapilanlar: [] },
-  { id: 14, baslik: "Sipariş Teslimi",            pano: "yapildi",      etiket: "Acil",          tarih: "31.07.2026 18:13", siparisKodu: "SA260730002", musteriAdi: "SENA RONA",         musteriTel: "555 690 81 78", aciklama: "Hocam ödeme gelince teslim yapılacak.", atanan: "NACİ YILMAZ", yapilanlar: [] },
-  { id: 15, baslik: "EK ANALİZ YAPILACAK",       pano: "yapildi",      etiket: "Düşük Öncelikli", tarih: "01.08.2026 09:28", siparisKodu: "SA260801001", musteriAdi: "SİNAN BİLGİN",         musteriTel: "555 235 50 41", aciklama: "", atanan: "NACİ YILMAZ", yapilanlar: [] },
-];
+// Geçici kimlikler: sunucu cevabı gelene kadar iyimser eklenen kart/pano.
+let _tempId = 0;
 
 // ── İkon ─────────────────────────────────────────────────────────────────────
 type IName = "folder" | "plus" | "x" | "dots" | "trash" | "edit" | "archive" | "check" | "chevron" | "move" | "search";
@@ -159,9 +100,9 @@ function SimpleSelect({ id, value, onChange, options, placeholder = "Seçin" }: 
 }
 
 // ── Görev modalı (ekle + düzenle) ────────────────────────────────────────────
-function GorevModal({ panolar, initial, onClose, onSave }: {
-  panolar: Pano[]; initial?: Gorev; onClose: () => void;
-  onSave: (g: Omit<Gorev, "id"> & { id?: number }) => void;
+function GorevModal({ panolar, assignees, initial, onClose, onSave }: {
+  panolar: Pano[]; assignees: TaskAssignee[]; initial?: Gorev; onClose: () => void;
+  onSave: (g: GorevForm) => void;
 }) {
   const toast = useToast();
   const isEdit = !!initial;
@@ -170,7 +111,7 @@ function GorevModal({ panolar, initial, onClose, onSave }: {
 
   const [baslik,     setBaslik]     = useState(initial?.baslik ?? "");
   const [pano,       setPano]       = useState(initial?.pano ?? panolar[0]?.key ?? "");
-  const [atanan,     setAtanan]     = useState(initial?.atanan ?? ATANABILIR[0].value);
+  const [atanan,     setAtanan]     = useState(initial ? (initial.atananId != null ? String(initial.atananId) : "") : String(assignees[0]?.id ?? ""));
   const [tarih,      setTarih]      = useState(init.t);
   const [saat,       setSaat]       = useState(init.s);
   const [etiket,     setEtiket]     = useState<EtiketKey>((initial?.etiket as EtiketKey) ?? ETIKET_LIST[0]);
@@ -182,7 +123,9 @@ function GorevModal({ panolar, initial, onClose, onSave }: {
     const tarihStr = [tarih, saat].filter(Boolean).join(" ");
     onSave({
       ...(isEdit ? { id: initial!.id, siparisKodu: initial!.siparisKodu, musteriAdi: initial!.musteriAdi, musteriTel: initial!.musteriTel } : {}),
-      baslik: baslik.trim(), pano, etiket, atanan,
+      baslik: baslik.trim(), pano, etiket,
+      atanan: assignees.find(k => String(k.id) === atanan)?.name ?? initial?.atanan ?? "",
+      atananId: atanan ? Number(atanan) : null,
       tarih: tarihStr || new Date().toLocaleDateString("tr-TR"),
       aciklama: aciklama.trim(),
       yapilanlar: yapilanlar.filter(y => y.metin.trim()),
@@ -193,7 +136,7 @@ function GorevModal({ panolar, initial, onClose, onSave }: {
 
   const panoOptions   = panolar.map(p => ({ value: p.key, label: p.baslik }));
   const etiketOptions = ETIKET_LIST.map(e => ({ value: e, label: e }));
-  const atananOptions = ATANABILIR.map(k => ({ value: k.value, label: k.label, meta: k.rol, metaBg: ROL_RENK[k.rol].bg, metaColor: ROL_RENK[k.rol].color }));
+  const atananOptions = assigneeOptions(assignees);
 
   return (
     <div className="admin-modal-backdrop" role="presentation" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -254,7 +197,7 @@ function PanoEkleModal({ onClose, onSave, mevcutSira }: {
 
   function handleSave() {
     if (!baslik.trim()) return;
-    onSave({ baslik: baslik.trim().toUpperCase(), sira: parseInt(sira) || mevcutSira + 1 });
+    onSave({ baslik: baslik.trim().toUpperCase(), sira: parseInt(sira) || mevcutSira + 1, aciklama: aciklama.trim() || undefined });
     toast.success("Pano oluşturuldu.");
     onClose();
   }
@@ -436,8 +379,15 @@ function TasiDropdown({ panolar, onPick, onClose, anchorRef }: {
 
 // ── Ana sayfa ─────────────────────────────────────────────────────────────────
 export function TaskBoardContent() {
-  const [panolar,      setPanolar]      = useState<Pano[]>(INIT_PANOLAR);
-  const [gorevler,     setGorevler]     = useState<Gorev[]>(INIT_GOREVLER);
+  const toast = useToast();
+  const boardsState    = useResource(() => listTaskBoards().then(items => items.map(toPano)), [], { demoInitial: () => demoTaskBoards().map(toPano) });
+  const tasksState     = useResource(() => listTasks().then(items => items.map(toGorev)), [], { demoInitial: () => demoTaskList().map(toGorev) });
+  const assigneesState = useResource(() => listTaskAssignees(), [], { demoInitial: demoTaskAssignees });
+  const panolar   = useMemo(() => boardsState.data ?? [], [boardsState.data]);
+  const gorevler  = useMemo(() => tasksState.data ?? [], [tasksState.data]);
+  const assignees = assigneesState.data ?? [];
+  const setPanolar  = (update: (prev: Pano[]) => Pano[]) => boardsState.setData(current => update(current ?? []));
+  const setGorevler = (update: (prev: Gorev[]) => Gorev[]) => tasksState.setData(current => update(current ?? []));
   const [selected,     setSelected]     = useState<Set<number>>(new Set());
   const [gorevModal,   setGorevModal]   = useState(false);
   const [editingGorev, setEditingGorev] = useState<Gorev | null>(null);
@@ -445,12 +395,6 @@ export function TaskBoardContent() {
   const [tasiOpen,     setTasiOpen]     = useState(false);
   const [arama,        setArama]        = useState("");
   const tasiRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const saved = readOrderTasks().map((task, index): Gorev => ({ id: -(index + 1), baslik: task.title, pano: "yapilacaklar", etiket: "Önemli", tarih: task.dueDate, siparisKodu: task.orderCode, aciklama: task.description, atanan: task.assignee, yapilanlar: [] }));
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- hesap bazlı tarayıcı kayıtları hydration sonrasında yüklenir
-    setGorevler([...saved, ...INIT_GOREVLER]);
-  }, []);
 
   const maxSira    = panolar.reduce((m, p) => Math.max(m, p.sira), 0);
   const selCount   = selected.size;
@@ -468,36 +412,58 @@ export function TaskBoardContent() {
     setSelected(prev => { const n = new Set(prev); if (check) n.add(id); else n.delete(id); return n; });
   }
 
-  function addGorev(g: Omit<Gorev, "id"> & { id?: number }) {
-    setGorevler(prev => [{ id: ++_nextId, ...g } as Gorev, ...prev]);
+  // İşlem başarısızsa sunucudaki son hâl yeniden alınır ve kullanıcı bilgilendirilir.
+  function failed(reason: unknown) {
+    toast.error(reason instanceof Error ? reason.message : "İşlem tamamlanamadı.");
+    tasksState.reload();
+    boardsState.reload();
   }
 
-  function updateGorev(g: Omit<Gorev, "id"> & { id?: number }) {
+  function addGorev(g: GorevForm) {
+    const tempId = --_tempId;
+    setGorevler(prev => [{ ...g, id: tempId, arsivTarihi: "" }, ...prev]);
+    createTask(toTaskInput(g))
+      .then(task => setGorevler(prev => prev.map(e => e.id === tempId ? toGorev(task) : e)))
+      .catch(failed);
+  }
+
+  function updateGorev(g: GorevForm) {
     setGorevler(prev => prev.map(e => e.id === g.id ? { ...e, ...g } as Gorev : e));
+    if (g.id != null) updateTask(g.id, toTaskInput(g)).catch(failed);
   }
 
   function archiveOne(id: number) {
     setGorevler(prev => prev.filter(g => g.id !== id));
     setSelected(prev => { const n = new Set(prev); n.delete(id); return n; });
+    archiveTask(id).catch(failed);
   }
 
   function archiveSelected() {
+    const ids = [...selected];
     setGorevler(prev => prev.filter(g => !selected.has(g.id)));
     setSelected(new Set());
+    bulkUpdateTasks({ ids, action: "archive" }).catch(failed);
   }
 
   function deleteOne(id: number) {
     setGorevler(prev => prev.filter(g => g.id !== id));
     setSelected(prev => { const n = new Set(prev); n.delete(id); return n; });
+    deleteTask(id).catch(failed);
   }
 
   function moveSelected(panoKey: string) {
+    const ids = [...selected];
     setGorevler(prev => prev.map(g => selected.has(g.id) ? { ...g, pano: panoKey } : g));
     setSelected(new Set());
+    bulkUpdateTasks({ ids, action: "move", boardKey: panoKey }).catch(failed);
   }
 
   function addPano(p: Omit<Pano, "key">) {
-    setPanolar(prev => [...prev, { key: `pano-${Date.now()}`, ...p }]);
+    const key = `pano-tmp-${--_tempId}`;
+    setPanolar(prev => [...prev, { key, ...p }]);
+    createTaskBoard({ title: p.baslik, position: p.sira, description: p.aciklama })
+      .then(board => setPanolar(prev => prev.map(e => e.key === key ? toPano(board) : e)))
+      .catch(failed);
   }
 
   const sorted = [...panolar].sort((a, b) => a.sira - b.sira);
@@ -548,6 +514,7 @@ export function TaskBoardContent() {
           </div>
         </section>
 
+        <ResourceStatus state={tasksState} label="Görevler" />
         {/* Bölümler */}
         {sorted.map(pano => {
           const cards = gorevlerFiltreli.filter(g => g.pano === pano.key);
@@ -569,11 +536,11 @@ export function TaskBoardContent() {
       </div>
 
       {gorevModal && (
-        <GorevModal panolar={panolar} onClose={() => setGorevModal(false)}
+        <GorevModal panolar={panolar} assignees={assignees} onClose={() => setGorevModal(false)}
           onSave={g => { addGorev(g); setGorevModal(false); }} />
       )}
       {editingGorev && (
-        <GorevModal panolar={panolar} initial={editingGorev} onClose={() => setEditingGorev(null)}
+        <GorevModal panolar={panolar} assignees={assignees} initial={editingGorev} onClose={() => setEditingGorev(null)}
           onSave={g => { updateGorev(g); setEditingGorev(null); }} />
       )}
       {panoModal && (

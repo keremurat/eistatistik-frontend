@@ -5,21 +5,11 @@ import { AdminShell } from "../AdminShell";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { createAccountingEntry, demoAccountingUserList, listAccountingUsers } from "@/lib/api/accounting";
+import { useResource } from "@/lib/api/useResource";
 
 const DIRECTIONS = ["Gelen", "Giden"];
 
-const USERS = [
-  "KEREM MURAT",
-  "NACİ YILMAZ",
-  "SÜMEYYE İNAN",
-  "MEHMET MEŞE",
-  "ALİHSAN ŞÜKÜR",
-  "eistatistik ANALİZÖR",
-  "EMRE KAYA",
-  "DİLARA YILMAZ",
-  "ESRA ÖZTÜRK",
-  "NAZLI AYDEMİR",
-];
 
 const ICONS = {
   currency: "currency",
@@ -53,21 +43,40 @@ export default function ProjeMuhasebesiPage() {
   const toast = useToast();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const usersState = useResource(() => listAccountingUsers(), [], { demoInitial: demoAccountingUserList });
+  const users = usersState.data ?? [];
+  const selectedUser = users.find((item) => String(item.id) === form.kullaniciAdi);
 
   function set(key: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
     setError("");
   }
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Number(form.tutar);
     if (!form.projeAdi.trim() || !form.islemTipi || !form.tutar.trim() || !Number.isFinite(amount) || amount < 0 || !form.kullaniciAdi) {
       setError("Proje adı, işlem tipi, tutar ve kullanıcı zorunludur.");
       return;
     }
-    toast.success("Muhasebe kaydı oluşturuldu.");
-    setForm(EMPTY);
+    setSaving(true);
+    try {
+      await createAccountingEntry({
+        projectName: form.projeAdi.trim(),
+        direction: form.islemTipi === "Gelen" ? "incoming" : "outgoing",
+        unit: form.birim.trim(),
+        amount: { amount: amount.toFixed(2), currency: "TRY" },
+        userId: Number(form.kullaniciAdi),
+        orderCode: form.siparis.trim() || null,
+      });
+      toast.success("Muhasebe kaydı oluşturuldu.");
+      setForm(EMPTY);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Muhasebe kaydı oluşturulamadı.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const directionClass = form.islemTipi === "Gelen" || form.islemTipi === "Giden" ? form.islemTipi.toLowerCase() : "quiet";
@@ -106,7 +115,7 @@ export default function ProjeMuhasebesiPage() {
               </label>
               <label className="stype-field">
                 <span>Kullanıcı adı</span>
-                <SystemDropdown value={form.kullaniciAdi} onChange={(value) => set("kullaniciAdi", value)} placeholder="Kullanıcı seçin" ariaLabel="Kullanıcı adı" searchable searchPlaceholder="Kullanıcı ara…" options={USERS.map((item) => ({ value: item, label: item }))} />
+                <SystemDropdown value={form.kullaniciAdi} onChange={(value) => set("kullaniciAdi", value)} placeholder="Kullanıcı seçin" ariaLabel="Kullanıcı adı" searchable searchPlaceholder="Kullanıcı ara…" options={users.map((item) => ({ value: String(item.id), label: item.name }))} />
               </label>
             </div>
             <label className="stype-field">
@@ -123,11 +132,11 @@ export default function ProjeMuhasebesiPage() {
             <dl className="acct-rows">
               <div><dt>Proje</dt><dd>{form.projeAdi.trim() || "Proje adı"}</dd></div>
               <div><dt>Birim</dt><dd>{form.birim.trim() || "—"}</dd></div>
-              <div><dt>Kullanıcı</dt><dd>{form.kullaniciAdi || "Seçilmedi"}</dd></div>
+              <div><dt>Kullanıcı</dt><dd>{selectedUser?.name || "Seçilmedi"}</dd></div>
               <div><dt>Sipariş</dt><dd>{form.siparis.trim() || "—"}</dd></div>
             </dl>
-            {error && <p className="acct-error" role="alert">{error}</p>}
-            <button className="fav-save" type="submit">Kaydı oluştur</button>
+            {(error || usersState.error) && <p className="acct-error" role="alert">{error || usersState.error?.message}</p>}
+            <button className="fav-save" type="submit" disabled={saving}>Kaydı oluştur</button>
           </aside>
         </form>
       </div>

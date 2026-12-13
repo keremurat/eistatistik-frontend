@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { MessageTemplate, readMessageTemplates, templateSnippet } from "./messageTemplateData";
+import { templateSnippet } from "./messageTemplateData";
 import { MenuIcon } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { demoMessageTemplateList, listMessageTemplates } from "@/lib/api/messageTemplates";
+import { useResource } from "@/lib/api/useResource";
 
 function PlusIcon() {
   return (
@@ -25,13 +28,9 @@ function Envelope() {
 }
 
 export default function MesajSablonlariPage() {
-  const [templates, setTemplates] = useState<MessageTemplate[]>([]);
+  const templatesState = useResource(() => listMessageTemplates(), [], { demoInitial: demoMessageTemplateList });
+  const templates = useMemo(() => templatesState.data ?? [], [templatesState.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setTemplates(readMessageTemplates()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
@@ -50,7 +49,8 @@ export default function MesajSablonlariPage() {
           <Link className="orders-create" href="/admin/mesaj-sablonlari/ekle"><PlusIcon />Yeni şablon</Link>
         </header>
 
-        <section className="fav-card" aria-label="Mesaj şablonları listesi">
+        <ResourceStatus state={templatesState} label="Mesaj şablonları" />
+        {templatesState.data && <section className="fav-card" aria-label="Mesaj şablonları listesi">
           <label className="fav-search">
             <MenuIcon name="search" size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Başlık veya mesaj ara" aria-label="Mesaj şablonlarında ara" />
@@ -78,7 +78,7 @@ export default function MesajSablonlariPage() {
               ))}
             </ul>
           )}
-        </section>
+        </section>}
       </div>
     </AdminShell>
   );

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "./ToastProvider";
+import { ResourceStatus } from "./ResourceStatus";
+import { changeMyPassword, demoMyProfile, getMyProfile, updateMyProfile, type MyProfile } from "@/lib/api/settings";
+import { useResource } from "@/lib/api/useResource";
 
 type Role = "admin" | "editor" | "analizor" | "asistan";
 type Section = "account" | "security" | "system";
@@ -26,18 +29,11 @@ function SettingsIcon() {
   return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.5v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2V9.5h.3A1.7 1.7 0 0 0 4 8.4a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.46 3.6l.06.06A1.7 1.7 0 0 0 8.4 4a1.7 1.7 0 0 0 1-.6A1.7 1.7 0 0 0 9.8 2.3V2h4.1v.3A1.7 1.7 0 0 0 15 4a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.4a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.3v4.1h-.3A1.7 1.7 0 0 0 19.4 15Z"/></svg>;
 }
 
-export function RoleSettingsContent({ role, roleLabel, name, email }: { role: Role; roleLabel: string; name: string; email: string }) {
+export function RoleSettingsContent({ role, roleLabel }: { role: Role; roleLabel: string }) {
   const router = useRouter();
-  const toast = useToast();
   const currentRole = useSyncExternalStore(subscribeRole, () => localStorage.getItem("eistatistik_role"), () => null);
+  const profileState = useResource(() => getMyProfile(), [], { demoInitial: () => demoMyProfile(role) });
   const [section, setSection] = useState<Section>(role === "admin" ? "system" : "account");
-  const [fullName, setFullName] = useState(name);
-  const [mail, setMail] = useState(email);
-  const [phone, setPhone] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState("");
 
   useEffect(() => {
     if (currentRole === null || currentRole === role) return;
@@ -45,19 +41,42 @@ export function RoleSettingsContent({ role, roleLabel, name, email }: { role: Ro
   }, [currentRole, role, router]);
 
   if (currentRole !== role) return null;
+  if (!profileState.data) return <ResourceStatus state={profileState} label="Hesap bilgileri" />;
+  return <RoleSettingsForm key={profileState.data.updatedAt} role={role} roleLabel={roleLabel} profile={profileState.data} onSaved={profileState.setData} section={section} setSection={setSection} />;
+}
 
-  function saveAccount(event: FormEvent) {
+function RoleSettingsForm({ role, roleLabel, profile, onSaved, section, setSection }: { role: Role; roleLabel: string; profile: MyProfile; onSaved: (profile: MyProfile) => void; section: Section; setSection: (section: Section) => void }) {
+  const toast = useToast();
+  const { name, email } = profile;
+  const [fullName, setFullName] = useState(name);
+  const [mail, setMail] = useState(email);
+  const [phone, setPhone] = useState(profile.phone);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+
+  const failure = (reason: unknown, fallback: string) => setError(reason instanceof Error ? reason.message : fallback);
+
+  async function saveAccount(event: FormEvent) {
     event.preventDefault();
     if (!fullName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { setError("Ad soyad ve geçerli bir e-posta adresi gerekli."); return; }
-    setError(""); toast.success("Hesap bilgileriniz kaydedildi.");
+    try {
+      const saved = await updateMyProfile({ name: fullName.trim(), email: mail.trim(), phone: phone.trim() });
+      setError(""); toast.success("Hesap bilgileriniz kaydedildi.");
+      onSaved(saved);
+    } catch (reason) { failure(reason, "Hesap bilgileri kaydedilemedi."); }
   }
 
-  function savePassword(event: FormEvent) {
+  async function savePassword(event: FormEvent) {
     event.preventDefault();
     if (!currentPassword) { setError("Mevcut parolanızı girin."); return; }
     if (password.length < 6) { setError("Yeni parola en az 6 karakter olmalı."); return; }
     if (password !== confirm) { setError("Yeni parolalar eşleşmiyor."); return; }
-    setError(""); setCurrentPassword(""); setPassword(""); setConfirm(""); toast.success("Parolanız güncellendi.");
+    try {
+      await changeMyPassword({ currentPassword, password, passwordConfirmation: confirm });
+      setError(""); setCurrentPassword(""); setPassword(""); setConfirm(""); toast.success("Parolanız güncellendi.");
+    } catch (reason) { failure(reason, "Parola güncellenemedi."); }
   }
 
   return <div className="detail-page role-settings-page">

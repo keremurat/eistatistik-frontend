@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../AdminShell";
-import { Kullanici, readUsers } from "./data";
+import { toKullanici } from "./data";
 import { MenuIcon } from "../../components/MenuIcon";
+import { demoUserList, listUsers } from "@/lib/api/users";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../components/ResourceStatus";
+
+/** Liste tek istekte alınır; arama ekranda süzülür (kullanıcı sayısı sayfa başına sınırın altında). */
+const LIST_QUERY = { perPage: 500 };
 
 function Caret() {
   return (
@@ -21,13 +27,9 @@ export default function KullaniciListesiPage() {
 }
 
 export function UserListContent({ basePath = "/admin/kullanici-yonetimi" }: { basePath?: string }) {
-  const [items, setItems] = useState<Kullanici[]>([]);
+  const usersState = useResource(() => listUsers(LIST_QUERY), [], { demoInitial: () => demoUserList(LIST_QUERY) });
+  const items = useMemo(() => (usersState.data?.items ?? []).map(user => toKullanici(user)), [usersState.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setItems(readUsers()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
@@ -39,12 +41,13 @@ export function UserListContent({ basePath = "/admin/kullanici-yonetimi" }: { ba
     <div className="fav-page">
       <header className="fav-head">
         <div>
-          <h1>Kullanıcılar <span>{items.length}</span></h1>
+          <h1>Kullanıcılar <span>{usersState.data?.total ?? items.length}</span></h1>
           
         </div>
       </header>
 
-      <section className="fav-card" aria-label="Kullanıcı listesi">
+      <ResourceStatus state={usersState} label="Kullanıcılar" />
+      {usersState.data && <section className="fav-card" aria-label="Kullanıcı listesi">
         <label className="fav-search">
           <MenuIcon name="search" size={18} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ad, e-posta, GSM veya ID ara" aria-label="Kullanıcılarda ara" />
@@ -73,7 +76,7 @@ export function UserListContent({ basePath = "/admin/kullanici-yonetimi" }: { ba
             ))}
           </ul>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AdminShell } from "../AdminShell";
-import { KULLANICILAR } from "../kullanici-yonetimi/data";
+import { listUsers } from "@/lib/api/users";
 
 /**
  * Eski müşteri raporu rotası. Yeni dildeki kullanıcı detayına yönlendirir:
@@ -14,8 +14,10 @@ function LegacyUserRedirect() {
   const query = useSearchParams().get("arama")?.trim().toLocaleLowerCase("tr-TR") ?? "";
 
   useEffect(() => {
-    const user = query ? KULLANICILAR.find((record) => record.adSoyad.toLocaleLowerCase("tr-TR").startsWith(query)) : undefined;
-    router.replace(user ? `/admin/kullanici-yonetimi/${user.id}` : "/admin/kullanici-yonetimi");
+    let active = true;
+    const lookup = query ? listUsers({ q: query, perPage: 50 }).then((page) => page.items.find((record) => record.name.toLocaleLowerCase("tr-TR").startsWith(query))).catch(() => undefined) : Promise.resolve(undefined);
+    lookup.then((user) => { if (active) router.replace(user ? `/admin/kullanici-yonetimi/${user.id}` : "/admin/kullanici-yonetimi"); });
+    return () => { active = false; };
   }, [query, router]);
 
   return <div className="fav-page"><div className="fav-card fav-empty"><strong>Kullanıcı detayına yönlendiriliyorsunuz…</strong></div></div>;

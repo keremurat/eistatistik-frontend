@@ -5,6 +5,9 @@ import { AdminShell } from "../AdminShell";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { createAnalystTransfer, demoAnalystList, listTransferAnalysts, type TransferAnalyst } from "@/lib/api/analystTransfers";
+import { useResource } from "@/lib/api/useResource";
 
 const ICONS = {
   user: "user",
@@ -22,21 +25,13 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
 
 type Analyst = { id: string; name: string; role: string; activeOrders: number };
 
-const initialAnalysts: Analyst[] = [
-  { id: "general", name: "eistatistik Genel Analizör", role: "Genel analizör", activeOrders: 31 },
-  { id: "naci", name: "Naci Yılmaz", role: "Kıdemli analizör", activeOrders: 18 },
-  { id: "rabia", name: "Rabia Aktaş", role: "Analizör", activeOrders: 16 },
-  { id: "fatih", name: "Fatih Akar", role: "Analizör", activeOrders: 12 },
-  { id: "alihsan", name: "Aliihsan Şükür", role: "Analizör", activeOrders: 9 },
-  { id: "ertugrul", name: "Ertuğrul Gümüşsu", role: "Analizör", activeOrders: 8 },
-  { id: "mehmet", name: "Mehmet Meşe", role: "Analizör", activeOrders: 7 },
-  { id: "esra", name: "Esra Öztürk", role: "Analizör", activeOrders: 5 },
-  { id: "emre", name: "Emre Dünder", role: "Analizör", activeOrders: 4 },
-  { id: "gizem", name: "Gizem Şahin", role: "Analizör", activeOrders: 3 },
-];
+const toAnalyst = (item: TransferAnalyst): Analyst => ({ id: String(item.id), name: item.name, role: item.title, activeOrders: item.activeOrderCount });
+
 
 export default function AnalizorDegistirPage() {
-  const [analysts, setAnalysts] = useState(initialAnalysts);
+  const analystsState = useResource(() => listTransferAnalysts().then(items => items.map(toAnalyst)), [], { demoInitial: () => demoAnalystList().map(toAnalyst) });
+  const analysts = useMemo(() => analystsState.data ?? [], [analystsState.data]);
+  const [transferring, setTransferring] = useState(false);
   const [sourceId, setSourceId] = useState("");
   const [targetId, setTargetId] = useState("");
   const [approved, setApproved] = useState(false);
@@ -64,19 +59,28 @@ export default function AnalizorDegistirPage() {
     setApproved(false);
   }
 
-  function transferOrders() {
+  async function transferOrders() {
     if (!source || !target || !approved || source.activeOrders === 0) return;
-    const transferred = source.activeOrders;
-    setAnalysts((current) => current.map((item) => {
-      if (item.id === source.id) return { ...item, activeOrders: 0 };
-      if (item.id === target.id) return { ...item, activeOrders: item.activeOrders + transferred };
-      return item;
-    }));
-    toast.success(`${transferred} aktif sipariş ${target.name} hesabına aktarıldı.`);
-    setApproved(false);
+    setTransferring(true);
+    try {
+      const result = await createAnalystTransfer({ fromAnalystId: Number(source.id), toAnalystId: Number(target.id) });
+      const transferred = result.transferredCount;
+      analystsState.setData((current = []) => current.map((item) => {
+        if (item.id === source.id) return { ...item, activeOrders: 0 };
+        if (item.id === target.id) return { ...item, activeOrders: item.activeOrders + transferred };
+        return item;
+      }));
+      toast.success(`${transferred} aktif sipariş ${target.name} hesabına aktarıldı.`);
+      setApproved(false);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Siparişler aktarılamadı.");
+      analystsState.reload();
+    } finally {
+      setTransferring(false);
+    }
   }
 
-  const canTransfer = Boolean(source && target && approved && source.activeOrders > 0);
+  const canTransfer = Boolean(source && target && approved && source.activeOrders > 0 && !transferring);
 
   return (
     <AdminShell>
@@ -88,6 +92,7 @@ export default function AnalizorDegistirPage() {
           </div>
         </header>
 
+        <ResourceStatus state={analystsState} label="Analizörler" />
         <div className="stype-layout">
           <section className="stype-stack" aria-label="Analizör aktarım seçimleri">
             <article className="fav-card stype-section">

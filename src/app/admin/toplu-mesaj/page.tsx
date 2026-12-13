@@ -6,54 +6,20 @@ import { DatePicker } from "../../components/DatePicker";
 import { SystemDropdown } from "../../components/SystemDropdown";
 import { useToast } from "../../components/ToastProvider";
 import { MenuIcon, type MenuIconName } from "../../components/MenuIcon";
+import { ResourceStatus } from "../../components/ResourceStatus";
+import { dayToIso, demoBulkAudience, demoBulkOptions, getBulkMessageAudience, getBulkMessageOptions, sendBulkMessage, type AudienceFilters } from "@/lib/api/bulkMessages";
+import { useResource } from "@/lib/api/useResource";
 
 const ICONS = {
   funnel: "funnel",
   send: "send",
 } as const satisfies Record<string, MenuIconName>;
 
-const ORDER_TYPES = [
-  { value: "graphical-abstract", label: "Graphical Abstract" },
-  { value: "kampanyali-power", label: "Kampanyalı Power Analizi" },
-  { value: "kampanya-online", label: "Kampanya Online Danışmanlık" },
-  { value: "veri-isleme", label: "Veri İşleme" },
-  { value: "raporlama", label: "Raporlama" },
-  { value: "online-mentorluk", label: "Online Mentörlük" },
-  { value: "spss", label: "SPSS Analizi" },
-  { value: "r-analizi", label: "R Analizi" },
-  { value: "python-analizi", label: "Python Analizi" },
-  { value: "olcek-gelistirme", label: "Ölçek Geliştirme" },
-  { value: "regresyon", label: "Regresyon Analizi" },
-  { value: "anket", label: "Anket Değerlendirme" },
-];
-
-const ORDER_STATUSES = [
-  { value: "tumu", label: "Tümü" },
-  { value: "siparis-verildi", label: "Sipariş Verildi" },
-  { value: "ucret-belirlendi", label: "Ücret Belirlendi" },
-  { value: "odeme-yapildi", label: "Ödeme Yapıldı" },
-  { value: "yapiliyor", label: "Yapılıyor" },
-  { value: "yapildi", label: "Yapıldı" },
-  { value: "ek-ucret", label: "Ek Ücret Bekleniyor" },
-  { value: "teslim", label: "Teslim Edildi" },
-  { value: "iptal", label: "İptal" },
-];
-
 const MAIL_OPTIONS = [
   { value: "bildirilsin", label: "Bildirilsin" },
   { value: "bildirilmesin", label: "Bildirilmesin" },
 ];
 
-const ORDERS = [
-  { kod: "DS120325001", musteri: "Bora Yalçın", tur: "spss", durum: "teslim" },
-  { kod: "DS120325002", musteri: "Bora Yalçın", tur: "anket", durum: "yapiliyor" },
-  { kod: "DS050225001", musteri: "Nazlı Tekin", tur: "r-analizi", durum: "teslim" },
-  { kod: "DS221124001", musteri: "Cansu Kalkan", tur: "python-analizi", durum: "teslim" },
-  { kod: "DS221124002", musteri: "Cansu Kalkan", tur: "raporlama", durum: "iptal" },
-  { kod: "DS140924001", musteri: "Arda Duman", tur: "olcek-gelistirme", durum: "teslim" },
-  { kod: "DS280624001", musteri: "Zeren Coşkun", tur: "regresyon", durum: "teslim" },
-  { kod: "DS220424001", musteri: "İlker Aydemir", tur: "spss", durum: "teslim" },
-];
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
@@ -76,27 +42,37 @@ export default function TopluMesajPage() {
   const [mail, setMail] = useState("bildirilsin");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
 
-  const filtered = useMemo(() => ORDERS.filter((item) => {
-    if (orderType && item.tur !== orderType) return false;
-    if (orderStatus && orderStatus !== "tumu" && item.durum !== orderStatus) return false;
-    return true;
-  }), [orderType, orderStatus]);
+  const optionsState = useResource(() => getBulkMessageOptions(), [], { demoInitial: demoBulkOptions });
+  const ORDER_TYPES = useMemo(() => optionsState.data?.orderTypes ?? [], [optionsState.data]);
+  const ORDER_STATUSES = useMemo(() => [{ value: "tumu", label: "Tümü" }, ...(optionsState.data?.orderStatuses ?? [])], [optionsState.data]);
+  const filters: AudienceFilters = { orderType: orderType || undefined, orderStatus: orderStatus && orderStatus !== "tumu" ? orderStatus : undefined, from: dayToIso(startDate), to: dayToIso(endDate) };
+  const audienceState = useResource(() => getBulkMessageAudience(filters), [orderType, orderStatus, startDate, endDate], { demoInitial: () => demoBulkAudience(filters) });
+  const filtered = audienceState.data?.orders ?? [];
 
-  const orderOptions = filtered.map((item) => ({ value: item.kod, label: `${item.kod} — ${item.musteri}` }));
+  const orderOptions = filtered.map((item) => ({ value: item.code, label: `${item.code} — ${item.customerName}` }));
   const typeLabel = ORDER_TYPES.find((item) => item.value === orderType)?.label ?? "Tümü";
   const statusLabel = ORDER_STATUSES.find((item) => item.value === orderStatus)?.label ?? "Tümü";
   const mailLabel = MAIL_OPTIONS.find((item) => item.value === mail)?.label ?? "Bildirilsin";
   const selectedOrder = orderOptions.find((item) => item.value === order)?.label ?? "Seçilmedi";
 
-  function send(event: FormEvent<HTMLFormElement>) {
+  async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!message.trim()) {
       setError("Mesaj alanı boş bırakılamaz.");
       return;
     }
     setError("");
-    toast.success("Mesaj gönderim kuyruğuna alındı.");
+    setSending(true);
+    try {
+      await sendBulkMessage({ ...filters, orderCode: order || null, notifyByEmail: mail === "bildirilsin", message: message.trim() });
+      toast.success("Mesaj gönderim kuyruğuna alındı.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Mesaj kuyruğa alınamadı.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -109,6 +85,7 @@ export default function TopluMesajPage() {
           </div>
         </header>
 
+        <ResourceStatus state={optionsState} label="Filtre seçenekleri" />
         <form className="stype-layout" onSubmit={send}>
           <section className="fav-card stype-section">
             <header><span className="fav-mark"><Icon name="funnel" /></span><h2>Hedef ve mesaj</h2></header>
@@ -135,7 +112,7 @@ export default function TopluMesajPage() {
             <label className="stype-field">
               <span>Siparişler</span>
               <SystemDropdown value={order} onChange={setOrder} placeholder="Sipariş seçiniz" ariaLabel="Sipariş" searchable searchPlaceholder="Sipariş ara…" options={orderOptions} />
-              <small>{filtered.length} sipariş listeleniyor.</small>
+              <small>{audienceState.error ? audienceState.error.message : `${audienceState.data?.total ?? filtered.length} sipariş listeleniyor.`}</small>
             </label>
             <label className="stype-field">
               <span>Mail ile bilgilendirme</span>
@@ -150,7 +127,7 @@ export default function TopluMesajPage() {
           <aside className="fav-card acct-summary" aria-label="Gönderim özeti">
             <header><span className="fav-mark"><Icon name="send" /></span><h2>Gönderim özeti</h2></header>
             <span className={`acct-badge ${mail === "bildirilsin" ? "gelen" : ""}`}>{mailLabel}</span>
-            <p className="acct-figure">{filtered.length}</p>
+            <p className="acct-figure">{audienceState.data?.total ?? filtered.length}</p>
             <dl className="acct-rows">
               <div><dt>Sipariş türü</dt><dd>{typeLabel}</dd></div>
               <div><dt>Durum</dt><dd>{statusLabel}</dd></div>
@@ -159,7 +136,7 @@ export default function TopluMesajPage() {
             </dl>
             {message.trim() && <p className="tm-bubble">{message.trim()}</p>}
             {error && <p className="acct-error" role="alert">{error}</p>}
-            <button className="fav-save" type="submit" disabled={!message.trim()}>Gönder</button>
+            <button className="fav-save" type="submit" disabled={!message.trim() || sending}>Gönder</button>
           </aside>
         </form>
       </div>

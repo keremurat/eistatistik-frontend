@@ -3,53 +3,22 @@
 import { useMemo, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { useToast } from "../../../components/ToastProvider";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { basHarf, kisiAdi } from "../taskFormat";
+import { useResource } from "@/lib/api/useResource";
+import { deleteTask, demoTaskList, listTasks, restoreTask } from "@/lib/api/tasks";
+import { ETIKET_CLS, toGorev, type Gorev } from "../taskView";
 
-// ── Tipler ────────────────────────────────────────────────────────────────────
-type EtiketKey = "Acil" | "Arama Talebi" | "Önemli" | "Düşük Öncelikli" | "Hatırlatma";
-type PanoKey   = "yapilacaklar" | "yapiliyor" | "yapildi";
+type PanoKey = "yapilacaklar" | "yapiliyor" | "yapildi";
+type ArsivGorev = Gorev;
 
-interface ArsivGorev {
-  id: number;
-  baslik: string;
-  etiket: EtiketKey;
-  atanan: string;
-  tarih: string;
-  arsivTarihi: string;
-  pano: PanoKey;
-  aciklama: string;
-  siparisKodu?: string;
-  musteriAdi?: string;
-  musteriTel?: string;
-}
-
-// ── Etiket ────────────────────────────────────────────────────────────────────
-const ETIKET_CLS: Record<EtiketKey, string> = {
-  "Acil":            "gorev-etiket gorev-etiket-acil",
-  "Arama Talebi":    "gorev-etiket gorev-etiket-aramatalebi",
-  "Önemli":          "gorev-etiket gorev-etiket-onemli",
-  "Düşük Öncelikli": "gorev-etiket gorev-etiket-dusuk",
-  "Hatırlatma":      "gorev-etiket gorev-etiket-hatirlatma",
-};
-
-const PANO_LABEL: Record<PanoKey, string> = {
+const PANO_LABEL: Record<string, string> = {
   yapilacaklar: "Yapılacaklar",
   yapiliyor:    "Yapılıyor",
   yapildi:      "Yapıldı",
 };
 type Filtre = "hepsi" | PanoKey;
 const FILTRELER: Filtre[] = ["hepsi", "yapilacaklar", "yapiliyor", "yapildi"];
-
-// ── Mock arşiv verisi ─────────────────────────────────────────────────────────
-const INIT_ARSIV: ArsivGorev[] = [
-  { id: 901, baslik: "HATIRLATMA",           etiket: "Hatırlatma",    atanan: "SÜMEYYE İNAN",  tarih: "15.06.2026 09:00", arsivTarihi: "20.07.2026 14:32", pano: "yapildi",      aciklama: "Hocaya ödeme hatırlatması yapıldı.", musteriAdi: "NEHİR EKİNCİ",     musteriTel: "555 381 32 93" },
-  { id: 902, baslik: "Ek Analiz Talebi",     etiket: "Önemli",        atanan: "NACİ YILMAZ",    tarih: "22.06.2026 11:15", arsivTarihi: "18.07.2026 10:05", pano: "yapildi",      aciklama: "Ek analiz talebi karşılandı ve teslim edildi.", siparisKodu: "SA260622001" },
-  { id: 903, baslik: "BİLGİLENDİRME",        etiket: "Acil",          atanan: "MEHMET MEŞE",   tarih: "01.07.2026 16:40", arsivTarihi: "15.07.2026 09:20", pano: "yapildi",      aciklama: "Müşteri bilgilendirildi ve süreç kapandı.", siparisKodu: "SA260701003", musteriAdi: "LALE TEKİN", musteriTel: "555 600 72 95" },
-  { id: 904, baslik: "Rapor Teslimi",         etiket: "Arama Talebi",  atanan: "ALİHSAN ŞÜKÜR", tarih: "28.06.2026 14:00", arsivTarihi: "10.07.2026 16:55", pano: "yapildi",      aciklama: "Rapor teslim edildi, müşteri onayladı.", siparisKodu: "SA260628002" },
-  { id: 905, baslik: "EĞİTİM TAKİBİ",        etiket: "Düşük Öncelikli", atanan: "DİLARA YILMAZ", tarih: "10.07.2026 10:30", arsivTarihi: "01.08.2026 11:00", pano: "yapiliyor", aciklama: "Eğitim takibi tamamlandı." },
-  { id: 906, baslik: "Teslimat Onayı",        etiket: "Acil",          atanan: "ESRA ÖZTÜRK",   tarih: "05.07.2026 08:45", arsivTarihi: "28.07.2026 17:30", pano: "yapildi",      aciklama: "Teslimat müşteri tarafından onaylandı.", siparisKodu: "SA260705004", musteriAdi: "Ada Rona", musteriTel: "555 188 20 12" },
-  { id: 907, baslik: "ARAMA TAKİBİ",          etiket: "Arama Talebi",  atanan: "SÜMEYYE İNAN",  tarih: "18.07.2026 13:20", arsivTarihi: "31.07.2026 09:10", pano: "yapilacaklar", aciklama: "Müşteri arandı, mesaj bırakıldı.", musteriAdi: "NAZLI AYDEMİR", musteriTel: "555 193 95 03" },
-];
 
 // ── İkon ─────────────────────────────────────────────────────────────────────
 type IName = "undo" | "trash" | "search";
@@ -65,14 +34,16 @@ function Icon({ name, size = 16 }: { name: IName; size?: number }) {
 // ── Ana sayfa ─────────────────────────────────────────────────────────────────
 export default function ArsivPage() {
   const toast = useToast();
-  const [gorevler, setGorevler] = useState<ArsivGorev[]>(INIT_ARSIV);
+  const archiveState = useResource(() => listTasks({ archived: true }).then(items => items.map(toGorev)), [], { demoInitial: () => demoTaskList({ archived: true }).map(toGorev) });
+  const gorevler = useMemo(() => archiveState.data ?? [], [archiveState.data]);
+  const setGorevler = (update: (prev: ArsivGorev[]) => ArsivGorev[]) => archiveState.setData(current => update(current ?? []));
   const [silOnay,  setSilOnay]  = useState<number | null>(null);
   const [arama,    setArama]    = useState("");
   const [filtre,   setFiltre]   = useState<Filtre>("hepsi");
 
   const sayilar = useMemo(() => {
     const out: Record<Filtre, number> = { hepsi: gorevler.length, yapilacaklar: 0, yapiliyor: 0, yapildi: 0 };
-    gorevler.forEach(g => { out[g.pano] += 1; });
+    gorevler.forEach(g => { if (g.pano in out) out[g.pano as PanoKey] += 1; });
     return out;
   }, [gorevler]);
 
@@ -80,15 +51,22 @@ export default function ArsivPage() {
   const gorunen = gorevler.filter(g => (filtre === "hepsi" || g.pano === filtre) && (!needle
     || [g.baslik, g.aciklama, g.atanan, g.etiket, g.siparisKodu ?? "", g.musteriAdi ?? "", g.musteriTel ?? ""].join(" ").toLocaleLowerCase("tr-TR").includes(needle)));
 
+  function failed(reason: unknown) {
+    toast.error(reason instanceof Error ? reason.message : "İşlem tamamlanamadı.");
+    archiveState.reload();
+  }
+
   function geriAl(g: ArsivGorev) {
     setGorevler(prev => prev.filter(x => x.id !== g.id));
-    toast.success(`“${g.baslik}” ${PANO_LABEL[g.pano]} panosuna geri alındı.`);
+    toast.success(`“${g.baslik}” ${PANO_LABEL[g.pano] ?? g.pano} panosuna geri alındı.`);
+    restoreTask(g.id).catch(failed);
   }
 
   function sil(g: ArsivGorev) {
     setGorevler(prev => prev.filter(x => x.id !== g.id));
     setSilOnay(null);
     toast.info(`“${g.baslik}” kalıcı olarak silindi.`);
+    deleteTask(g.id).catch(failed);
   }
 
   return (
@@ -101,6 +79,7 @@ export default function ArsivPage() {
           </div>
         </header>
 
+        <ResourceStatus state={archiveState} label="Arşiv" />
         <section className="fav-card" aria-label="Arşivlenen görevler">
           <label className="fav-search">
             <Icon name="search" size={17} />
@@ -132,7 +111,7 @@ export default function ArsivPage() {
                     </span>
                     <span className="task-archive-who">
                       <strong>{kisiAdi(g.atanan)}</strong>
-                      <small>{PANO_LABEL[g.pano]} panosundan</small>
+                      <small>{PANO_LABEL[g.pano] ?? g.pano} panosundan</small>
                     </span>
                     <span className={ETIKET_CLS[g.etiket]}>{g.etiket}</span>
                     <span className="task-archive-dates">

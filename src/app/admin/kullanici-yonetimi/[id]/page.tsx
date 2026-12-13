@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "../../AdminShell";
 import { SystemDropdown } from "../../../components/SystemDropdown";
 import { useToast } from "../../../components/ToastProvider";
-import { Kullanici, KullaniciDurum, KullaniciRol, readUsers, writeUsers } from "../data";
+import { Kullanici, KullaniciDurum, KullaniciRol, toKullanici, toUserUpdate } from "../data";
 import { useFeature } from "@/lib/features";
+import { ApiRequestError } from "@/lib/api/client";
+import { deleteUser, demoUser, demoUserTabs, getUser, listUserActivities, listUserEducationRequests, listUserLedger, listUserOrders, updateUser, type Money, type UserStats } from "@/lib/api/users";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { MenuIcon } from "../../../components/MenuIcon";
 
 type Section = "ozet" | "siparisler" | "egitimler" | "aktivite" | "cari" | "duzenle";
@@ -46,25 +50,33 @@ export default function KullaniciDetayPage({ params }: { params: Promise<{ id: s
   return <AdminShell><UserDetailContent params={params} /></AdminShell>;
 }
 
+type UserDetailView = { user: Kullanici; stats: UserStats };
+
+/** Profil + detay sekmeleri tek görünümde birleşir. Cari hareketler yalnızca fiyat görebilen rolde istenir. */
+async function loadUserDetail(id: string, priceVisible: boolean): Promise<UserDetailView> {
+  const [user, orders, educationRequests, activities, ledger] = await Promise.all([
+    getUser(id), listUserOrders(id), listUserEducationRequests(id), listUserActivities(id), priceVisible ? listUserLedger(id) : Promise.resolve([]),
+  ]);
+  return { user: toKullanici(user, { orders, educationRequests, activities, ledger }), stats: user.stats };
+}
+
+function demoUserDetail(id: string, priceVisible: boolean): UserDetailView | undefined {
+  const user = demoUser(id);
+  if (!user) return undefined;
+  const tabs = demoUserTabs(id);
+  return { user: toKullanici(user, { ...tabs, ledger: priceVisible ? tabs.ledger : [] }), stats: user.stats };
+}
+
 export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetimi" }: { params: Promise<{ id: string }>; basePath?: string }) {
   const { id } = use(params);
   const router = useRouter();
   const toast = useToast();
-  const [user, setUser] = useState<Kullanici | null | undefined>(undefined);
   const [section, setSection] = useState<Section>("ozet");
   const priceVisible = useFeature("price_visibility");
+  const detailState = useResource(() => loadUserDetail(id, priceVisible), [id, priceVisible], { demoInitial: () => demoUserDetail(id, priceVisible) as UserDetailView });
+  const notFound = detailState.error instanceof ApiRequestError && detailState.error.status === 404;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setUser(readUsers().find((item) => item.id === Number(id)) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
-
-  if (user === undefined) {
-    return <div className="fav-page"><div className="fav-card fav-empty"><strong>Kullanıcı yükleniyor</strong><p>Hesap hazırlanıyor.</p></div></div>;
-  }
-  if (user === null) {
+  if (notFound) {
     return (
       <div className="fav-page">
         <div className="fav-card fav-empty">
@@ -75,17 +87,32 @@ export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetim
       </div>
     );
   }
+  if (detailState.error && !detailState.data) {
+    return <div className="fav-page"><ResourceStatus state={detailState} label="Kullanıcı" /></div>;
+  }
+  if (!detailState.data) {
+    return <div className="fav-page"><div className="fav-card fav-empty"><strong>Kullanıcı yükleniyor</strong><p>Hesap hazırlanıyor.</p></div></div>;
+  }
+  const { user, stats } = detailState.data;
 
-  function save(next: Kullanici) {
-    writeUsers(readUsers().map((item) => item.id === next.id ? next : item));
-    setUser(next);
-    toast.success("Kullanıcı bilgileri güncellendi.");
+  async function save(next: Kullanici) {
+    try {
+      const updated = await updateUser(next.id, toUserUpdate(next));
+      detailState.setData(current => ({ user: { ...next, ...toKullanici(updated), siparisler: next.siparisler, egitimTalepleri: next.egitimTalepleri, aktivite: next.aktivite, cariHareketler: next.cariHareketler }, stats: current?.stats ?? updated.stats }));
+      toast.success("Kullanıcı bilgileri güncellendi.");
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Kullanıcı güncellenemedi.");
+    }
   }
 
-  function remove() {
-    writeUsers(readUsers().filter((item) => item.id !== user?.id));
-    toast.success("Kullanıcı silindi.");
-    router.push(basePath);
+  async function remove() {
+    try {
+      await deleteUser(user.id);
+      toast.success("Kullanıcı silindi.");
+      router.push(basePath);
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Kullanıcı silinemedi.");
+    }
   }
 
   // Fiyat bilgisi bayrağı kapalı rollerde (design.md §0.8) cari hesap ve tutarlar gösterilmez.
@@ -117,20 +144,21 @@ export function UserDetailContent({ params, basePath = "/admin/kullanici-yonetim
         ))}
       </div>
 
-      {section === "ozet" && <Summary user={user} priceVisible={priceVisible} />}
+      {section === "ozet" && <Summary user={user} stats={stats} priceVisible={priceVisible} />}
       {section === "siparisler" && <Orders user={user} priceVisible={priceVisible} />}
       {section === "egitimler" && <Courses user={user} />}
       {section === "aktivite" && <Activity user={user} />}
       {section === "cari" && priceVisible && <Ledger user={user} />}
-      {section === "duzenle" && <Editor key={user.id} user={user} onSave={save} onDelete={remove} />}
+      {section === "duzenle" && <Editor key={JSON.stringify(toUserUpdate(user))} user={user} onSave={save} onDelete={remove} />}
     </div>
   );
 }
 
-function Summary({ user, priceVisible }: { user: Kullanici; priceVisible: boolean }) {
-  const paid = user.cariHareketler.filter((item) => item.tur === "odeme").map((item) => item.tutar);
-  const total = paid.reduce((sum, value) => sum + value, 0);
-  const average = user.siparisler.length ? Math.round(total / user.siparisler.length) : 0;
+function Summary({ user, stats, priceVisible }: { user: Kullanici; stats: UserStats; priceVisible: boolean }) {
+  const payments = stats.payments;
+  const amount = (value: Money | undefined) => Number(value?.amount ?? 0);
+  const total = amount(payments?.total);
+  const average = amount(payments?.average);
   const facts = [
     ["E-posta", user.eposta],
     ["GSM", user.gsm],
@@ -144,13 +172,13 @@ function Summary({ user, priceVisible }: { user: Kullanici; priceVisible: boolea
     ["Adres", user.adres],
   ].filter((item) => item[1]);
   const moneyStats = new Set(["Minimum ödeme", "Maksimum ödeme", "Toplam ödeme", "Ortalama ücret"]);
-  const stats = [
-    ["Toplam sipariş", `${user.siparisler.length} adet`],
-    ["Minimum ödeme", paid.length ? money(Math.min(...paid)) : "—"],
-    ["Maksimum ödeme", paid.length ? money(Math.max(...paid)) : "—"],
+  const rows = [
+    ["Toplam sipariş", `${stats.orderCount} adet`],
+    ["Minimum ödeme", payments ? money(amount(payments.min)) : "—"],
+    ["Maksimum ödeme", payments ? money(amount(payments.max)) : "—"],
     ["Toplam ödeme", total ? money(total) : "—"],
-    ["Eğitim talebi", `${user.egitimTalepleri.length} talep`],
-    ["Aktivite", `${user.aktivite.length} kayıt`],
+    ["Eğitim talebi", `${stats.educationRequestCount} talep`],
+    ["Aktivite", `${stats.activityCount} kayıt`],
     ["Ortalama ücret", average ? money(average) : "0 TL"],
     ["Kayıt tarihi", user.kayitTarihi],
   ].filter(([label]) => priceVisible || !moneyStats.has(label));
@@ -166,7 +194,7 @@ function Summary({ user, priceVisible }: { user: Kullanici; priceVisible: boolea
       <section className="fav-card stype-section">
         <header><h2>Hesap özeti</h2></header>
         <dl className="acct-rows">
-          {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
       </section>
     </div>

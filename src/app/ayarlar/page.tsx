@@ -11,6 +11,9 @@ import { WorkspaceNav } from "../components/WorkspaceNav";
 import { SystemDropdown } from "../components/SystemDropdown";
 import { useToast } from "../components/ToastProvider";
 import { loadUniversityCatalog, universityLogoUrl, type CatalogUniversity } from "../lib/universityCatalog";
+import { changeMyPassword, demoMyBillingProfile, demoMyProfile, getMyBillingProfile, getMyProfile, updateMyBillingProfile, updateMyProfile, type AcademicLevel, type BillingProfile, type MyProfile } from "@/lib/api/settings";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../components/ResourceStatus";
 
 type Section = "account" | "billing" | "security";
 type BillingType = "individual" | "corporate";
@@ -121,17 +124,25 @@ function useSavedNote() {
   return { note, flash };
 }
 
+const errorText = (reason: unknown, fallback: string) => reason instanceof Error ? reason.message : fallback;
+
 function AccountSection() {
+  const state = useResource(() => getMyProfile(), [], { demoInitial: () => demoMyProfile("musteri") });
+  if (!state.data) return <ResourceStatus state={state} label="Hesap bilgileri" />;
+  return <AccountForm key={state.data.updatedAt} profile={state.data} onSaved={state.setData} />;
+}
+
+function AccountForm({ profile, onSaved }: { profile: MyProfile; onSaved: (profile: MyProfile) => void }) {
   const toast = useToast();
-  const [fullName, setFullName] = useState("Kerem Murat");
-  const [email, setEmail] = useState("kerem@example.com");
-  const [phone, setPhone] = useState("");
+  const [fullName, setFullName] = useState(profile.name);
+  const [email, setEmail] = useState(profile.email);
+  const [phone, setPhone] = useState(profile.phone);
   const [catalog, setCatalog] = useState<CatalogUniversity[] | null>(null);
   const [catalogError, setCatalogError] = useState(false);
-  const [university, setUniversity] = useState("");
-  const [faculty, setFaculty] = useState("");
-  const [department, setDepartment] = useState("");
-  const [academicLevel, setAcademicLevel] = useState("");
+  const [university, setUniversity] = useState(profile.universityId ? String(profile.universityId) : "");
+  const [faculty, setFaculty] = useState(profile.facultyId ? String(profile.facultyId) : "");
+  const [department, setDepartment] = useState(profile.department);
+  const [academicLevel, setAcademicLevel] = useState<string>(profile.academicLevel ?? "");
   const { note, flash } = useSavedNote();
   const selectedUniversity = catalog?.find(item => String(item.id) === university);
   const faculties = selectedUniversity?.faculties ?? [];
@@ -145,13 +156,23 @@ function AccountSection() {
     return () => { active = false; };
   }, []);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!fullName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       flash("error", "Ad Soyad ve geçerli bir e-posta gerekli.");
       return;
     }
-    toast.success("Hesap bilgileriniz kaydedildi.");
+    try {
+      const saved = await updateMyProfile({
+        name: fullName.trim(), email: email.trim(), phone: phone.trim(),
+        academicLevel: (academicLevel || null) as AcademicLevel | null,
+        universityId: Number(university) || null, facultyId: Number(faculty) || null, department,
+      });
+      toast.success("Hesap bilgileriniz kaydedildi.");
+      onSaved(saved);
+    } catch (reason) {
+      flash("error", errorText(reason, "Hesap bilgileri kaydedilemedi."));
+    }
   }
 
   return <form className="detail-stack" onSubmit={handleSubmit}>
@@ -227,18 +248,24 @@ function AccountSection() {
 }
 
 function BillingSection() {
+  const state = useResource(() => getMyBillingProfile(), [], { demoInitial: demoMyBillingProfile });
+  if (!state.data) return <ResourceStatus state={state} label="Fatura bilgileri" />;
+  return <BillingForm key={JSON.stringify(state.data)} profile={state.data} onSaved={state.setData} />;
+}
+
+function BillingForm({ profile, onSaved }: { profile: BillingProfile; onSaved: (profile: BillingProfile) => void }) {
   const toast = useToast();
-  const [billingType, setBillingType] = useState<BillingType>("individual");
-  const [tcNo, setTcNo] = useState("");
-  const [companyName, setCompanyName] = useState("");
-  const [taxOffice, setTaxOffice] = useState("");
-  const [taxNo, setTaxNo] = useState("");
-  const [city, setCity] = useState("");
-  const [district, setDistrict] = useState("");
-  const [address, setAddress] = useState("");
+  const [billingType, setBillingType] = useState<BillingType>(profile.type);
+  const [tcNo, setTcNo] = useState(profile.nationalId);
+  const [companyName, setCompanyName] = useState(profile.companyName);
+  const [taxOffice, setTaxOffice] = useState(profile.taxOffice);
+  const [taxNo, setTaxNo] = useState(profile.taxNumber);
+  const [city, setCity] = useState(profile.city);
+  const [district, setDistrict] = useState(profile.district);
+  const [address, setAddress] = useState(profile.address);
   const { note, flash } = useSavedNote();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (billingType === "individual" && tcNo.trim().length !== 11) {
       flash("error", "TC Kimlik No 11 haneli olmalıdır.");
@@ -248,7 +275,13 @@ function BillingSection() {
       flash("error", "Firma ünvanı ve vergi numarası gereklidir.");
       return;
     }
-    toast.success("Fatura bilgileriniz kaydedildi.");
+    try {
+      const saved = await updateMyBillingProfile({ type: billingType, nationalId: tcNo.trim(), companyName: companyName.trim(), taxOffice: taxOffice.trim(), taxNumber: taxNo.trim(), city: city.trim(), district: district.trim(), address: address.trim() });
+      toast.success("Fatura bilgileriniz kaydedildi.");
+      onSaved(saved);
+    } catch (reason) {
+      flash("error", errorText(reason, "Fatura bilgileri kaydedilemedi."));
+    }
   }
 
   return <form className="detail-stack" onSubmit={handleSubmit}>
@@ -286,13 +319,18 @@ function SecuritySection() {
   const [confirm, setConfirm] = useState("");
   const { note, flash } = useSavedNote();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!current) { flash("error", "Mevcut parolanızı girin."); return; }
     if (next.length < 6) { flash("error", "Yeni parola en az 6 karakter olmalı."); return; }
     if (next !== confirm) { flash("error", "Yeni parolalar eşleşmiyor."); return; }
-    toast.success("Parolanız güncellendi.");
-    setCurrent(""); setNext(""); setConfirm("");
+    try {
+      await changeMyPassword({ currentPassword: current, password: next, passwordConfirmation: confirm });
+      toast.success("Parolanız güncellendi.");
+      setCurrent(""); setNext(""); setConfirm("");
+    } catch (reason) {
+      flash("error", errorText(reason, "Parola güncellenemedi."));
+    }
   }
 
   return <form className="detail-stack" onSubmit={handleSubmit}>
