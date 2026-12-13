@@ -48,4 +48,27 @@ bağlamak için yalnızca `NEXT_PUBLIC_DEMO_MODE=false` yapmak yeterlidir. Her k
 | `auth.md` | Giriş, kayıt, doğrulama, çıkış, oturumdaki kullanıcı, CSRF |
 | `roles.md` | Roller ve izinler |
 | `orders.md` | Siparişler: liste, detay, kalemler/dosyalar, yazışma, ödeme, teslimat, analizör, notlar, aktivite, arşiv, yeni talep |
-| diğerleri | Kaynak kaynak eklenir (görüşmeler, takvim, bildirimler, favoriler, bayraklar, kullanıcılar, eğitimler, içerik yönetimi…) |
+| `dashboard.md` | Rol anasayfası özeti; ortak `Target` (yönlendirme hedefi) biçimi |
+| `notifications.md` | Bildirimler, okundu işaretleme |
+| `favorites.md` | Favori siparişler |
+| `features.md` | Özellik bayrakları ve menü bayrakları (rol bazında) |
+| `meetings.md` | Görüşmeler (müşteri, analizör, personel) |
+| `calendar.md` | Takvim olayları ve kişi filtresi |
+| `appointments.md` | Randevular (yönetim) |
+| `analytics.md` | Yönetici analitik paneli |
+| `users.md` | Kullanıcılar: liste, detay, ekleme/düzenleme, durum |
+| `settings.md` | Oturumdaki kullanıcının profil, fatura ve parola ayarları |
+| `tasks.md` | Görev panoları, görevler, arşiv (siparişe bağlı görevler dahil) |
+| `message-templates.md` | Mesaj şablonları |
+| `bulk-messages.md` | Toplu mesaj gönderimi |
+| `analyst-transfer.md` | Siparişlerin bir analizörden diğerine aktarımı |
+| `accounting.md` | Proje muhasebesi |
+| `announcements.md` | Duyurular (yönetim + aktif duyurular) |
+| `newsletters.md` | Bültenler, bülten içerikleri, önizleme |
+| `site-content.md` | Landing hizmetleri, anasayfa ayarları, rehber adımları (yönetim + herkese açık uçlar) |
+| `analysis-templates.md` | Analiz şablonları |
+| `service-types.md` | Sipariş / hizmet türleri |
+| `favorite-categories.md` | Favori kategorileri |
+| `discount-codes.md` | İndirim kodları |
+| `subscriptions.md` | Abonelikler ve plan ayarları |
+| `education.md` | Eğitim kataloğu, kayıtlar, satın alınan eğitimler, eğitim istekleri, eğitim/modül/ders yönetimi, mentörlük ayarı |

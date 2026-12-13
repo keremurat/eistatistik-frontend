@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { getCurrentUser } from "@/lib/api/auth";
+import { clearSession, getCurrentUser } from "@/lib/api/auth";
 
 type AccessState = {
   ready: boolean;
@@ -55,12 +55,18 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
       setRole(storedRole);
       setHome(storedHome);
       setPermissions(storedPermissions);
-      if (!storedRole) setReady(true);
     });
 
+    // Oturumun kaynağı backend'dir (HttpOnly çerez): tarayıcıda kayıtlı rol olmasa da her açılışta sorulur; 401 gelirse
+    // önbellekteki rol/yetkiler temizlenir. Ağ hatasında kayıtlı durum korunur (kullanıcı çıkış yapmış sayılmaz).
     const refresh = () => getCurrentUser()
       .then(user => {
-        if (!active || !user) return;
+        if (!active) return;
+        if (!user) {
+          if (localStorage.getItem("eistatistik_role")) clearSession();
+          setRole(""); setRoleName(""); setHome("/dashboard"); setPermissions([]); setEmail(""); setName("");
+          return;
+        }
         setRole(user.role);
         setRoleName(user.roleName);
         setHome(user.homePath);
@@ -72,7 +78,7 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     const onAccess = () => { void refresh(); };
 
     window.addEventListener("eistatistik-access", onAccess);
-    if (storedRole) void refresh().finally(() => { if (active) setReady(true); });
+    void refresh().finally(() => { if (active) setReady(true); });
 
     return () => { active = false; cancelAnimationFrame(frame); window.removeEventListener("eistatistik-access", onAccess); };
   }, []);

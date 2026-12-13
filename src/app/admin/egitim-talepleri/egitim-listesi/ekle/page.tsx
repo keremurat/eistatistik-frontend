@@ -8,6 +8,14 @@ import { editorBasePath, toCourseInput } from "../data";
 import { createAdminCourse } from "@/lib/api/courseAdmin";
 
 export default function EgitimEklePage() {
+  return (
+    <AdminShell>
+      <EducationCreate />
+    </AdminShell>
+  );
+}
+
+export function EducationCreate() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
@@ -20,9 +28,5 @@ export default function EgitimEklePage() {
     }).catch((error: Error) => toast.error(error.message));
   }
 
-  return (
-    <AdminShell>
-      <EducationEditor basePath={basePath} submitLabel="Kaydet" onSubmit={save} />
-    </AdminShell>
-  );
+  return <EducationEditor basePath={basePath} submitLabel="Kaydet" onSubmit={save} />;
 }

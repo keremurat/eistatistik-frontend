@@ -1487,6 +1487,22 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
 - Bu koruma şimdilik yalnızca müşteri dashboard kapsamındadır. Admin/analizör/asistan/editor
   authorization, backend rol ve policy modeli kurulmadan session varlığına dayanarak açılmaz.
 
+### 7.12 Veri katmanı — backend'e hazır yapı (Rails API-only)
+
+Ekranlar veriyi hiçbir zaman kendi içinde sabit dizi, `data.ts` ya da doğrudan `localStorage` üzerinden tutmaz.
+Her kaynağın tek modülü `src/lib/api/<kaynak>.ts`'tir (tipler + `list…/get…/create…/update…/delete…` fonksiyonları);
+demo modda aynı fonksiyonlar `src/lib/api/demo/<kaynak>.ts` verisini (`demoCollection` ile tarayıcıda kalıcı) döndürür,
+gerçek modda `client.ts` (`apiGet`/`apiSend`/`apiPage`) ile `/api/v1` uçlarına gider. Uç noktaların sözleşmesi
+`docs/api/` altındadır; yeni bir uç önce oraya yazılır.
+- Ekran kancası `useResource(() => listX(), deps, { demoInitial })`; yükleniyor/hata durumu ortak `ResourceStatus`
+  kartıdır ("X yükleniyor" / "X yüklenemedi" + `Tekrar dene`). Kayıt sonrası `reload()`; işlem sonuçları toast ile.
+- Tarih/saat Europe/Istanbul ile `src/lib/api/dates.ts` / `contentDates.ts` üzerinden biçimlenir; para `{amount,currency}`.
+- Yönlendirme hedefleri (bildirim, anasayfa satırı) `targets.ts` `hrefFor(target, role)` ile kurulur; adres elle yazılmaz.
+- Oturumun kaynağı backend çerezidir: `AccessProvider` her açılışta `GET /auth/me` sorar; 401'de tarayıcıdaki rol
+  önbelleği silinir ve `RouteAccess` oturum isteyen sayfalardan (`requiresSession`) `/giris`'e döndürür.
+- Demo modda rehber adımları, favori kategorileri, sipariş türleri, anasayfa ayarları vb. "tarayıcıda saklanır"
+  ifadeleri yalnız demo içindir; gerçek modda kayıt backend'dedir.
+
 ---
 
 ## 8. Yeni bir şey eklerken

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { permissionForPath } from "@/lib/access";
+import { permissionForPath, requiresSession } from "@/lib/access";
 import { useFlags } from "@/lib/features";
 import { flagForPath } from "@/lib/menuFlags";
 import { useToast } from "./ToastProvider";
@@ -20,7 +20,10 @@ export function RouteAccess() {
 
   useEffect(() => {
     if (blocked.current && blocked.current !== pathname) blocked.current = "";
-    if (!ready || !role || pathname === home) return;
+    if (!ready) return;
+    // Oturum yoksa (backend 401) uygulama sayfaları giriş ekranına döner; tanıtım sayfaları açık kalır.
+    if (!role) { if (requiresSession(pathname)) router.replace("/giris"); return; }
+    if (pathname === home) return;
     const required = permissionForPath(pathname);
     if (required && !permissions.includes(required)) { router.replace(home || "/giris"); return; }
     // Bayrağı bu rol için kapalı menünün sayfasına adresle girilmez (design.md §0.8).

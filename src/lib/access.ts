@@ -62,3 +62,16 @@ const accessRoutes = [
 export function permissionForPath(pathname: string) {
   return accessRoutes.find(route => pathname === route.prefix || pathname.startsWith(`${route.prefix}/`))?.permission;
 }
+
+const sessionRoots = ["/admin", "/editor", "/asistan", "/analizor", "/siparislerim", "/gorusmelerim", "/yeni-analiz-talebi", "/dashboard", "/ayarlar"];
+const isUnder = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+
+/**
+ * Oturum gerektiren uygulama adresi mi? Herkese açık tanıtım sayfaları (`/hizmetler/<hizmet>`, `/egitimler/bireysel`)
+ * hariçtir; `/hizmetler` kataloğu ve `/egitimler` kütüphanesi giriş ister.
+ */
+export function requiresSession(pathname: string) {
+  if (pathname === "/hizmetler") return true;
+  if (isUnder(pathname, "/egitimler")) return !isUnder(pathname, "/egitimler/bireysel");
+  return sessionRoots.some(root => isUnder(pathname, root));
+}

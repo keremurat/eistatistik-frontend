@@ -93,4 +93,5 @@ export const toMusteri = (enrollee: CourseEnrollee): EgitimMusterisi => ({
   durum: enrollee.statusLabel,
 });
 
-export const editorBasePath = (pathname: string) => pathname.startsWith("/editor") ? "/editor/egitim-talepleri/egitim-listesi" : "/admin/egitim-talepleri/egitim-listesi";
+export const editorBasePath = (pathname: string) => pathname.startsWith("/editor") ? "/editor/egitim-talepleri/egitim-listesi"
+  : pathname.startsWith("/asistan") ? "/asistan/yonetim/egitim-listesi" : "/admin/egitim-talepleri/egitim-listesi";
