@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../../AdminShell";
 import { useToast } from "../../../../components/ToastProvider";
 import { LessonDraft, LessonEditor } from "../LessonEditor";
-import { Ders, readLessons, writeLessons } from "../data";
+import { lessonBasePath, toLessonInput, toDers } from "../data";
+import { deleteAdminLesson, demoAdminLesson, getAdminLesson, updateAdminLesson, type AdminLesson } from "@/lib/api/courseAdmin";
+import { ApiRequestError } from "@/lib/api/client";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../../components/ResourceStatus";
 
 export default function DersDetailPage() {
   const params = useParams<{ id: string }>();
@@ -21,30 +24,29 @@ export function LessonDetail({ id }: { id: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
-  const basePath = pathname.startsWith("/editor") ? "/editor/egitim-talepleri/ders-listesi" : "/admin/egitim-talepleri/ders-listesi";
-  const [item, setItem] = useState<Ders | null | undefined>(undefined);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setItem(readLessons().find((lesson) => String(lesson.id) === id) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
+  const basePath = lessonBasePath(pathname);
+  const state = useResource<AdminLesson | undefined>(() => getAdminLesson(id), [id], { demoInitial: () => demoAdminLesson(id) });
+  const record = state.data;
 
   function save(value: LessonDraft) {
-    writeLessons(readLessons().map((lesson) => lesson.id === item?.id ? { ...lesson, ...value } : lesson));
-    toast.success("Ders güncellendi.");
-    router.push(basePath);
+    if (!record) return;
+    updateAdminLesson(record.id, toLessonInput(value)).then(() => {
+      toast.success("Ders güncellendi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
   function remove() {
-    writeLessons(readLessons().filter((lesson) => lesson.id !== item?.id));
-    toast.success("Ders silindi.");
-    router.push(basePath);
+    if (!record) return;
+    deleteAdminLesson(record.id).then(() => {
+      toast.success("Ders silindi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
-  if (item === undefined) return null;
-  if (item === null) {
+  const notFound = state.error instanceof ApiRequestError && state.error.status === 404;
+  if (!notFound && (state.error || !record)) return <ResourceStatus state={state} label="Ders" />;
+  if (notFound || !record) {
     return (
       <div className="fav-page">
         <div className="fav-card fav-empty">
@@ -56,5 +58,6 @@ export function LessonDetail({ id }: { id: string }) {
     );
   }
 
-  return <LessonEditor initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
+  const item = toDers(record);
+  return <LessonEditor key={JSON.stringify(record)} initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
 }

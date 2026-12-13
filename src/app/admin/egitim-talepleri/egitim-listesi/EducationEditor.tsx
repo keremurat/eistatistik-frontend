@@ -4,11 +4,11 @@ import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { DatePicker } from "../../../components/DatePicker";
 import { SystemDropdown } from "../../../components/SystemDropdown";
-import { Egitim, EgitimDurum, EgitimTur, EsnekKota, Sertifika, mockCustomers } from "./data";
+import { Egitim, EgitimDurum, EgitimTur, EsnekKota, Sertifika, toMusteri } from "./data";
+import { demoEnrollees, demoTags, listCourseEnrollees, listModuleTags } from "@/lib/api/courseAdmin";
+import { useResource } from "@/lib/api/useResource";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
 import { FormPageTitle } from "../../../components/FormPageTitle";
-
-const MODULES = ["MODÜL 1", "MODÜL 2", "MODÜL 3", "MODÜL 4", "MODÜL 5", "MODÜL 6", "MODÜL 7", "MODÜL 8", "MODÜL 12", "MODÜL 14", "MODÜL 15", "MENTÖRLÜK", "ÖZEL"];
 
 const ICONS = {
   back: "back",
@@ -63,7 +63,10 @@ export function EducationEditor({
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const moduleRef = useRef<HTMLInputElement>(null);
-  const suggestions = MODULES.filter((item) => !moduller.includes(item) && item.toLocaleLowerCase("tr-TR").includes(modulInput.trim().toLocaleLowerCase("tr-TR")));
+  const tags = useResource(() => listModuleTags(), [], { demoInitial: demoTags });
+  const enrollees = useResource(() => initial ? listCourseEnrollees(initial.id) : Promise.resolve([]), [initial?.id], { demoInitial: () => initial ? demoEnrollees() : [] });
+  const mockCustomers = (enrollees.data ?? []).map(toMusteri);
+  const suggestions = (tags.data ?? []).filter((item) => !moduller.includes(item) && item.toLocaleLowerCase("tr-TR").includes(modulInput.trim().toLocaleLowerCase("tr-TR")));
 
   function addModule(value: string) {
     const next = value.trim().toUpperCase();

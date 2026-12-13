@@ -4,26 +4,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { AdminShell } from "../../../AdminShell";
 import { useToast } from "../../../../components/ToastProvider";
 import { EducationDraft, EducationEditor } from "../EducationEditor";
-import { readEducations, writeEducations } from "../data";
+import { editorBasePath, toCourseInput } from "../data";
+import { createAdminCourse } from "@/lib/api/courseAdmin";
 
 export default function EgitimEklePage() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
-  const basePath = pathname.startsWith("/editor") ? "/editor/egitim-talepleri/egitim-listesi" : "/admin/egitim-talepleri/egitim-listesi";
+  const basePath = editorBasePath(pathname);
 
   function save(value: EducationDraft) {
-    const current = readEducations();
-    const nextId = current.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-    writeEducations([{
-      id: nextId,
-      katilan: 0,
-      baslamaFull: "",
-      bitisFull: "",
-      ...value,
-    }, ...current]);
-    toast.success("Eğitim kaydedildi.");
-    router.push(basePath);
+    createAdminCourse(toCourseInput(value)).then(() => {
+      toast.success("Eğitim kaydedildi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
   return (

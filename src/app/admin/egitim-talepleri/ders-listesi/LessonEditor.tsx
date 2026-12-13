@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { SystemDropdown } from "../../../components/SystemDropdown";
-import { Ders, LessonFile, MODULE_OPTIONS } from "./data";
+import { Ders, LessonFile } from "./data";
+import { demoLessonModules, listLessonModuleOptions } from "@/lib/api/courseAdmin";
+import { useResource } from "@/lib/api/useResource";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
 import { FormPageTitle } from "../../../components/FormPageTitle";
 
@@ -54,6 +56,8 @@ export function LessonEditor({
   const [files, setFiles] = useState<LessonFile[]>(initial?.dosyalar ?? []);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const moduleState = useResource(() => listLessonModuleOptions(), [], { demoInitial: demoLessonModules });
+  const MODULE_OPTIONS = moduleState.data ?? [];
   const moduleOptions = modul && !MODULE_OPTIONS.includes(modul) ? [modul, ...MODULE_OPTIONS] : MODULE_OPTIONS;
   const previewThumb = thumbnail(videos[0] ?? "");
 

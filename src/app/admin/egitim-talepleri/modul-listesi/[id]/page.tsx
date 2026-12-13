@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../../AdminShell";
 import { useToast } from "../../../../components/ToastProvider";
 import { ModuleDraft, ModuleEditor } from "../ModuleEditor";
-import { Modul, readModules, writeModules } from "../data";
+import { moduleBasePath, toModuleInput, toModul } from "../data";
+import { deleteAdminModule, demoAdminModule, getAdminModule, updateAdminModule, type AdminModule } from "@/lib/api/courseAdmin";
+import { ApiRequestError } from "@/lib/api/client";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../../components/ResourceStatus";
 
 export default function ModulDetailPage() {
   const params = useParams<{ id: string }>();
@@ -21,30 +24,29 @@ export function ModuleDetail({ id }: { id: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
-  const basePath = pathname.startsWith("/editor") ? "/editor/egitim-talepleri/modul-listesi" : "/admin/egitim-talepleri/modul-listesi";
-  const [item, setItem] = useState<Modul | null | undefined>(undefined);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setItem(readModules().find((module) => String(module.id) === id) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
+  const basePath = moduleBasePath(pathname);
+  const state = useResource<AdminModule | undefined>(() => getAdminModule(id), [id], { demoInitial: () => demoAdminModule(id) });
+  const record = state.data;
 
   function save(value: ModuleDraft) {
-    writeModules(readModules().map((module) => module.id === item?.id ? { ...module, ...value } : module));
-    toast.success("Modül güncellendi.");
-    router.push(basePath);
+    if (!record) return;
+    updateAdminModule(record.id, toModuleInput(value)).then(() => {
+      toast.success("Modül güncellendi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
   function remove() {
-    writeModules(readModules().filter((module) => module.id !== item?.id));
-    toast.success("Modül silindi.");
-    router.push(basePath);
+    if (!record) return;
+    deleteAdminModule(record.id).then(() => {
+      toast.success("Modül silindi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
-  if (item === undefined) return null;
-  if (item === null) {
+  const notFound = state.error instanceof ApiRequestError && state.error.status === 404;
+  if (!notFound && (state.error || !record)) return <ResourceStatus state={state} label="Modül" />;
+  if (notFound || !record) {
     return (
       <div className="fav-page">
         <div className="fav-card fav-empty">
@@ -56,5 +58,6 @@ export function ModuleDetail({ id }: { id: string }) {
     );
   }
 
-  return <ModuleEditor initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
+  const item = toModul(record);
+  return <ModuleEditor key={JSON.stringify(record)} initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
 }

@@ -4,20 +4,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { AdminShell } from "../../../AdminShell";
 import { useToast } from "../../../../components/ToastProvider";
 import { ModuleDraft, ModuleEditor } from "../ModuleEditor";
-import { readModules, writeModules } from "../data";
+import { moduleBasePath, toModuleInput } from "../data";
+import { createAdminModule } from "@/lib/api/courseAdmin";
 
 export default function ModulEklePage() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
-  const basePath = pathname.startsWith("/editor") ? "/editor/egitim-talepleri/modul-listesi" : "/admin/egitim-talepleri/modul-listesi";
+  const basePath = moduleBasePath(pathname);
 
   function save(value: ModuleDraft) {
-    const current = readModules();
-    const nextId = current.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-    writeModules([{ id: nextId, ...value }, ...current]);
-    toast.success("Modül kaydedildi.");
-    router.push(basePath);
+    createAdminModule(toModuleInput(value)).then(() => {
+      toast.success("Modül kaydedildi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
   return (

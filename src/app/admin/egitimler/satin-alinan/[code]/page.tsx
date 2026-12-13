@@ -2,35 +2,16 @@
 
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { AdminShell } from "../../../AdminShell";
 import { MessageTemplatePicker } from "../../../../components/MessageTemplatePicker";
 import { useToast } from "../../../../components/ToastProvider";
+import { ResourceStatus } from "../../../../components/ResourceStatus";
+import { demoCoursePurchase, demoCoursePurchaseThread, getCoursePurchase, listPurchaseThread, sendPurchaseMessage, type CoursePurchaseDetail } from "@/lib/api/coursePurchases";
+import { formatLongDate, formatTime, formatTl, groupThread, type ThreadItem } from "@/lib/api/education";
+import { useResource } from "@/lib/api/useResource";
 
 type Section = "overview" | "payment" | "messages" | "content" | "invoice" | "tasks" | "activity" | "products";
-
-const records: Record<string, { student: string; email: string; education: string; date: string; price: string; access: string; status: "pending" | "active" | "cancelled" }> = {
-  TR260731004: { student: "Bora Rona", email: "beyza.can@example.com", education: "Modül 6. Meta Analizi Eğitimi", date: "31 Temmuz 2026 · 12:36", price: "4.000 TL", access: "12 ay", status: "pending" },
-  TR260730009: { student: "Arda Akın", email: "ahmet.yalniz@example.com", education: "İstatistiğin Her Şeyi", date: "30 Temmuz 2026 · 23:18", price: "15.000 TL", access: "36 ay", status: "active" },
-  TR260730002: { student: "Mert Nalbant", email: "ezgi.sonkaya@example.com", education: "Makale Destek", date: "30 Temmuz 2026 · 11:25", price: "10.000 TL", access: "36 ay", status: "pending" },
-  TR260702003: { student: "Sena Yalçın", email: "betul.ozer@example.com", education: "5’i Bir Arada", date: "2 Temmuz 2026 · 09:21", price: "9.000 TL", access: "12 ay", status: "active" },
-  TR260802001: { student: "Yeni kursiyer seçilecek", email: "Henüz atanmadı", education: "5’i Bir Arada", date: "4 Ağustos 2026 · Taslak", price: "9.000 TL", access: "12 ay", status: "pending" },
-  TR260802002: { student: "Yeni kursiyer seçilecek", email: "Henüz atanmadı", education: "İstatistiğin Her Şeyi", date: "4 Ağustos 2026 · Taslak", price: "15.000 TL", access: "36 ay", status: "pending" },
-  TR260802003: { student: "Yeni kursiyer seçilecek", email: "Henüz atanmadı", education: "Makale Destek", date: "4 Ağustos 2026 · Taslak", price: "10.000 TL", access: "36 ay", status: "pending" },
-  TR260802004: { student: "Yeni kursiyer seçilecek", email: "Henüz atanmadı", education: "Temel Düzey Veri Analizi", date: "4 Ağustos 2026 · Taslak", price: "4.000 TL", access: "12 ay", status: "pending" },
-  TR260802005: { student: "Yeni kursiyer seçilecek", email: "Henüz atanmadı", education: "İleri Düzey Veri Analizi", date: "4 Ağustos 2026 · Taslak", price: "4.000 TL", access: "12 ay", status: "pending" },
-  TR260802006: { student: "Yeni kursiyer seçilecek", email: "Henüz atanmadı", education: "Ölçek Geliştirme ve YEM", date: "4 Ağustos 2026 · Taslak", price: "4.000 TL", access: "12 ay", status: "pending" },
-  TR180914002: { student: "Irmak Coşkun", email: "cagri.g@example.com", education: "Modül 1", date: "14 Eylül 2018 · 11:14", price: "550 TL", access: "Sona erdi", status: "cancelled" },
-  TR180626001: { student: "Bora Fırat", email: "figen.c@example.com", education: "Modül 2", date: "26 Haziran 2018 · 09:37", price: "500 TL", access: "Sona erdi", status: "cancelled" },
-  TR170623003: { student: "Melis Pınar", email: "asli.k@example.com", education: "Modül 1", date: "23 Haziran 2017 · 17:04", price: "500 TL", access: "Sona erdi", status: "active" },
-  TR181221009: { student: "Oğuz Bilgin", email: "melek.e@example.com", education: "Modül 2", date: "21 Aralık 2018 · 19:14", price: "650 TL", access: "Sona erdi", status: "cancelled" },
-  TR180504005: { student: "Gaye Pınar", email: "dogan.k@example.com", education: "Modül 1", date: "4 Mayıs 2018 · 20:57", price: "500 TL", access: "Sona erdi", status: "cancelled" },
-  TR180626005: { student: "Tolga Oral", email: "elcin.i@example.com", education: "Modül 5", date: "26 Haziran 2018 · 17:07", price: "600 TL", access: "Sona erdi", status: "cancelled" },
-  TR180506001: { student: "Hande Aydemir", email: "fatih.y@example.com", education: "Modül 1", date: "6 Mayıs 2018 · 21:23", price: "1.000 TL", access: "Sona erdi", status: "cancelled" },
-  TR180629001: { student: "Zeren Ünal", email: "guven.s@example.com", education: "Modül 2", date: "29 Haziran 2018 · 11:57", price: "500 TL", access: "Sona erdi", status: "cancelled" },
-  TR180629002: { student: "Sinan Uysal", email: "ozge.o@example.com", education: "Modül 2", date: "29 Haziran 2018 · 11:57", price: "500 TL", access: "Sona erdi", status: "active" },
-  TR180831021: { student: "Efe Saygın", email: "ozgur.c@example.com", education: "Modül 1", date: "31 Ağustos 2018 · 14:47", price: "700 TL", access: "Sona erdi", status: "cancelled" },
-};
 
 const statusText = {
   pending: { label: "Ödeme bekliyor", note: "Ücret belirlendi, ödeme yapılması bekleniyor." },
@@ -67,6 +48,29 @@ function Icon({ name, size = 17 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
+/** Ekranın kayıt görünümü: API detayından türetilir. */
+function toView(purchase: CoursePurchaseDetail) {
+  return {
+    status: purchase.status,
+    student: purchase.student?.name ?? "Yeni kursiyer seçilecek",
+    email: purchase.student?.email ?? "Henüz atanmadı",
+    education: purchase.course.title,
+    formatLabel: purchase.course.formatLabel,
+    day: formatLongDate(purchase.registeredAt),
+    time: purchase.draft ? "Taslak" : formatTime(purchase.registeredAt),
+    price: purchase.price ? formatTl(purchase.price) : "—",
+    access: purchase.accessLabel,
+  };
+}
+
+const stamp = (iso: string) => `${formatLongDate(iso)} · ${formatTime(iso)}`;
+
+function ThreadEntry({ item }: { item: ThreadItem }) {
+  if (item.kind === "event") return <details className="system-event" open><summary><span className="system-event-marker"><Icon name="check" size={14}/></span><div><small>Sistem hareketi</small><strong>{item.title}</strong><time>{formatTime(item.occurredAt)}</time></div><i>Ayrıntılar</i></summary><dl>{item.details.map(detail => <div key={detail.label}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}</dl></details>;
+  if (item.author.side === "staff") return <article className="expert-message"><span>{item.author.initials}</span><div><strong>{item.author.name} <small>{formatTime(item.sentAt)}</small></strong><p>{item.body}</p></div></article>;
+  return <article className="customer-message"><div><strong>{item.author.name} <small>{formatTime(item.sentAt)}</small></strong><p>{item.body}</p></div></article>;
+}
+
 function PanelTitle({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
   return <header className="education-panel-title"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div>{action}</header>;
 }
@@ -84,20 +88,25 @@ export function PurchasedEducationDetailContent({ basePath = "/admin/egitimler" 
   const [message, setMessage] = useState("");
   const [sentMessages, setSentMessages] = useState<string[]>([]);
   const code = params.code;
-  const record = records[code] ?? { student: "Bora Rona", email: "beyza.can@example.com", education: "Modül 6. Meta Analizi Eğitimi", date: "31 Temmuz 2026 · 12:36", price: "4.000 TL", access: "12 ay", status: "pending" as const };
+  const resource = useResource(() => getCoursePurchase(code), [code], { demoInitial: () => demoCoursePurchase(code) });
+  const thread = useResource(() => listPurchaseThread(code), [code], { demoInitial: () => demoCoursePurchaseThread(code) });
+  const sendMessage = () => { const clean = message.trim(); if (!clean) return; sendPurchaseMessage(code, clean).then(() => { setSentMessages(current => [...current, clean]); setMessage(""); toast.success("Mesaj gönderildi."); }).catch((error: Error) => toast.error(error.message)); };
+  const purchase = resource.data;
+  if (!purchase) return <div className="detail-page shared-order-detail order-detail education-detail-page"><ResourceStatus state={resource} label="Eğitim kaydı" /></div>;
+  const record = toView(purchase);
   const state = statusText[record.status];
-  const sendMessage = () => { const clean = message.trim(); if (!clean) return; setSentMessages(current => [...current, clean]); setMessage(""); toast.success("Mesaj gönderildi."); };
+  const { today, earlier } = groupThread(thread.data ?? []);
 
   return <div className="detail-page shared-order-detail order-detail education-detail-page">
     <header className="detail-hero admin-detail-hero">
-      <div className="admin-hero-left"><div className="detail-title"><span className="detail-file-icon"><Icon name="book" size={21}/></span><div><div className="detail-title-topline"><Link className="back-link detail-hero-back" href={`${basePath}/satin-alinan`}><Icon name="back" size={14}/>Eğitim kayıtlarına dön</Link><p className="eyebrow keep-case">{code} · {record.date}</p></div><h1>{record.education}</h1></div></div><div className="admin-hero-meta"><span className={`education-detail-status ${record.status}`}><i/><strong>{state.label}</strong></span><span className="admin-hero-note">{record.student} · {state.note}</span></div></div>
+      <div className="admin-hero-left"><div className="detail-title"><span className="detail-file-icon"><Icon name="book" size={21}/></span><div><div className="detail-title-topline"><Link className="back-link detail-hero-back" href={`${basePath}/satin-alinan`}><Icon name="back" size={14}/>Eğitim kayıtlarına dön</Link><p className="eyebrow keep-case">{code} · {record.day} · {record.time}</p></div><h1>{record.education}</h1></div></div><div className="admin-hero-meta"><span className={`education-detail-status ${record.status}`}><i/><strong>{state.label}</strong></span><span className="admin-hero-note">{record.student} · {state.note}</span></div></div>
       <div className="admin-hero-actions"><button className="admin-action-btn"><Icon name="star" size={15}/>Favorilere Ekle</button><button className="admin-action-btn"><Icon name="percent" size={15}/>İndirim Kodu Tanımla</button><button className="admin-action-btn accent"><Icon name="assign" size={15}/>Görev Ata</button></div>
     </header>
 
     <div className="detail-workspace"><aside className="detail-sidebar"><p>Eğitim menüsü</p><nav>{sidebar.map(item => <button key={item.key} className={section === item.key ? "active" : ""} onClick={() => setSection(item.key)}><Icon name={item.icon}/>{item.label}<span/></button>)}</nav></aside>
       <main className="detail-content">
-        {section === "overview" && <div className="detail-stack"><section className="detail-panel"><PanelTitle eyebrow="KAYIT ÖZETİ" title="Eğitim detayları"/><dl className="education-detail-facts"><div><dt>Kursiyer</dt><dd>{record.student}<small>{record.email}</small></dd></div><div><dt>Eğitim</dt><dd>{record.education}<small>Kendi hızında eğitim</small></dd></div><div><dt>Video erişim süresi</dt><dd>{record.access}</dd></div><div><dt>Ücret</dt><dd>{record.price}</dd></div><div><dt>Ödeme durumu</dt><dd><span className={`education-inline-state ${record.status}`}>{state.label}</span></dd></div><div><dt>Sertifika</dt><dd>Eğitim tamamlandığında verilecek</dd></div></dl></section><section className="detail-panel"><PanelTitle eyebrow="MÜFREDAT" title="Modül bilgisi"/><div className="education-module-list">{["Meta analize giriş ve araştırma sorusu", "Etki büyüklüğü hesaplama", "Heterojenlik ve model seçimi", "Yayın yanlılığı", "Sonuçların raporlanması"].map((module, index) => <div key={module}><span>{String(index + 1).padStart(2, "0")}</span><strong>{module}</strong><small>{index + 5} ders</small></div>)}</div></section></div>}
-        {section === "payment" && <section className="detail-panel"><PanelTitle eyebrow="ÖDEME" title="Ödeme işlemleri" action={<span className={`education-inline-state ${record.status}`}>{state.label}</span>}/><div className="education-payment-grid"><div><span>Eğitim bedeli</span><strong>{record.price}</strong><small>KDV dahil toplam tutar</small></div><div><span>Ödeme yöntemi</span><strong>Henüz seçilmedi</strong><small>Havale / EFT veya kredi kartı</small></div><div><span>İndirim</span><strong>0 TL</strong><small>Tanımlı indirim kodu yok</small></div></div><div className="education-info-banner">Ödeme tamamlandığında erişim otomatik olarak açılır ve fatura süreci başlatılır.</div></section>}
+        {section === "overview" && <div className="detail-stack"><section className="detail-panel"><PanelTitle eyebrow="KAYIT ÖZETİ" title="Eğitim detayları"/><dl className="education-detail-facts"><div><dt>Kursiyer</dt><dd>{record.student}<small>{record.email}</small></dd></div><div><dt>Eğitim</dt><dd>{record.education}<small>{record.formatLabel}</small></dd></div><div><dt>Video erişim süresi</dt><dd>{record.access}</dd></div><div><dt>Ücret</dt><dd>{record.price}</dd></div><div><dt>Ödeme durumu</dt><dd><span className={`education-inline-state ${record.status}`}>{state.label}</span></dd></div><div><dt>Sertifika</dt><dd>{purchase.certificateNote}</dd></div></dl></section><section className="detail-panel"><PanelTitle eyebrow="MÜFREDAT" title="Modül bilgisi"/><div className="education-module-list">{purchase.modules.map(module => <div key={module.title}><span>{String(module.position).padStart(2, "0")}</span><strong>{module.title}</strong><small>{module.lessonCount} ders</small></div>)}</div></section></div>}
+        {section === "payment" && <section className="detail-panel"><PanelTitle eyebrow="ÖDEME" title="Ödeme işlemleri" action={<span className={`education-inline-state ${record.status}`}>{state.label}</span>}/><div className="education-payment-grid"><div><span>Eğitim bedeli</span><strong>{record.price}</strong><small>KDV dahil toplam tutar</small></div><div><span>Ödeme yöntemi</span><strong>{purchase.payment?.method === "transfer" ? "Havale / EFT" : purchase.payment?.method === "card" ? "Kredi kartı" : "Henüz seçilmedi"}</strong><small>Havale / EFT veya kredi kartı</small></div><div><span>İndirim</span><strong>{purchase.payment ? formatTl(purchase.payment.discount) : "—"}</strong><small>{purchase.payment?.discountNote}</small></div></div><div className="education-info-banner">Ödeme tamamlandığında erişim otomatik olarak açılır ve fatura süreci başlatılır.</div></section>}
         {section === "messages" && <section className="detail-panel messages-panel">
           <header className="detail-panel-heading"><div><p className="eyebrow">İLETİŞİM VE HAREKETLER</p><h2>Eğitim yazışmaları</h2><span>Kursiyer mesajları ve eğitimle ilgili sistem hareketleri tek kronolojide tutulur.</span></div></header>
           <div className="message-guidance"><span><Icon name="message" size={19}/></span><div><strong>Kursiyerle iletişim</strong><p>Bu alan yalnızca eğitim kaydıyla ilgili mesajlaşma ve bilgilendirmeler içindir.</p></div></div>
@@ -105,17 +114,15 @@ export function PurchasedEducationDetailContent({ basePath = "/admin/egitimler" 
           <div className="response-expectation"><Icon name="clock" size={16}/><span><strong>Yanıt süresi:</strong> Mesai saatlerinde ortalama 1 saat.</span></div>
           <div className="messages-thread"><div className="thread-day"><span>Bugün</span></div>
             {[...sentMessages].reverse().map((sent, index) => <article className="customer-message sent" key={`${sent}-${index}`}><div><strong>Admin <small>Şimdi</small></strong><p>{sent}</p><span className="message-delivery"><Icon name="check" size={12}/>Gönderildi</span></div></article>)}
-            <article className="customer-message"><div><strong>{record.student} <small>10:24</small></strong><p>Merhaba, ödeme süreciyle ilgili bilgi rica ediyorum.</p></div></article>
-            <article className="expert-message"><span>NY</span><div><strong>Naci Yılmaz <small>10:31</small></strong><p>Merhaba, ödeme adımlarıyla ilgili bilgilendirme kursiyere iletildi.</p></div></article>
-            <div className="thread-day"><span>{record.date.split(" · ")[0]}</span></div>
-            <details className="system-event" open><summary><span className="system-event-marker"><Icon name="check" size={14}/></span><div><small>Sistem hareketi</small><strong>Eğitim kaydı oluşturuldu</strong><time>{record.date.split(" · ")[1]}</time></div><i>Ayrıntılar</i></summary><dl><div><dt>Eğitim</dt><dd>{record.education}</dd></div><div><dt>Durum</dt><dd>{state.label}</dd></div><div><dt>Erişim süresi</dt><dd>{record.access}</dd></div></dl></details>
+            {today.map(item => <ThreadEntry key={item.id} item={item}/>)}
+            {earlier.map(group => <Fragment key={group.day}><div className="thread-day"><span>{group.day}</span></div>{group.items.map(item => <ThreadEntry key={item.id} item={item}/>)}</Fragment>)}
           </div>
         </section>}
-        {section === "content" && <section className="detail-panel"><PanelTitle eyebrow="İÇERİK YÖNETİMİ" title="Eğitim içerikleri" action={<button className="admin-action-btn">Erişimi yönet</button>}/><div className="education-info-banner">{record.status === "active" ? "Kursiyerin eğitim içeriklerine erişimi açık." : "İçerikler ödeme tamamlandıktan sonra kursiyere açılacak."}</div><div className="education-content-list">{["Meta Analizi Eğitim Dokümanları", "Temel kavramlar ve veri hazırlığı", "Etki büyüklüklerinin hesaplanması", "CMA uygulamaları ve raporlama"].map((title, index) => <div key={title}><span><Icon name={index ? "play" : "invoice"}/></span><div><strong>{title}</strong><small>{index ? `${index + 2} video · ${35 + index * 12} dk.` : "6 doküman"}</small></div><button>İncele</button></div>)}</div></section>}
-        {section === "invoice" && <section className="detail-panel"><PanelTitle eyebrow="FATURA" title="Fatura bilgileri"/><div className="education-empty-state"><Icon name="invoice" size={28}/><strong>Henüz fatura oluşturulmadı</strong><p>Fatura, ödeme onaylandıktan sonra bu alanda görüntülenecek.</p></div></section>}
-        {section === "tasks" && <section className="detail-panel"><PanelTitle eyebrow="OPERASYON" title="Görevler" action={<button className="admin-action-btn accent"><Icon name="assign"/>Yeni görev</button>}/><div className="education-task-list"><article><span className="done"><Icon name="check"/></span><div><strong>Ödeme hatırlatması gönder</strong><small>eistatistik Analizör · 1 Ağustos 2026 18:00</small></div><em>Tamamlandı</em></article><article><span><Icon name="check"/></span><div><strong>Erişim tanımını kontrol et</strong><small>Ödeme onayından sonra</small></div><em>Bekliyor</em></article></div></section>}
-        {section === "activity" && <section className="detail-panel"><PanelTitle eyebrow="KAYIT GEÇMİŞİ" title="Aktivite"/><div className="education-activity-list">{[["Eğitim kaydı oluşturuldu", record.date], ["Ücret tanımlandı", "31 Temmuz 2026 · 12:41"], ["Ödeme hatırlatması gönderildi", "1 Ağustos 2026 · 18:00"]].map(([title, time]) => <div key={title}><i/><div><strong>{title}</strong><small>{time}</small></div></div>)}</div></section>}
-        {section === "products" && <section className="detail-panel"><PanelTitle eyebrow="ÜRÜNLER" title="Eğitime ürün ata" action={<button className="admin-action-btn accent"><Icon name="products"/>Ürün ata</button>}/><div className="education-empty-state"><Icon name="products" size={28}/><strong>Atanmış ek ürün yok</strong><p>Bu eğitim kaydına doküman, mentörlük saati veya ek modül atayabilirsiniz.</p></div></section>}
+        {section === "content" && <section className="detail-panel"><PanelTitle eyebrow="İÇERİK YÖNETİMİ" title="Eğitim içerikleri" action={<button className="admin-action-btn">Erişimi yönet</button>}/><div className="education-info-banner">{record.status === "active" ? "Kursiyerin eğitim içeriklerine erişimi açık." : "İçerikler ödeme tamamlandıktan sonra kursiyere açılacak."}</div><div className="education-content-list">{purchase.contents.map(item => <div key={item.id}><span><Icon name={item.kind === "video" ? "play" : "invoice"}/></span><div><strong>{item.title}</strong><small>{item.kind === "video" ? `${item.count} video · ${item.durationMinutes} dk.` : `${item.count} doküman`}</small></div><button>İncele</button></div>)}</div></section>}
+        {section === "invoice" && <section className="detail-panel"><PanelTitle eyebrow="FATURA" title="Fatura bilgileri"/>{purchase.invoice ? <div className="education-content-list"><div><span><Icon name="invoice"/></span><div><strong>{purchase.invoice.number}</strong><small>PDF fatura</small></div><a className="admin-action-btn" href={purchase.invoice.url}>İndir</a></div></div> : <div className="education-empty-state"><Icon name="invoice" size={28}/><strong>Henüz fatura oluşturulmadı</strong><p>Fatura, ödeme onaylandıktan sonra bu alanda görüntülenecek.</p></div>}</section>}
+        {section === "tasks" && <section className="detail-panel"><PanelTitle eyebrow="OPERASYON" title="Görevler" action={<button className="admin-action-btn accent"><Icon name="assign"/>Yeni görev</button>}/><div className="education-task-list">{purchase.tasks.map(task => <article key={task.id}><span className={task.done ? "done" : undefined}><Icon name="check"/></span><div><strong>{task.title}</strong><small>{task.assignee && task.dueAt ? `${task.assignee} · ${formatLongDate(task.dueAt)} ${formatTime(task.dueAt)}` : task.note}</small></div><em>{task.done ? "Tamamlandı" : "Bekliyor"}</em></article>)}</div></section>}
+        {section === "activity" && <section className="detail-panel"><PanelTitle eyebrow="KAYIT GEÇMİŞİ" title="Aktivite"/><div className="education-activity-list">{purchase.activity.map(item => <div key={item.id}><i/><div><strong>{item.title}</strong><small>{item.occurredAt === purchase.registeredAt ? `${record.day} · ${record.time}` : stamp(item.occurredAt)}</small></div></div>)}</div></section>}
+        {section === "products" && <section className="detail-panel"><PanelTitle eyebrow="ÜRÜNLER" title="Eğitime ürün ata" action={<button className="admin-action-btn accent"><Icon name="products"/>Ürün ata</button>}/>{purchase.products.length ? <div className="education-content-list">{purchase.products.map(product => <div key={product.id}><span><Icon name="products"/></span><div><strong>{product.title}</strong><small>{product.kind === "document" ? "Doküman" : product.kind === "module" ? "Ek modül" : "Mentörlük saati"}</small></div></div>)}</div> : <div className="education-empty-state"><Icon name="products" size={28}/><strong>Atanmış ek ürün yok</strong><p>Bu eğitim kaydına doküman, mentörlük saati veya ek modül atayabilirsiniz.</p></div>}</section>}
       </main>
     </div>
   </div>;

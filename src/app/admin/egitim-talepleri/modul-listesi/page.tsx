@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../../AdminShell";
-import { Modul, readModules } from "./data";
+import { moduleBasePath, toModul } from "./data";
+import { listAdminModules, demoAdminModuleList } from "@/lib/api/courseAdmin";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { MenuIcon } from "../../../components/MenuIcon";
 
 function PlusIcon() {
@@ -27,14 +30,10 @@ function Stack() {
 
 export default function ModulListesiPage() {
   const pathname = usePathname();
-  const basePath = pathname.startsWith("/editor") ? "/editor/egitim-talepleri/modul-listesi" : "/admin/egitim-talepleri/modul-listesi";
-  const [items, setItems] = useState<Modul[]>([]);
+  const basePath = moduleBasePath(pathname);
+  const state = useResource(() => listAdminModules(), [], { demoInitial: demoAdminModuleList });
+  const items = useMemo(() => (state.data ?? []).map(toModul), [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setItems(readModules()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
@@ -59,7 +58,8 @@ export default function ModulListesiPage() {
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Modül adı, adres veya açıklama ara" aria-label="Modüllerde ara" />
           </label>
 
-          {visible.length === 0 ? (
+          <ResourceStatus state={state} label="Modüller" />
+          {state.data === undefined ? null : visible.length === 0 ? (
             <div className="fav-empty">
               <strong>{items.length === 0 ? "Henüz modül yok" : "Eşleşen modül yok"}</strong>
               <p>{items.length === 0 ? "İlk modülü oluşturun." : "Aramayı değiştirin ya da yeni bir modül ekleyin."}</p>

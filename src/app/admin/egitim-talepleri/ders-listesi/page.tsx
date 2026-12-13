@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../../AdminShell";
-import { Ders, readLessons } from "./data";
+import { lessonBasePath, toDers } from "./data";
+import { listAdminLessons, demoAdminLessonList } from "@/lib/api/courseAdmin";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { MenuIcon } from "../../../components/MenuIcon";
 
 function PlusIcon() {
@@ -27,14 +30,10 @@ function Play() {
 
 export default function DersListesiPage() {
   const pathname = usePathname();
-  const basePath = pathname.startsWith("/editor") ? "/editor/egitim-talepleri/ders-listesi" : "/admin/egitim-talepleri/ders-listesi";
-  const [items, setItems] = useState<Ders[]>([]);
+  const basePath = lessonBasePath(pathname);
+  const state = useResource(() => listAdminLessons(), [], { demoInitial: demoAdminLessonList });
+  const items = useMemo(() => (state.data ?? []).map(toDers), [state.data]);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setItems(readLessons()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
@@ -59,7 +58,8 @@ export default function DersListesiPage() {
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ders adı, açıklama veya modül ara" aria-label="Derslerde ara" />
           </label>
 
-          {visible.length === 0 ? (
+          <ResourceStatus state={state} label="Dersler" />
+          {state.data === undefined ? null : visible.length === 0 ? (
             <div className="fav-empty">
               <strong>{items.length === 0 ? "Henüz ders yok" : "Eşleşen ders yok"}</strong>
               <p>{items.length === 0 ? "İlk dersi oluşturun." : "Aramayı değiştirin ya da yeni bir ders ekleyin."}</p>

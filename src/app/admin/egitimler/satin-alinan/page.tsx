@@ -6,33 +6,13 @@ import { createPortal } from "react-dom";
 import { AdminShell } from "../../AdminShell";
 import { SystemDropdown } from "../../../components/SystemDropdown";
 import { cssRect, cssViewport } from "../../../../lib/uiZoom";
+import { demoCoursePurchases, listCoursePurchases, runPurchaseAction, setCoursePurchaseFlag, type CoursePurchase, type PurchaseStatus } from "@/lib/api/coursePurchases";
+import { formatShortDate, formatTime } from "@/lib/api/education";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 
-type EducationStatus = "pending" | "active" | "cancelled";
+type EducationStatus = PurchaseStatus;
 type StatusFilter = "all" | EducationStatus;
-
-type PurchasedEducation = {
-  code: string;
-  student: string;
-  email: string;
-  education: string;
-  registeredAt: string;
-  status: EducationStatus;
-  price: number;
-  access: string;
-};
-
-const records: PurchasedEducation[] = [
-  { code: "TR260731004", student: "Bora Rona", email: "beyza.can@example.com", education: "Modül 6. Meta Analizi Eğitimi", registeredAt: "31 Tem 2026 · 12:36", status: "pending", price: 4000, access: "12 ay" },
-  { code: "TR260730009", student: "Arda Akın", email: "ahmet.yalniz@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "30 Tem 2026 · 23:18", status: "active", price: 15000, access: "36 ay" },
-  { code: "TR260730002", student: "Mert Nalbant", email: "ezgi.sonkaya@example.com", education: "Makale Destek", registeredAt: "30 Tem 2026 · 11:25", status: "pending", price: 10000, access: "36 ay" },
-  { code: "TR260723004", student: "Mert Hızır", email: "mustafa.cobaner@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "23 Tem 2026 · 10:09", status: "pending", price: 15000, access: "36 ay" },
-  { code: "TR260716007", student: "Oğuz Karaca", email: "gizem.aydin@example.com", education: "Bibliyometrik Veri Analizi", registeredAt: "16 Tem 2026 · 12:26", status: "cancelled", price: 4000, access: "12 ay" },
-  { code: "TR260712003", student: "İpek Nalbant", email: "suheda.cifci@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "12 Tem 2026 · 09:52", status: "cancelled", price: 15000, access: "36 ay" },
-  { code: "TR260706003", student: "Ela Erol", email: "nilufer.yanik@example.com", education: "Bibliyometrik Veri Analizi", registeredAt: "06 Tem 2026 · 01:00", status: "cancelled", price: 4000, access: "12 ay" },
-  { code: "TR260703006", student: "Yasin Yıldırım", email: "yasin.yildirim@example.com", education: "Oryantasyon Eğitimi 2026", registeredAt: "03 Tem 2026 · 13:13", status: "active", price: 0, access: "Süresiz" },
-  { code: "TR260702013", student: "Nazlı Cebeci", email: "busra.zeybek@example.com", education: "İstatistiğin Her Şeyi", registeredAt: "02 Tem 2026 · 16:50", status: "cancelled", price: 15000, access: "36 ay" },
-  { code: "TR260702003", student: "Sena Yalçın", email: "betul.ozer@example.com", education: "5’i Bir Arada", registeredAt: "02 Tem 2026 · 09:21", status: "active", price: 9000, access: "12 ay" },
-];
 
 const statuses: Record<EducationStatus, { label: string; detail: string }> = {
   pending: { label: "Ödeme bekliyor", detail: "Ücret belirlendi" },
@@ -106,7 +86,7 @@ function EducationMenu({ code, student, basePath, onAction }: { code: string; st
         <button className="ctx-item" role="menuitem" onClick={() => act("Arşivle")}><MenuIcon name="archive"/>Arşivle</button>
         <Link className="ctx-item" role="menuitem" href={`${detailHref}?section=activity`} onClick={() => setOpen(false)}><MenuIcon name="activity"/>Aktivite</Link>
         <Link className="ctx-item" role="menuitem" href={`${detailHref}?section=products`} onClick={() => setOpen(false)}><MenuIcon name="plus"/>Ürün Ata</Link>
-        <button className="ctx-item" role="menuitem" onClick={() => { setMarked(value => !value); setOpen(false); }}><MenuIcon name="flag"/>{marked ? "İşareti Kaldır" : "İşaretle"}</button>
+        <button className="ctx-item" role="menuitem" onClick={() => { const next = !marked; setMarked(next); setOpen(false); void setCoursePurchaseFlag(code, next); }}><MenuIcon name="flag"/>{marked ? "İşareti Kaldır" : "İşaretle"}</button>
       </div>, document.body)}
   </>;
 }
@@ -119,25 +99,27 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
   const [status, setStatus] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
   const [education, setEducation] = useState("all");
-  const [dialog, setDialog] = useState<{ action: string; record: PurchasedEducation } | null>(null);
+  const [dialog, setDialog] = useState<{ action: string; record: CoursePurchase } | null>(null);
+  const state = useResource(() => listCoursePurchases(), [], { demoInitial: demoCoursePurchases });
+  const records = useMemo(() => state.data ?? [], [state.data]);
 
-  const educationOptions = useMemo(() => Array.from(new Set(records.map(record => record.education))), []);
+  const educationOptions = useMemo(() => Array.from(new Set(records.map(record => record.course.title))), [records]);
   const counts = useMemo(() => ({
     all: records.length,
     pending: records.filter(record => record.status === "pending").length,
     active: records.filter(record => record.status === "active").length,
     cancelled: records.filter(record => record.status === "cancelled").length,
-  }), []);
+  }), [records]);
 
   const visibleRecords = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("tr");
     return records.filter(record => {
       const matchesStatus = status === "all" || record.status === status;
-      const matchesEducation = education === "all" || record.education === education;
-      const matchesQuery = !normalized || [record.code, record.student, record.email, record.education].some(value => value.toLocaleLowerCase("tr").includes(normalized));
+      const matchesEducation = education === "all" || record.course.title === education;
+      const matchesQuery = !normalized || [record.code, record.student?.name ?? "", record.student?.email ?? "", record.course.title].some(value => value.toLocaleLowerCase("tr").includes(normalized));
       return matchesStatus && matchesEducation && matchesQuery;
     });
-  }, [education, query, status]);
+  }, [education, query, records, status]);
 
   return <>
     <div className="admin-education-page">
@@ -150,6 +132,7 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
         {tabs.map(tab => <button key={tab.key} className={status === tab.key ? "active" : ""} onClick={() => setStatus(tab.key)}>{tab.label}<span>{counts[tab.key]}</span></button>)}
       </nav>
 
+      <ResourceStatus state={state} label="Eğitim kayıtları" />
       <section className="orders-board">
       <section className="orders-toolbar admin-education-toolbar" aria-label="Eğitim kayıtlarını filtrele">
         <label className="orders-search"><span aria-hidden="true">⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Sipariş kodu, kursiyer veya eğitim ara…" /></label>
@@ -161,15 +144,15 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
         <div className="admin-education-scroll">
           <div className="admin-education-head"><span>Kayıt</span><span>Kursiyer</span><span>Eğitim</span><span>Kayıt tarihi</span><span>Durum</span><span>Ücret</span><span>İşlem</span></div>
           {visibleRecords.length ? visibleRecords.map(record => <article className="admin-education-row" key={record.code}>
-            <div className="education-registration"><span>EDU</span><div><strong>{record.code}</strong><small>{record.access} erişim</small></div></div>
-            <div className="education-student"><strong>{record.student}</strong><small>{record.email}</small></div>
-            <div className="education-name"><strong>{record.education}</strong><small>Kendi hızında eğitim</small></div>
-            <time>{record.registeredAt}</time>
+            <div className="education-registration"><span>EDU</span><div><strong>{record.code}</strong><small>{record.accessLabel} erişim</small></div></div>
+            <div className="education-student"><strong>{record.student?.name ?? "Yeni kursiyer seçilecek"}</strong><small>{record.student?.email ?? "Henüz atanmadı"}</small></div>
+            <div className="education-name"><strong>{record.course.title}</strong><small>{record.course.formatLabel}</small></div>
+            <time>{formatShortDate(record.registeredAt)} · {formatTime(record.registeredAt)}</time>
             <div className={`education-admin-status ${record.status}`}><span /><div><strong>{statuses[record.status].label}</strong><small>{statuses[record.status].detail}</small></div></div>
-            <strong className="education-price">{record.price ? money.format(record.price) : "Ücretsiz"}</strong>
+            <strong className="education-price">{!record.price ? "—" : Number(record.price.amount) ? money.format(Number(record.price.amount)) : "Ücretsiz"}</strong>
             <div className="education-row-actions">
               <Link className="education-row-action" href={`${basePath}/satin-alinan/${record.code}`}>Görüntüle <span aria-hidden="true">→</span></Link>
-              <EducationMenu code={record.code} student={record.student} basePath={basePath} onAction={action => setDialog({ action, record })}/>
+              <EducationMenu code={record.code} student={record.student?.name ?? record.code} basePath={basePath} onAction={action => setDialog({ action, record })}/>
             </div>
           </article>) : <div className="orders-empty">Filtrelerle eşleşen eğitim kaydı bulunamadı.</div>}
         </div>
@@ -177,8 +160,8 @@ export function PurchasedEducationsContent({ basePath = "/admin/egitimler" }: { 
       </section>
       {dialog && <div className="dm-backdrop" role="presentation" onMouseDown={() => setDialog(null)}><div className="dm-modal education-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="education-action-title" onMouseDown={event => event.stopPropagation()}>
         <div className="dm-header"><div><p className="eyebrow">KAYIT İŞLEMİ</p><h2 id="education-action-title">{dialog.action}</h2></div><button className="dm-close-btn" onClick={() => setDialog(null)} aria-label="Kapat">×</button></div>
-        <div className="dm-body"><p><strong>{dialog.record.code}</strong> numaralı {dialog.record.education} kaydı için <strong>{dialog.action.toLocaleLowerCase("tr")}</strong> işlemini uygulamak üzeresiniz.</p><p>Bu prototipte işlem yalnızca arayüz davranışını gösterir; kayıt kalıcı olarak değiştirilmez.</p></div>
-        <div className="dm-footer"><button className="dm-btn secondary" onClick={() => setDialog(null)}>Vazgeç</button><button className={`dm-btn${dialog.action === "Sil" ? " danger" : " primary"}`} onClick={() => setDialog(null)}>İşlemi onayla</button></div>
+        <div className="dm-body"><p><strong>{dialog.record.code}</strong> numaralı {dialog.record.course.title} kaydı için <strong>{dialog.action.toLocaleLowerCase("tr")}</strong> işlemini uygulamak üzeresiniz.</p><p>Bu prototipte işlem yalnızca arayüz davranışını gösterir; kayıt kalıcı olarak değiştirilmez.</p></div>
+        <div className="dm-footer"><button className="dm-btn secondary" onClick={() => setDialog(null)}>Vazgeç</button><button className={`dm-btn${dialog.action === "Sil" ? " danger" : " primary"}`} onClick={() => { const { action, record } = dialog; setDialog(null); runPurchaseAction(action, record.code).then(state.reload).catch(() => undefined); }}>İşlemi onayla</button></div>
       </div></div>}
     </div>
   </>;

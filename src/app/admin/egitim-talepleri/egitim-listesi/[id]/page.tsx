@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../../../AdminShell";
 import { useToast } from "../../../../components/ToastProvider";
 import { EducationDraft, EducationEditor } from "../EducationEditor";
-import { Egitim, readEducations, writeEducations } from "../data";
+import { editorBasePath, toCourseInput, toEgitim } from "../data";
+import { deleteAdminCourse, demoAdminCourse, getAdminCourse, updateAdminCourse, type AdminCourse } from "@/lib/api/courseAdmin";
+import { ApiRequestError } from "@/lib/api/client";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../../components/ResourceStatus";
 
 export default function EgitimDetailPage() {
   const params = useParams<{ id: string }>();
@@ -21,30 +24,29 @@ export function EducationDetail({ id }: { id: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
-  const basePath = pathname.startsWith("/editor") ? "/editor/egitim-talepleri/egitim-listesi" : "/admin/egitim-talepleri/egitim-listesi";
-  const [item, setItem] = useState<Egitim | null | undefined>(undefined);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setItem(readEducations().find((education) => String(education.id) === id) ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [id]);
+  const basePath = editorBasePath(pathname);
+  const state = useResource<AdminCourse | undefined>(() => getAdminCourse(id), [id], { demoInitial: () => demoAdminCourse(id) });
+  const course = state.data;
 
   function save(value: EducationDraft) {
-    writeEducations(readEducations().map((education) => education.id === item?.id ? { ...education, ...value } : education));
-    toast.success("Eğitim güncellendi.");
-    router.push(basePath);
+    if (!course) return;
+    updateAdminCourse(course.id, toCourseInput(value, course)).then(() => {
+      toast.success("Eğitim güncellendi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
   function remove() {
-    writeEducations(readEducations().filter((education) => education.id !== item?.id));
-    toast.success("Eğitim silindi.");
-    router.push(basePath);
+    if (!course) return;
+    deleteAdminCourse(course.id).then(() => {
+      toast.success("Eğitim silindi.");
+      router.push(basePath);
+    }).catch((error: Error) => toast.error(error.message));
   }
 
-  if (item === undefined) return null;
-  if (item === null) {
+  const notFound = state.error instanceof ApiRequestError && state.error.status === 404;
+  if (!notFound && (state.error || !course)) return <ResourceStatus state={state} label="Eğitim" />;
+  if (notFound || !course) {
     return (
       <div className="fav-page">
         <div className="fav-card fav-empty">
@@ -56,5 +58,6 @@ export function EducationDetail({ id }: { id: string }) {
     );
   }
 
-  return <EducationEditor initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
+  const item = toEgitim(course);
+  return <EducationEditor key={JSON.stringify(course)} initial={item} basePath={basePath} submitLabel="Değişiklikleri kaydet" onSubmit={save} onDelete={remove} />;
 }

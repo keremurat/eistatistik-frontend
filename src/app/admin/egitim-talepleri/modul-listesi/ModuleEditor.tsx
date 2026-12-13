@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
-import { lessons } from "../ders-listesi/data";
+import { demoAdminLessonList, listAdminLessons, type AdminLesson } from "@/lib/api/courseAdmin";
+import { useResource } from "@/lib/api/useResource";
 import { Modul } from "./data";
 import { MenuIcon, type MenuIconName } from "../../../components/MenuIcon";
 import { FormPageTitle } from "../../../components/FormPageTitle";
@@ -20,8 +21,8 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
   );
 }
 
-function lessonNames(moduleName: string) {
-  return lessons.filter((lesson) => lesson.modul === moduleName).map((lesson) => lesson.adi);
+function lessonNames(lessons: AdminLesson[], moduleName: string) {
+  return lessons.filter((lesson) => lesson.moduleName === moduleName).map((lesson) => lesson.title);
 }
 
 export function ModuleEditor({
@@ -37,15 +38,17 @@ export function ModuleEditor({
   onSubmit: (value: ModuleDraft) => void;
   onDelete?: () => void;
 }) {
+  const lessonState = useResource(() => listAdminLessons(), [], { demoInitial: demoAdminLessonList });
+  const lessons = lessonState.data ?? [];
   const [adi, setAdi] = useState(initial?.adi ?? "");
   const [url, setUrl] = useState(initial?.url ?? "");
   const [aciklama, setAciklama] = useState(initial?.aciklama ?? "");
   const [driveUrl, setDriveUrl] = useState(initial?.driveUrl ?? "");
-  const [dersler, setDersler] = useState<string[]>(initial?.dersler ?? (initial ? lessonNames(initial.adi) : []));
+  const [dersler, setDersler] = useState<string[]>(initial?.dersler ?? (initial ? lessonNames(lessons, initial.adi) : []));
   const [dersInput, setDersInput] = useState("");
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const catalog = lessons.map((lesson) => lesson.adi);
+  const catalog = lessons.map((lesson) => lesson.title);
   const suggestions = dersInput.trim()
     ? catalog.filter((name) => !dersler.includes(name) && name.toLocaleLowerCase("tr-TR").includes(dersInput.trim().toLocaleLowerCase("tr-TR"))).slice(0, 12)
     : [];

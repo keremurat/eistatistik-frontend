@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AdminShell } from "../../AdminShell";
 import { SystemDropdown } from "../../../components/SystemDropdown";
-import { Egitim, readEducations } from "./data";
+import { toEgitim } from "./data";
+import { demoAdminCourseList, listAdminCourses } from "@/lib/api/courseAdmin";
+import { useResource } from "@/lib/api/useResource";
+import { ResourceStatus } from "../../../components/ResourceStatus";
 import { MenuIcon } from "../../../components/MenuIcon";
 
 function PlusIcon() {
@@ -30,17 +33,13 @@ export default function EgitimListesiPage() {
 }
 
 export function EducationListContent({ basePath = "/admin/egitim-talepleri/egitim-listesi" }: { basePath?: string }) {
-  const [items, setItems] = useState<Egitim[]>([]);
+  const state = useResource(() => listAdminCourses(), [], { demoInitial: demoAdminCourseList });
+  const items = useMemo(() => (state.data ?? []).map(toEgitim), [state.data]);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
   const [capacity, setCapacity] = useState("");
   const [flexible, setFlexible] = useState("");
   const [status, setStatus] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setItems(readEducations()));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("tr-TR");
@@ -80,7 +79,8 @@ export function EducationListContent({ basePath = "/admin/egitim-talepleri/egiti
           <SystemDropdown ariaLabel="Durum filtresi" placeholder="Tüm durumlar" value={status} onChange={setStatus} options={[{ value: "", label: "Tüm durumlar" }, { value: "Aktif", label: "Aktif" }, { value: "Pasif", label: "Pasif" }]} />
         </div>
 
-        {visible.length === 0 ? (
+        <ResourceStatus state={state} label="Eğitimler" />
+        {state.data === undefined ? null : visible.length === 0 ? (
           <div className="fav-empty">
             <strong>{items.length === 0 ? "Henüz eğitim yok" : "Eşleşen eğitim yok"}</strong>
             <p>{items.length === 0 ? "İlk eğitimi oluşturun." : "Aramayı ya da filtreyi değiştirin."}</p>
