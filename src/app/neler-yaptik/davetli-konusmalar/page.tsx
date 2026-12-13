@@ -1,63 +1,30 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { LandingHeader } from "../../components/LandingHeader";
-import { LandingFooter } from "../../components/LandingFooter";
-import { GMAIL_CONTACT_URL } from "../../lib/contact";
+import { InvitedTalks, type InvitedReference } from "../../components/home/PublicPages";
 
 export const metadata: Metadata = { title: "Davetli Konuşmalar | eistatistik" };
 
-type Reference = { name: string; logo: string };
 
-const references: Reference[] = [
-  { name: "TUSAŞ Motor Sanayii (TEI)", logo: "/davet/tei.webp" },
-  { name: "TDB Uluslararası Diş Hekimliği Kongresi", logo: "/davet/tdb.webp" },
-  { name: "Atılım Üniversitesi", logo: "/davet/atilim.webp" },
-  { name: "Türk Nöroloji Derneği", logo: "/davet/noroloji_dernegi.webp" },
-  { name: "Gazi Üniversitesi", logo: "/davet/gazi.png" },
-  { name: "TRT Radyo Haber", logo: "/davet/trt.jpg" },
-  { name: "CNN Türk", logo: "/davet/cnn.png" },
-  { name: "Haber AKS", logo: "/davet/haber_aks.jpg" },
-  { name: "Restoratif Diş Hekimliği Derneği", logo: "/davet/restoratif.jpg" },
-  { name: "Ebeler Derneği", logo: "/davet/ebeler_dernegi.webp" },
-  { name: "MedicalPark Samsun", logo: "/davet/medical.png" },
-  { name: "Eskişehir Osmangazi Diş Hekimliği", logo: "/davet/eskisehir.png" },
-  { name: "Konya Selçuk Üniversitesi Diş Hekimliği Fakültesi", logo: "/davet/selcuk_uni.jpg" },
-  { name: "Samsun Teknopark", logo: "/davet/samsun_teknopark.jpg" },
-  { name: "SAMSİAD", logo: "/davet/SAMSİAD.jpg" },
-  { name: "GİYAT", logo: "/davet/giyat.jpg" },
-  { name: "IF", logo: "/davet/if.jpg" },
-  { name: "Purple Talk", logo: "/davet/purpletalk.png" },
+const references: InvitedReference[] = [
+  { name: "TUSAŞ Motor Sanayii (TEI)", logo: "/davet-transparent/tei.png" },
+  { name: "TDB Uluslararası Diş Hekimliği Kongresi" },
+  { name: "Atılım Üniversitesi", logo: "/davet-transparent/atılım.png" },
+  { name: "Türk Nöroloji Derneği", logo: "/davet-transparent/noroloji.png" },
+  { name: "Gazi Üniversitesi", logo: "/davet-transparent/gazi.png" },
+  { name: "TRT Radyo Haber", logo: "/davet-transparent/trt.png" },
+  { name: "CNN Türk" },
+  { name: "Haber AKS" },
+  { name: "Restoratif Diş Hekimliği Derneği" },
+  { name: "Ebeler Derneği", logo: "/davet-transparent/ebeler.png" },
+  { name: "MedicalPark Samsun", logo: "/davet-transparent/medical.png" },
+  { name: "Eskişehir Osmangazi Diş Hekimliği", logo: "/davet-transparent/eskisehir.png" },
+  { name: "Konya Selçuk Üniversitesi Diş Hekimliği Fakültesi", logo: "/davet-transparent/selcuk.png" },
+  { name: "Samsun Teknopark" },
+  { name: "SAMSİAD", logo: "/davet-transparent/samsiad.png" },
+  { name: "GİYAT", logo: "/davet-transparent/giyat.png" },
+  { name: "IF", logo: "/davet-transparent/if.png" },
+  { name: "Purple Talk", logo: "/davet-transparent/purpletalk.png" },
 ];
 
 export default function DavetliKonusmalarPage() {
-  return (
-    <main className="landing-page nywork-page">
-      <LandingHeader />
-
-      <section className="ny-hero">
-        <p className="analysis-eyebrow">eistatistik</p>
-        <h1>Neler Yaptık?</h1>
-        <p className="ny-hero-sub">Davetli Konuşmalar</p>
-        <p className="ny-hero-lead">Bugüne kadar birçok kurum, kuruluş ve platformda istatistik alanına yönelik bilgi ve deneyimlerimizi aktardık.</p>
-        <div className="ny-hero-proof"><span>{references.length}+ kurum ve platform</span><span>Kongre ve konferanslar</span><span>Ulusal medya</span></div>
-      </section>
-
-      <section className="ny-section">
-        <div className="ny-grid">
-          {references.map((ref) => (
-            <article className="ny-card" key={ref.name}>
-              <div className="ny-plate">
-                <Image src={ref.logo} alt={ref.name} fill sizes="(max-width:680px) 50vw, (max-width:1024px) 33vw, 22vw" />
-              </div>
-              <p className="ny-name">{ref.name}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="analysis-final-cta"><div><span>BİRLİKTE ÇALIŞALIM</span><h2>Etkinliğinizde bizi konuk edin.</h2><p>Kurumunuz, kongreniz veya platformunuz için istatistik odaklı bir sunum planlayalım.</p></div><a href={GMAIL_CONTACT_URL} target="_blank" rel="noopener noreferrer">Bize ulaşın <span>→</span></a></section>
-
-      <LandingFooter />
-    </main>
-  );
+  return <InvitedTalks references={references} />;
 }

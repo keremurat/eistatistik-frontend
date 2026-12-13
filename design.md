@@ -1307,7 +1307,11 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   ürün kompozisyonudur.
 - Navigasyon masaüstünde tam genişlikli beyaz üst bar, mobilde erişilebilir açılır paneldir. Menü düğmesi
   `aria-expanded` ve `aria-controls` taşır; Escape, dış tıklama ve bağlantı seçimi paneli kapatır.
-- Hizmetler eşit üçlü kart şablonu yerine asimetrik grid kullanır. Bütün hizmet adları ve bağlantıları
+- **Hizmetler (`#hizmetler`)**: bölüm başlığı “Hizmetler”dir. Altı hizmet 3→2→1 kolonlu kompakt çerçeveli
+  kartlardır (6px açık çerçeve + beyaz iç kart). Kartın üstünde `ServiceMock` ile kodla çizilmiş gerçekçi mini
+  arayüz bulunur (SPSS katsayı tablosu, G*Power hesabı, görüntülü görüşme, graphical abstract taslağı,
+  güvenilirlik/faktör yükleri, proforma belge). Mini arayüzler `em` tabanlıdır; kartta küçük, detay hero'sunda
+  büyük ölçeklenir. Uydurma fiyat gösterilmez (proforma “Teklife özel”). Bütün hizmet adları ve bağlantıları
   üretim landing içeriğinden gelir. Kurum/logolar yalnızca repoda bulunan gerçek varlıklardır; hayali
   müşteri, sayı veya referans üretilmez.
 - Hareketler yalnızca `transform` ve `opacity` üzerinden 220–700ms aralığında çalışır. Scroll reveal,
@@ -1320,8 +1324,11 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   geleneksel dağınık iletişim ile eistatistik çalışma alanının karşılaştırması, SSS, final CTA ve
   footer. Sabit fiyat veya doğrulanmamış başarı metriği üretilmez.
 - Ürün kanıtı `.demo-proof-grid` içinde bir büyük arayüz paneli ve dört kompakt işlev özeti taşır.
-  Karşılaştırma `.demo-comparison` içinde iki kolonlu başlık, erişilebilir satır listesi ve yalnızca
-  eistatistik tarafında kullanılan `--blue-soft` vurgusuyla kurulur. İki bölüm de beyaz/açık gri
+  **Karşılaştırma (`#karsilastirma`)** İstabot landing tablosunun uyarlamasıdır: ortalanmış başlık, beyaz
+  24px radius kap içinde semantik `<table>` (`.cmpTable`); `#489cea` başlık bandında “Özellik | beyaz
+  eistatistik logosu | Geleneksel (e-posta, WhatsApp, serbest çalışan)”. Satırlarda solda özellik adı, ortada
+  yeşil (`#287a55`) değer + gri alt metin, sağda koyu gri değer + gri alt metin; zebra yok, ince ayraç ve
+  hover'da açık mavi satır. 760px altında tablo yatay kayar. İki bölüm de beyaz/açık gri
   yüzey, 21–28px dış radius, daha küçük iç radius ve düşük opaklıklı lacivert gölge sözleşmesini
   kullanır.
 - SSS `.demo-faq` içinde gerçek üretim landing sorularından seçilir. Düğmeler `aria-expanded` ve
@@ -1339,6 +1346,28 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   farklı genişlikte yüzeyde anlatır; fiyat yerine kapsamın nasıl belirlendiğini açıklar ve gerçek rotalara gider.
 - İstabot blog ritmi `.demo-insights` ile korunur. Repodaki gerçek `blog-research-desk.png` görseli,
   `/blog` rotası ve mevcut blog başlıkları kullanılır; sahte yazar, tarih veya okunma verisi eklenmez.
+
+### 8.10 Hizmet detayı ve tanıtım sayfaları (yeni landing kabuğu)
+
+Hiçbir tanıtım sayfası eski `LandingHeader` / `LandingFooter` / `public-pages.css` kabuğunu kullanmaz; bu
+bileşenler kaldırıldı. Tüm sayfalar `HomeHeader` + `HomeFooter` + `HomeCta` ve `useLandingReveal` ile kurulur.
+
+- **Hizmet detayı** (`/hizmetler/{istatistiksel-analiz,power-analizi,danismanlik,graphical-abstract,
+  gecerlilik-guvenilirlik,proforma}`): tek şablon `components/home/ServiceDetail.tsx`, içerik
+  `components/home/serviceData.ts`, stil `service.module.css`. Akış: hero (konum yolu, kicker, mavi vurgulu
+  h1, açıklama, lacivert birincil + beyaz ikincil buton, yeşil onaylı kanıt hapları; sağda çerçeveli
+  `ServiceMock size="hero"` ya da YouTube videosu) → üç öne çıkan şeridi → kapsam kart grid(ler)i (2/3/4
+  kolon, işaret rozeti, isteğe bağlı nokta listeli etiketler) → süreç (solda yapışkan giriş, sağda numaralı
+  adım kartları) → araç/yöntem kutusu (lacivert sol panel + hap listeleri) → teslim paketi kartları → SSS
+  (`FaqBlock`) → `HomeCta` (hizmete özel metin). Bölümler #fff / #f4f4f4 dönüşümlüdür; SSS her zaman
+  bir önceki bölümün zıt zemininde kalır. SSS metinleri üretim içeriğinden birebir gelir.
+- **Bireysel eğitim** (`/egitimler/bireysel`) ve **modül detayı** (`/egitimler/bireysel/[slug]`):
+  `components/home/PublicPages.tsx` + `public.module.css`. Video, tıklanana kadar iframe yüklemeyen önizleme
+  ile gösterilir. Modül detayında künye kartları, mentörlük notu, hap sekmeler (içerik/materyaller, SSS,
+  galeri). Galeri Instagram iframe'i gömmez (CSP dışı); gönderiye giden bağlantı kartlarıdır.
+- **Davetli konuşmalar** (`/neler-yaptik/davetli-konusmalar`): ortalanmış hero + 5→3→2 kolon logo kartları
+  (`/davet-transparent/*.png`, gri tonlu, hover'da renkli). Logosu repoda olmayan kurum baş harf rozetiyle
+  gösterilir; logo uydurulmaz.
 
 ### 8.1 Anasayfa ayarları — `/admin/anasayfa-ayarlari`
 

@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./home.module.css";
+import { ServiceMock } from "./ServiceMock";
 
-type IconName = "arrow" | "bars" | "calendar" | "card" | "clock" | "close" | "check" | "chart" | "download" | "file" | "home" | "invoice" | "message" | "play" | "shield" | "lock" | "key";
+export type IconName = "arrow" | "bars" | "calendar" | "card" | "clock" | "close" | "check" | "chart" | "download" | "file" | "home" | "invoice" | "message" | "play" | "shield" | "lock" | "key";
 
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
     arrow: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
@@ -31,156 +32,13 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 }
 
 const services = [
-  { number: "01", title: "İstatistiksel veri analizi", copy: "Tez, makale ve araştırmalarınız için yöntem seçimi, analiz ve akademik standartlarda raporlama.", href: "/hizmetler/istatistiksel-analiz", tag: "Analiz ve araştırma", visual: "analysis" },
-  { number: "02", title: "Power ve örneklem analizi", copy: "Araştırmanızın ihtiyaç duyduğu örneklem büyüklüğünü ve istatistiksel gücü güvenle planlayın.", href: "/hizmetler/power-analizi", tag: "Araştırma planlama", visual: "power" },
-  { number: "03", title: "Online mentörlük", copy: "Yöntem, bulgular ve akademik süreç boyunca alanında deneyimli bir uzmanla birebir çalışın.", href: "/hizmetler/danismanlik", tag: "Danışmanlık", visual: "mentor" },
-  { number: "04", title: "Graphical abstract", copy: "Araştırmanızın yöntemini ve bulgularını yayın kalitesinde anlaşılır bir görsel anlatıma dönüştürün.", href: "/hizmetler/graphical-abstract", tag: "Akademik sunum", visual: "figure" },
-  { number: "05", title: "Geçerlilik ve güvenilirlik", copy: "Ölçek çalışmalarınızı doğru yöntem, açık yorum ve yayınlanabilir raporlama ile ilerletin.", href: "/hizmetler/gecerlilik-guvenilirlik", tag: "Metodoloji", visual: "scale" },
+  { number: "01", title: "İstatistiksel veri analizi", copy: "Tez, makale ve araştırmalarınız için yöntem seçimi, analiz ve akademik raporlama.", href: "/hizmetler/istatistiksel-analiz", tag: "Analiz ve araştırma", visual: "analysis" },
+  { number: "02", title: "Power ve örneklem analizi", copy: "Gerekli örneklem büyüklüğünü ve test gücünü gerekçelendirilebilir biçimde planlayın.", href: "/hizmetler/power-analizi", tag: "Araştırma planlama", visual: "power" },
+  { number: "03", title: "Online mentörlük", copy: "Yöntemden yayına kadar akademik sürecinizi alanınızı bilen bir uzmanla birebir yürütün.", href: "/hizmetler/danismanlik", tag: "Danışmanlık", visual: "mentor" },
+  { number: "04", title: "Graphical abstract", copy: "Yöntem ve bulgularınızı hedef derginin standartlarında tek bir görsel anlatıya dönüştürün.", href: "/hizmetler/graphical-abstract", tag: "Akademik sunum", visual: "figure" },
+  { number: "05", title: "Geçerlilik ve güvenilirlik", copy: "Ölçek geliştirme ve uyarlama çalışmalarınız için faktör yapısı ve güvenirlik kanıtı.", href: "/hizmetler/gecerlilik-guvenilirlik", tag: "Metodoloji", visual: "scale" },
+  { number: "06", title: "Proforma fatura", copy: "Kurumsal başvuru ve proje bütçeleriniz için kapsamı netleşmiş proforma teklifi.", href: "/hizmetler/proforma", tag: "Kurumsal süreç", visual: "proforma" },
 ] as const;
-
-function ServiceVisual({ kind }: { kind: (typeof services)[number]["visual"] }) {
-  if (kind === "analysis") {
-    const dots = [[108, 162], [148, 138], [186, 146], [228, 116], [268, 120], [312, 96], [352, 100], [396, 72], [436, 76], [478, 50]];
-    return (
-      <div className={`${styles.artifact} ${styles.artifactSheet} ${styles.artifactAnalysis}`} aria-hidden="true">
-        <header>
-          <div><b>Şekil 1</b><span>Saçılım ve uyum doğrusu</span></div>
-          <em>p = .033</em>
-        </header>
-        <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid meet">
-          {[52, 98, 144].map((y) => <line key={y} x1="48" x2="532" y1={y} y2={y} />)}
-          <line x1="48" y1="16" x2="48" y2="190" />
-          <line x1="48" y1="190" x2="532" y2="190" />
-          <path d="M72 170 516 42" />
-          {dots.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="6" />)}
-        </svg>
-        <table>
-          <thead><tr><th>Değişken</th><th>r</th><th>p</th></tr></thead>
-          <tbody>
-            <tr><td>Yaş</td><td>.21</td><td>.214</td></tr>
-            <tr><td>Ölçek skoru</td><td>.62</td><td>.033</td></tr>
-            <tr><td>Kalış süresi</td><td>.18</td><td>.132</td></tr>
-          </tbody>
-        </table>
-      </div>
-    );
-  }
-
-  if (kind === "power") {
-    return (
-      <div className={`${styles.artifact} ${styles.artifactSheet} ${styles.artifactPower}`} aria-hidden="true">
-        <header>
-          <div><b>Güç eğrisi</b><span>Örneklem hesabı</span></div>
-          <em>1−β = .80</em>
-        </header>
-        <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid meet">
-          {[52, 98, 144].map((y) => <line key={y} x1="48" x2="532" y1={y} y2={y} />)}
-          <line x1="48" y1="16" x2="48" y2="190" />
-          <line x1="48" y1="190" x2="532" y2="190" />
-          <line x1="48" y1="52" x2="400" y2="52" />
-          <line x1="400" y1="52" x2="400" y2="190" />
-          <path d="M64 176C170 172 260 130 340 88 380 68 400 52 400 52 450 36 500 34 524 32" />
-          <circle cx="400" cy="52" r="6" />
-        </svg>
-        <table>
-          <thead><tr><th>Parametre</th><th>Değer</th></tr></thead>
-          <tbody>
-            <tr><td>Anlamlılık</td><td>α = .05</td></tr>
-            <tr><td>Etki büyüklüğü</td><td>d = .50</td></tr>
-            <tr><td>Örneklem</td><td>n = 128</td></tr>
-          </tbody>
-        </table>
-      </div>
-    );
-  }
-
-  if (kind === "mentor") {
-    return (
-      <div className={`${styles.artifact} ${styles.artifactSheet}`} aria-hidden="true">
-        <header>
-          <div><b>Görüşme</b><span>Nazlı A. · Uzman</span></div>
-          <em>Yarın · 14:00</em>
-        </header>
-        <div className={`${styles.artifactFrame} ${styles.artifactMentor}`}>
-          <span>NA</span>
-          <div>
-            <b>Nazlı A.</b>
-            <small>İstatistik uzmanı</small>
-            <p>Yöntem notunu çalışma alanına bıraktım.</p>
-          </div>
-        </div>
-        <table>
-          <thead><tr><th>Konu</th><th>Ayrıntı</th></tr></thead>
-          <tbody>
-            <tr><td>Gündem</td><td>Yöntem notu</td></tr>
-            <tr><td>Süre</td><td>45 dk</td></tr>
-            <tr><td>Biçim</td><td>Çevrim içi</td></tr>
-          </tbody>
-        </table>
-      </div>
-    );
-  }
-
-  if (kind === "figure") {
-    return (
-      <div className={`${styles.artifact} ${styles.artifactSheet}`} aria-hidden="true">
-        <header>
-          <div><b>Figure 1</b><span>Graphical abstract</span></div>
-          <em>A · B</em>
-        </header>
-        <div className={`${styles.artifactFrame} ${styles.artifactFigure}`}>
-          <section>
-            <i>A</i>
-            <svg viewBox="0 0 132 48">
-              <line x1="28" y1="16" x2="104" y2="16" />
-              <circle cx="18" cy="16" r="9" />
-              <circle cx="66" cy="16" r="9" />
-              <circle cx="114" cy="16" r="9" />
-              <text x="18" y="38">Grup</text>
-              <text x="66" y="38">Yöntem</text>
-              <text x="114" y="38">Bulgu</text>
-            </svg>
-          </section>
-          <section>
-            <i>B</i>
-            <span><b /><b /><b /></span>
-          </section>
-        </div>
-        <table>
-          <thead><tr><th>Panel</th><th>İçerik</th></tr></thead>
-          <tbody>
-            <tr><td>A</td><td>Grup, yöntem, bulgu</td></tr>
-            <tr><td>B</td><td>Ölçek karşılaştırması</td></tr>
-            <tr><td>Teslim</td><td>Dergi formatı</td></tr>
-          </tbody>
-        </table>
-      </div>
-    );
-  }
-
-  const filled = [4, 5, 3];
-  return (
-    <div className={`${styles.artifact} ${styles.artifactSheet}`} aria-hidden="true">
-      <header>
-        <div><b>İç tutarlılık</b><span>Ölçek maddeleri</span></div>
-        <em>α = .86</em>
-      </header>
-      <div className={`${styles.artifactFrame} ${styles.scaleBars}`}>
-        {filled.map((count, index) => (
-          <span key={count}>Madde {index + 1}<i className={`${count === 5 ? `${styles.scaleOn} ` : ""}${styles[`scaleBar${index}`]}`} /></span>
-        ))}
-      </div>
-      <table>
-        <thead><tr><th>Ölçüt</th><th>Değer</th></tr></thead>
-        <tbody>
-          <tr><td>Cronbach α</td><td>.86</td></tr>
-          <tr><td>McDonald ω</td><td>.84</td></tr>
-          <tr><td>Madde sayısı</td><td>12</td></tr>
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 const flowSteps = [
   { title: "Talebinizi anlatın", copy: "Hizmeti seçin, dosyalarınızı güvenle yükleyin ve çalışma kapsamını paylaşın.", visual: "upload" },
@@ -305,11 +163,12 @@ export function InsightCover({ kind }: { kind: "method" | "table" | "power" | "r
 }
 
 const comparisonRows = [
-  ["Çalışma kapsamı", "Tek çalışma alanı", "Siparişe bağlı", "Dağınık iletişim", "Mesaj ve ekler"],
-  ["Dosya paylaşımı", "Kayıtlı dosyalar", "Süreçle birlikte durur", "Kaybolabilir", "Farklı kanallarda"],
-  ["İlerleme takibi", "Görünür aşamalar", "Sıradaki adım belli", "Belirsiz", "Tek tek sormak gerekir"],
-  ["Uzman iletişimi", "Doğrudan uzman", "Çalışmayı yürüten kişi", "Genel destek", "Ortak bir hat"],
-  ["Teslim dosyaları", "Tek yerde", "Rapor ve çıktılar", "E-posta eki", "Dağınık dosyalar"],
+  ["Uzman iletişimi", "Doğrudan uzman", "Çalışmayı yürüten analistle yazışırsınız", "Aracılı iletişim", "Ortak hat, gecikmeli yanıtlar"],
+  ["Süreç takibi", "Aşama aşama görünür", "Sıradaki adım her an belli", "Belirsiz", "Durumu tek tek sormanız gerekir"],
+  ["Dosya paylaşımı", "Güvenli çalışma alanı", "Siparişe bağlı ve kayıtlı", "Dağınık kanallar", "E-posta, WhatsApp ve bulut linkleri"],
+  ["Ücretlendirme", "Kapsama göre net teklif", "Ödeme öncesi proforma", "Değişken", "Ek taleplerde maliyet belirsiz"],
+  ["Teslim", "Yorumlu rapor ve çıktılar", "Tablolar, grafikler ve yorum tek yerde", "Ham çıktı", "Yorumlama ve düzen size kalır"],
+  ["Revizyon ve destek", "Teslim sonrası destek", "Ek analiz aynı sipariş içinde", "Sınırlı", "Her talep yeni bir iş olarak başlar"],
 ] as const;
 
 const ctaPoints = ["Uzman destekli analiz", "Güvenli dosya paylaşımı", "Görünür süreç", "Yorumlu rapor"];
@@ -834,16 +693,21 @@ export function HomeLanding() {
 
         <section className={styles.services} id="hizmetler">
           <header className={`${styles.sectionHead} ${styles.reveal}`}>
-            <p className={styles.kicker}><span /> Uzmanlık alanları</p>
-            <div><h2>Araştırmanızın ihtiyaç duyduğu desteği tek yerde bulun.</h2><p>Hazır bir paket yerine çalışmanızın yöntemi, kapsamı ve teslim ihtiyacına göre şekillenen profesyonel destek.</p></div>
+            <p className={styles.kicker}><span /> Hizmetler</p>
+            <div><h2>Hizmetler</h2><p>Hazır bir paket yerine çalışmanızın yöntemi, kapsamı ve teslim ihtiyacına göre şekillenen profesyonel destek.</p></div>
           </header>
           <div className={styles.serviceGrid}>
-            {services.map((service, index) => (
-              <article className={`${styles.serviceCard} ${index === 0 ? styles.serviceFeatured : ""} ${styles.reveal}`} key={service.title}>
-                <div className={styles.serviceMedia}><ServiceVisual kind={service.visual} /></div>
-                <div className={styles.serviceTop}><span>{service.number}</span><small>{service.tag}</small></div>
-                <div><h3>{service.title}</h3><p>{service.copy}</p></div>
-                <Link href={service.href} aria-label={`${service.title} hizmetini inceleyin`}>Hizmeti inceleyin <Icon name="arrow" size={18} /></Link>
+            {services.map((service) => (
+              <article className={`${styles.serviceCard} ${styles.reveal}`} key={service.title}>
+                <Link href={service.href} className={styles.serviceCardInner} aria-label={`${service.title} hizmetini inceleyin`}>
+                  <div className={styles.serviceMedia}><ServiceMock kind={service.visual} /></div>
+                  <div className={styles.serviceBody}>
+                    <small>{service.tag}</small>
+                    <h3>{service.title}</h3>
+                    <p>{service.copy}</p>
+                    <span className={styles.serviceMore}>Hizmeti inceleyin <Icon name="arrow" size={16} /></span>
+                  </div>
+                </Link>
               </article>
             ))}
           </div>
@@ -869,37 +733,33 @@ export function HomeLanding() {
         </section>
 
         <section className={styles.comparison} id="karsilastirma">
-          <header className={`${styles.comparisonHead} ${styles.reveal}`}>
-            <div><p className={styles.kicker}><span /> Karşılaştırma</p><h2>Dağınık iletişim yerine, yönetilebilir bir analiz süreci.</h2></div>
-            <div className={styles.comparisonAside}>
-              <p>eistatistik çalışma alanı; kapsamı, dosyaları, iletişimi ve teslimi tek bir süreçte bir araya getirir.</p>
-              <Link href="/giris">Analiz talebi oluştur <Icon name="arrow" size={18} /></Link>
-            </div>
+          <header className={`${styles.centerHead} ${styles.reveal}`}>
+            <p className={styles.kicker}><span /> Karşılaştırma</p>
+            <h2>eistatistik ile geleneksel <span>analiz süreci</span></h2>
+            <p>Kapsam, dosyalar, iletişim ve teslim tek bir çalışma alanında; dağınık yazışmalar ve belirsiz takvimler yerine.</p>
           </header>
-          <div className={`${styles.comparisonTable} ${styles.reveal}`}>
-            <div className={styles.comparisonSheet} role="table" aria-label="Çalışma yöntemi karşılaştırması">
-              <div className={styles.comparisonTableHead} role="row">
-                <span role="columnheader">Süreç</span>
-                <div role="columnheader" className={`${styles.cmpPlan} ${styles.cmpPlanUs}`}>
-                  <span className={styles.cmpPlanIcon}><Image src="/logo.png" alt="" width={28} height={28} /></span>
-                  <p>eistatistik</p>
-                  <small>Çalışma alanı</small>
-                </div>
-                <div role="columnheader" className={styles.cmpPlan}>
-                  <span className={`${styles.cmpPlanIcon} ${styles.cmpPlanMuted}`}><Icon name="message" size={20} /></span>
-                  <p>Geleneksel</p>
-                  <small>E-posta ve ekler</small>
-                </div>
-              </div>
-              {comparisonRows.map(([label, us, usDetail, them, themDetail]) => (
-                <div className={styles.comparisonRow} role="row" key={label}>
-                  <b role="rowheader">{label}</b>
-                  <div role="cell" className={styles.cmpGood}><span><i><Icon name="check" size={12} /></i>{us}</span><small>{usDetail}</small></div>
-                  <div role="cell"><span><i><Icon name="close" size={12} /></i>{them}</span><small>{themDetail}</small></div>
-                </div>
-              ))}
-            </div>
+          <div className={`${styles.cmpWrap} ${styles.reveal}`}>
+            <table className={styles.cmpTable}>
+              <caption className={styles.srOnly}>eistatistik ve geleneksel analiz sürecinin karşılaştırması</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Özellik</th>
+                  <th scope="col"><span className={styles.cmpBrand}><Image src="/Beyaz e-istatistik.png" alt="" width={300} height={69} /><span className={styles.srOnly}>eistatistik</span></span></th>
+                  <th scope="col">Geleneksel<br /><small>(e-posta, WhatsApp, serbest çalışan)</small></th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map(([label, us, usDetail, them, themDetail]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td><b className={styles.cmpUs}>{us}</b><small>{usDetail}</small></td>
+                    <td><b>{them}</b><small>{themDetail}</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+          <div className={`${styles.cmpCta} ${styles.reveal}`}><Link href="/giris">Analiz talebi oluştur <Icon name="arrow" size={18} /></Link></div>
         </section>
 
         <section className={styles.engagements} id="calisma-bicimleri">
@@ -1076,15 +936,17 @@ export function HomeFooter() {
 }
 
 /** Sayfa sonu çağrı kartı (anasayfa ve blog). */
-export function HomeCta() {
+export function HomeCta({ title = "Çalışmanız hazırsa, biz de hazırız.", copy = "İhtiyacınızı birkaç adımda paylaşın. Uzman ekibimiz kapsamı sizinle birlikte netleştirsin.", label = "Analiz talebi oluştur", href = "/giris" }: { title?: string; copy?: string; label?: string; href?: string } = {}) {
   return (
         <section className={`${styles.cta} ${styles.reveal} ${styles.visible}`}>
           <div className={styles.ctaFrame}>
             <div className={styles.ctaPanel}>
               <span className={styles.ctaLogo}><Image src="/logo.png" alt="" width={38} height={38} /></span>
-              <h2>Çalışmanız hazırsa, biz de hazırız.</h2>
-              <p>İhtiyacınızı birkaç adımda paylaşın. Uzman ekibimiz kapsamı sizinle birlikte netleştirsin.</p>
-              <Link href="/giris" className={styles.ctaButton}>Analiz talebi oluştur <Icon name="arrow" size={18} /></Link>
+              <h2>{title}</h2>
+              <p>{copy}</p>
+              {href.startsWith("http")
+                ? <a href={href} target="_blank" rel="noopener noreferrer" className={styles.ctaButton}>{label} <Icon name="arrow" size={18} /></a>
+                : <Link href={href} className={styles.ctaButton}>{label} <Icon name="arrow" size={18} /></Link>}
               <ul>
                 {ctaPoints.map((point) => <li key={point}><Icon name="check" size={16} />{point}</li>)}
               </ul>
