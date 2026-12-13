@@ -1292,8 +1292,8 @@ aynı-origin `GET /api/v1/auth/me` çağrısıyla Rails sessionı doğrulanır.
   davranışı (`useLandingReveal`) ortaktır; bağlantılar `/#bölüm` biçimindedir, böylece her sayfadan çalışır.
   `/blog` aynı bileşenlerle ve anasayfanın içerik kartlarıyla (`InsightCover`, özet + okuma süresi) kurulur.
 - **Footer (`HomeFooter`)**: tam genişlikte lacivert geçişli blok (`#132b46 → #0d2137`, sol üstte hafif `--blue`
-  ışıması); köşe yuvarlatma veya çerçeve kullanılmaz. Solda beyaz logo (`brightness(0) invert(1)`), kısa açıklama ve
-  beyaz `Talep oluştur` butonu; `Keşfet` ve `İletişim` sütunları #83b6d1 büyük harf başlıklarla; altta ince ayraçla
+  ışıması); köşe yuvarlatma veya çerçeve kullanılmaz. Solda beyaz logo (`brightness(0) invert(1)`) ve kısa açıklama
+  (buton yok); `Keşfet` ve `İletişim` sütunları #83b6d1 büyük harf başlıklarla; altta ince ayraçla
   telif ve yasal bağlantılar.
 - **Sizden gelenler (`#yorumlar`)**: SSS'den önce gelir. Solda gerçek oranlı (≈9:19,5) telefon gövdesi (metalik
   çerçeve, yan tuşlar, dinamik ada, alt çubuk) içinde YouTube videosu ekranı doldurur; YouTube kontrolleri ve Shorts

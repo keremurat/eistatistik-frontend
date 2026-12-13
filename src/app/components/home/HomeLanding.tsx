@@ -952,7 +952,6 @@ export function HomeFooter() {
               <div className={styles.footerBrand}>
                 <Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} />
                 <p>İstatistiğe ihtiyaç duyan herkes için uzman analiz ve danışmanlık platformu.</p>
-                <Link href="/giris" className={styles.footerCta}>Talep oluştur <Icon name="arrow" size={16} /></Link>
               </div>
               <nav aria-label="Footer bağlantıları">
                 <h2>Keşfet</h2>

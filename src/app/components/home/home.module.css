@@ -702,8 +702,6 @@
 .footer .footerMain{grid-template-columns:1.4fr .8fr .9fr;gap:3rem;padding-bottom:2.4rem}
 .footerBrand img{width:170px;height:auto;filter:brightness(0) invert(1)}
 .footer .footerMain>div p{max-width:340px;margin:1rem 0 0;color:#a9bac8;font-size:.9rem;line-height:1.6}
-.footerCta{margin-top:1.4rem;display:inline-flex;align-items:center;gap:.45rem;padding:.6rem 1rem;border-radius:12px;background:#fff;color:#132b46!important;font-size:.88rem;font-weight:650;transition:background-color .2s ease}
-.footerCta:hover{background:#eaf4f8}
 .footer .footerMain h2{margin:0 0 .3rem;color:#83b6d1;font-size:.78rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
 .footer .footerMain nav,.footer .footerMain address{gap:.65rem}
 .footer .footerMain nav a,.footer .footerMain address a,.footer .footerMain address span{color:#c9d6e2;font-size:.9rem;transition:color .2s ease}
