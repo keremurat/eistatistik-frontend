@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ApiRequestError, landingForRole, loginUser, registerUser } from "@/lib/api/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoMode } from "@/lib/demo";
 import { parseRequestIntent, rememberRequestIntent, takeRequestIntent } from "@/lib/requestIntent";
+import { AuthShowcase } from "./AuthShowcase";
 
 type IconName = "arrow" | "eye" | "eyeOff" | "lock" | "mail" | "shield" | "user";
 type LegalDocument = "membership" | "kvkk";
@@ -34,7 +35,6 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
   const requestKey = Array.isArray(talep) ? talep[0] : talep;
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">(mod === "kayit" ? "register" : "login");
-  const [hasNavigated, setHasNavigated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -51,7 +51,10 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
 
   function changeMode(next: "login" | "register") {
     if (next === mode) return;
-    setHasNavigated(true);
+    const query = new URLSearchParams();
+    if (next === "register") query.set("mod", "kayit");
+    if (requestKey && requestIntent) query.set("talep", requestKey);
+    window.history.replaceState(null, "", `/giris${query.size ? `?${query}` : ""}`);
     setMode(next);
     setSubmitted(false);
     setShowPassword(false);
@@ -150,80 +153,90 @@ export default function AuthPage({ searchParams }: { searchParams: Promise<{ mod
     }
   }
 
-  return <main className="auth-page">
-    <section className="auth-card">
-      <aside className={`auth-brand-panel ${hasNavigated ? (isRegister ? "move-right" : "move-left") : isRegister ? "at-right" : ""}`}>
-        <span className="auth-brand-art" aria-hidden="true" />
-        <Link href="/" className="auth-logo-shortcut" aria-label="eistatistik landing page'e dön">
-          <span className="auth-back-home" aria-hidden="true">←</span>
-          <Image className="auth-logo-white" src="/Beyaz e-istatistik.png" alt="eistatistik" width={300} height={69} priority />
-        </Link>
-        <div className="auth-brand-copy">
-          <p>ANALİZ · EĞİTİM · DANIŞMANLIK</p>
-          <h1>{isRegister ? <>Çalışma alanınızı<br /><em>bugün oluşturun.</em></> : <>Akademik sürecinize<br /><em>hoş geldiniz.</em></>}</h1>
-          <span>{isRegister ? "Analizlerinizi, görüşmelerinizi ve eğitimlerinizi tek hesap üzerinden yönetin." : "Siparişlerinizi takip edin, uzmanınızla görüşün ve eğitimlerinize devam edin."}</span>
-          {requestIntent && <ol className="auth-intent-steps" aria-label="Talep adımları">
-            <li className={isRegister && !registrationCompleteEmail ? "current" : "done"}><i>{isRegister && !registrationCompleteEmail ? "1" : "✓"}</i><span><b>Hesap oluşturun</b><small>Ad, e-posta ve şifreyle ücretsiz kayıt</small></span></li>
-            <li className={registrationCompleteEmail ? "current" : ""}><i>2</i><span><b>E-postanızı doğrulayın</b><small>Gelen bağlantıyla hesabınızı etkinleştirin</small></span></li>
-            <li className={!isRegister ? "current" : ""}><i>3</i><span><b>Talebinizi gönderin</b><small>{requestIntent.serviceTitle ? `Giriş yapınca ${requestIntent.serviceTitle} formu açılır` : "Giriş yapınca hizmet seçimi açılır"}</small></span></li>
-          </ol>}
-        </div>
-        <div className="auth-security"><span><AuthIcon name="shield" size={21} /></span><div><strong>Güvenli müşteri alanı</strong><small>Verileriniz şifreli bağlantıyla korunur.</small></div></div>
-      </aside>
+  const showcaseTitle = isRegister ? <>Çalışma alanınızı<br />bugün oluşturun.</> : <>Akademik sürecinize<br />hoş geldiniz.</>;
+  const showcaseCopy = isRegister
+    ? "Analizlerinizi, görüşmelerinizi ve eğitimlerinizi tek hesap üzerinden yönetin."
+    : "Siparişlerinizi takip edin, uzmanınızla görüşün ve eğitimlerinize devam edin.";
 
-      <section className={`auth-form-area ${isRegister ? "show-register" : ""}`}>
-        <div className="auth-form-inner">
-          {!isRegister ? <>
-            <header className="auth-login-header"><h2>Tekrar<br /><span>hoş geldiniz.</span></h2><p>{requestIntent ? `Giriş yaptığınızda ${requestIntent.serviceTitle ? `${requestIntent.serviceTitle} talep formunuz` : "hizmet seçimi ekranı"} açılacak.` : "Hesabınıza giriş yapın ve çalışmalarınıza devam edin."}</p></header>
-            <form className="auth-login-form" onSubmit={handleLogin} autoComplete="on" noValidate>
-              <AuthField name="login-email" autoComplete="section-login username" icon="mail" type="email" placeholder="E-posta adresi" value={login.email} onChange={value => { setLogin(current => ({ ...current, email: value })); setAuthError(""); }} invalid={submitted && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login.email)} error="Geçerli bir e-posta adresi girin." />
-              <AuthField name="login-password" autoComplete="section-login current-password" icon="lock" type={showPassword ? "text" : "password"} placeholder="Şifre" value={login.password} onChange={value => { setLogin(current => ({ ...current, password: value })); setAuthError(""); }} invalid={submitted && !login.password} error="Şifrenizi girin." action={<button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}><AuthIcon name={showPassword ? "eyeOff" : "eye"} size={16} /></button>} />
-              {authError && <p className="auth-error" role="alert">{authError}</p>}
-              <div className="auth-form-options"><label><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} />Beni hatırla</label><Link href="/sifre-sifirlama">Şifremi unuttum</Link></div>
-              <button className="auth-primary-button" disabled={loading}>{loading ? <span className="login-loader" /> : <>Giriş yap <AuthIcon name="arrow" size={16} /></>}</button>
-            </form>
-            <div className="auth-form-footer">
-              <div className="auth-divider"><span>veya</span></div>
-              {isDemoMode ? <div className="auth-demo-accounts" aria-label="Demo hesaplar">
-                <p>Demo hesapla giriş yap <small>Şifre: {DEMO_PASSWORD}</small></p>
-                <div>{DEMO_ACCOUNTS.map(account => <button key={account.email} type="button" disabled={loading} onClick={() => loginAsDemo(account.email)} title={account.email}>{account.label}</button>)}</div>
-              </div> : <button className="auth-google" type="button"><GoogleIcon />Google ile devam et</button>}
-              <p className="auth-switch-copy">Hesabınız yok mu? <button onClick={() => changeMode("register")}>Hemen kaydolun</button></p>
+  return <main className="signin-page">
+    <aside className="signin-showcase">
+      <AuthShowcase />
+      <span className="signin-fade" aria-hidden="true" />
+      <Link href="/" className="signin-home" aria-label="eistatistik ana sayfasına dön">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        <Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} priority />
+      </Link>
+      <div className="signin-copy">
+        <p className="signin-copy-title">{showcaseTitle}</p>
+        <p className="signin-copy-text">{showcaseCopy}</p>
+        {requestIntent ? <ol className="auth-intent-steps" aria-label="Talep adımları">
+          <li className={isRegister && !registrationCompleteEmail ? "current" : "done"}><i>{isRegister && !registrationCompleteEmail ? "1" : "✓"}</i><span><b>Hesap oluşturun</b><small>Ad, e-posta ve şifreyle ücretsiz kayıt</small></span></li>
+          <li className={registrationCompleteEmail ? "current" : ""}><i>2</i><span><b>E-postanızı doğrulayın</b><small>Gelen bağlantıyla hesabınızı etkinleştirin</small></span></li>
+          <li className={!isRegister ? "current" : ""}><i>3</i><span><b>Talebinizi gönderin</b><small>{requestIntent.serviceTitle ? `Giriş yapınca ${requestIntent.serviceTitle} formu açılır` : "Giriş yapınca hizmet seçimi açılır"}</small></span></li>
+        </ol> : <ul className="signin-chips">{["İstatistiksel analiz", "Power analizi", "Online mentörlük", "Geçerlilik ve güvenilirlik", "Graphical abstract", "Eğitimler"].map(chip => <li key={chip}>{chip}</li>)}</ul>}
+      </div>
+    </aside>
+
+    <section className="signin-panel">
+      <div className="signin-inner">
+        <Link href="/" className="signin-mobile-logo" aria-label="eistatistik ana sayfasına dön"><Image src="/Siyah e-istatistik.png" alt="eistatistik" width={300} height={69} /></Link>
+
+        {!isRegister ? <>
+          <header className="signin-head">
+            <h1>Tekrar hoş geldiniz</h1>
+            <p>{requestIntent ? `Giriş yaptığınızda ${requestIntent.serviceTitle ? `${requestIntent.serviceTitle} talep formunuz` : "hizmet seçimi ekranı"} açılacak.` : "Hesabınıza giriş yapın ve çalışmalarınıza devam edin."}</p>
+          </header>
+          <form className="signin-form" onSubmit={handleLogin} autoComplete="on" noValidate>
+            {authError && <p className="auth-error" role="alert">{authError}</p>}
+            <SignField label="E-posta" name="login-email" autoComplete="section-login username" type="email" placeholder="ornek@universite.edu.tr" value={login.email} onChange={value => { setLogin(current => ({ ...current, email: value })); setAuthError(""); }} invalid={submitted && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login.email)} error="Geçerli bir e-posta adresi girin." />
+            <SignField label="Şifre" name="login-password" autoComplete="section-login current-password" type={showPassword ? "text" : "password"} placeholder="Şifrenizi girin" value={login.password} onChange={value => { setLogin(current => ({ ...current, password: value })); setAuthError(""); }} invalid={submitted && !login.password} error="Şifrenizi girin." action={<button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}><AuthIcon name={showPassword ? "eyeOff" : "eye"} size={17} /></button>} />
+            <div className="auth-form-options"><label><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} />Beni hatırla</label><Link href="/sifre-sifirlama">Şifremi unuttum</Link></div>
+            <button className="auth-primary-button" disabled={loading}>{loading ? <span className="login-loader" /> : <>Giriş yap <AuthIcon name="arrow" size={16} /></>}</button>
+          </form>
+          <div className="signin-foot">
+            <div className="auth-divider"><span>veya</span></div>
+            {isDemoMode ? <div className="auth-demo-accounts" aria-label="Demo hesaplar">
+              <p>Demo hesapla giriş yap <small>Şifre: {DEMO_PASSWORD}</small></p>
+              <div>{DEMO_ACCOUNTS.map(account => <button key={account.email} type="button" disabled={loading} onClick={() => loginAsDemo(account.email)} title={account.email}>{account.label}</button>)}</div>
+            </div> : <button className="auth-google" type="button"><GoogleIcon />Google ile devam et</button>}
+            <p className="signin-switch">Hesabınız yok mu? <button type="button" onClick={() => changeMode("register")}>Hemen kaydolun</button></p>
+          </div>
+        </> : registrationCompleteEmail ? <div className="auth-reset-success" role="status">
+          <span className="auth-reset-success-icon" aria-hidden="true">✓</span>
+          <strong className="auth-reset-success-title">Doğrulama e-postası gönderildi</strong>
+          <p className="auth-reset-success-copy"><b>{registrationCompleteEmail}</b> adresine gönderdiğimiz bağlantıyı açarak hesabınızı doğrulayın. E-postayı doğruladıktan sonra giriş yapabilirsiniz.{requestIntent && <> Giriş yaptığınızda {requestIntent.serviceTitle ? <b>{requestIntent.serviceTitle}</b> : "hizmet seçimi"} {requestIntent.serviceTitle ? "talep formunuz" : "ekranı"} otomatik olarak açılacak.</>}</p>
+          <button className="auth-primary-button" type="button" onClick={() => changeMode("login")}>Giriş ekranına dön <AuthIcon name="arrow" size={16} /></button>
+        </div> : <>
+          <header className="signin-head">
+            <h1>Hesap oluşturun</h1>
+            <p>{requestIntent ? <>{requestIntent.serviceTitle ? <><b>{requestIntent.serviceTitle}</b> talebi</> : "Talebiniz"} için önce ücretsiz hesap açın.</> : "Birkaç adımda eistatistik çalışma alanınıza katılın."}</p>
+          </header>
+          <form className="signin-form" onSubmit={handleRegister} autoComplete="on" noValidate>
+            {authError && <p className="auth-error" role="alert">{authError}</p>}
+            <div className="signin-row-fields">
+              <SignField label="Ad" name="given-name" autoComplete="section-register given-name" placeholder="Adınız" value={register.firstName} onChange={value => { setRegister(current => ({ ...current, firstName: value })); clearRegisterError("firstName", setRegisterErrors); }} invalid={Boolean(registerErrors.firstName)} error={registerErrors.firstName} />
+              <SignField label="Soyad" name="family-name" autoComplete="section-register family-name" placeholder="Soyadınız" value={register.lastName} onChange={value => { setRegister(current => ({ ...current, lastName: value })); clearRegisterError("lastName", setRegisterErrors); }} invalid={Boolean(registerErrors.lastName)} error={registerErrors.lastName} />
             </div>
-          </> : registrationCompleteEmail ? <div className="auth-reset-success" role="status">
-            <span className="auth-reset-success-icon" aria-hidden="true">✓</span>
-            <strong className="auth-reset-success-title">Doğrulama e-postası gönderildi</strong>
-            <p className="auth-reset-success-copy"><b>{registrationCompleteEmail}</b> adresine gönderdiğimiz bağlantıyı açarak hesabınızı doğrulayın. E-postayı doğruladıktan sonra giriş yapabilirsiniz.{requestIntent && <> Giriş yaptığınızda {requestIntent.serviceTitle ? <b>{requestIntent.serviceTitle}</b> : "hizmet seçimi"} {requestIntent.serviceTitle ? "talep formunuz" : "ekranı"} otomatik olarak açılacak.</>}</p>
-            <button className="auth-primary-button" type="button" onClick={() => changeMode("login")}>Giriş ekranına dön <AuthIcon name="arrow" size={16} /></button>
-          </div> : <>
-            <header className="auth-register-header"><h2>Hesap<br /><span>oluşturun.</span></h2><p>{requestIntent ? <>{requestIntent.serviceTitle ? <><b>{requestIntent.serviceTitle}</b> talebi</> : "Talebiniz"} için önce ücretsiz hesap açın.</> : "Birkaç adımda eistatistik çalışma alanınıza katılın."}</p></header>
-            <form className="auth-register-form" onSubmit={handleRegister} autoComplete="on" noValidate>
-              <div className="auth-field-row">
-                <AuthField name="given-name" autoComplete="section-register given-name" icon="user" placeholder="Adınızı girin" value={register.firstName} onChange={value => { setRegister(current => ({ ...current, firstName: value })); clearRegisterError("firstName", setRegisterErrors); }} invalid={Boolean(registerErrors.firstName)} error={registerErrors.firstName} />
-                <AuthField name="family-name" autoComplete="section-register family-name" icon="user" placeholder="Soyadınızı girin" value={register.lastName} onChange={value => { setRegister(current => ({ ...current, lastName: value })); clearRegisterError("lastName", setRegisterErrors); }} invalid={Boolean(registerErrors.lastName)} error={registerErrors.lastName} />
-              </div>
-              <AuthField name="register-email" autoComplete="section-register email" icon="mail" type="email" placeholder="E-posta adresinizi girin" value={register.email} onChange={value => { setRegister(current => ({ ...current, email: value })); clearRegisterError("email", setRegisterErrors); }} invalid={Boolean(registerErrors.email)} error={registerErrors.email} />
-              <div className="auth-field-row">
-                <AuthField name="new-password" autoComplete="section-register new-password" icon="lock" type="password" placeholder="En az 12 karakter" value={register.password} onChange={value => { setRegister(current => ({ ...current, password: value })); clearRegisterError("password", setRegisterErrors); }} invalid={Boolean(registerErrors.password)} error={registerErrors.password} />
-                <AuthField name="confirm-password" autoComplete="section-register new-password" icon="lock" type="password" placeholder="Şifreyi tekrar girin" value={register.confirm} onChange={value => { setRegister(current => ({ ...current, confirm: value })); clearRegisterError("confirm", setRegisterErrors); }} invalid={Boolean(registerErrors.confirm)} error={registerErrors.confirm} />
-              </div>
-              <div className="auth-legal-consents">
-                <button type="button" className={submitted && !membershipAccepted ? "invalid" : ""} onClick={() => setLegalDocument("membership")}><span className={membershipAccepted ? "accepted" : ""}>{membershipAccepted ? "✓" : ""}</span><strong><u>Üyelik Sözleşmesi</u> şartlarını okudum ve kabul ediyorum.</strong></button>
-                <button type="button" className={submitted && !kvkkAccepted ? "invalid" : ""} onClick={() => setLegalDocument("kvkk")}><span className={kvkkAccepted ? "accepted" : ""}>{kvkkAccepted ? "✓" : ""}</span><strong><u>KVKK Aydınlatma Metni</u>’ni okudum ve kabul ediyorum.</strong></button>
-              </div>
-              {authError && <p className="auth-error" role="alert">{authError}</p>}
-              <button className="auth-primary-button" disabled={loading}>{loading ? <span className="login-loader" /> : <>Kayıt ol <AuthIcon name="arrow" size={16} /></>}</button>
-            </form>
-            <div className="auth-form-footer">
-              <div className="auth-divider"><span>veya</span></div>
-              <button className="auth-google" type="button"><GoogleIcon />Google ile kayıt ol</button>
-              <p className="auth-switch-copy register">Zaten hesabınız var mı? <button onClick={() => changeMode("login")}>Giriş yapın</button></p>
+            <SignField label="E-posta" name="register-email" autoComplete="section-register email" type="email" placeholder="ornek@universite.edu.tr" value={register.email} onChange={value => { setRegister(current => ({ ...current, email: value })); clearRegisterError("email", setRegisterErrors); }} invalid={Boolean(registerErrors.email)} error={registerErrors.email} />
+            <div className="signin-row-fields">
+              <SignField label="Şifre" name="new-password" autoComplete="section-register new-password" type="password" placeholder="En az 12 karakter" value={register.password} onChange={value => { setRegister(current => ({ ...current, password: value })); clearRegisterError("password", setRegisterErrors); }} invalid={Boolean(registerErrors.password)} error={registerErrors.password} />
+              <SignField label="Şifre tekrar" name="confirm-password" autoComplete="section-register new-password" type="password" placeholder="Şifreyi tekrar girin" value={register.confirm} onChange={value => { setRegister(current => ({ ...current, confirm: value })); clearRegisterError("confirm", setRegisterErrors); }} invalid={Boolean(registerErrors.confirm)} error={registerErrors.confirm} />
             </div>
-          </>}
-        </div>
-      </section>
+            <div className="auth-legal-consents">
+              <button type="button" className={submitted && !membershipAccepted ? "invalid" : ""} onClick={() => setLegalDocument("membership")}><span className={membershipAccepted ? "accepted" : ""}>{membershipAccepted ? "✓" : ""}</span><strong><u>Üyelik Sözleşmesi</u> şartlarını okudum ve kabul ediyorum.</strong></button>
+              <button type="button" className={submitted && !kvkkAccepted ? "invalid" : ""} onClick={() => setLegalDocument("kvkk")}><span className={kvkkAccepted ? "accepted" : ""}>{kvkkAccepted ? "✓" : ""}</span><strong><u>KVKK Aydınlatma Metni</u>’ni okudum ve kabul ediyorum.</strong></button>
+            </div>
+            <button className="auth-primary-button" disabled={loading}>{loading ? <span className="login-loader" /> : <>Kayıt ol <AuthIcon name="arrow" size={16} /></>}</button>
+          </form>
+          <div className="signin-foot">
+            <div className="auth-divider"><span>veya</span></div>
+            <button className="auth-google" type="button"><GoogleIcon />Google ile kayıt ol</button>
+            <p className="signin-switch">Zaten hesabınız var mı? <button type="button" onClick={() => changeMode("login")}>Giriş yapın</button></p>
+          </div>
+        </>}
+        <p className="signin-note">© 2026 eistatistik · Güvenli müşteri platformu</p>
+      </div>
     </section>
-    <p className="auth-page-note">© 2026 eistatistik · Güvenli müşteri platformu</p>
     {legalDocument && <LegalModal key={legalDocument} document={legalDocument} onClose={() => setLegalDocument(null)} onAccept={() => {
       if (legalDocument === "membership") {
         setMembershipAccepted(true);
@@ -264,8 +277,12 @@ function clearRegisterError(
   });
 }
 
-function AuthField({ name, autoComplete, icon, type = "text", placeholder, value, onChange, invalid = false, error, action }: { name: string; autoComplete: string; icon: IconName; type?: string; placeholder: string; value: string; onChange: (value: string) => void; invalid?: boolean; error?: string; action?: React.ReactNode }) {
-  return <label className={`auth-field ${invalid ? "invalid" : ""}`}><div><AuthIcon name={icon} size={16} /><input name={name} type={type} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} autoComplete={autoComplete} inputMode={type === "email" ? "email" : undefined} autoCapitalize={type === "email" || type === "password" ? "none" : "words"} spellCheck={type === "email" || type === "password" ? false : undefined} aria-invalid={invalid} />{action}</div>{invalid && error && <small>{error}</small>}</label>;
+function SignField({ label, name, autoComplete, type = "text", placeholder, value, onChange, invalid = false, error, action }: { label: string; name: string; autoComplete: string; type?: string; placeholder: string; value: string; onChange: (value: string) => void; invalid?: boolean; error?: string; action?: React.ReactNode }) {
+  return <label className={`signin-field ${invalid ? "invalid" : ""}`}>
+    <span>{label}</span>
+    <div><input name={name} type={type} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} autoComplete={autoComplete} inputMode={type === "email" ? "email" : undefined} autoCapitalize={type === "email" || type === "password" ? "none" : "words"} spellCheck={type === "email" || type === "password" ? false : undefined} aria-invalid={invalid} />{action}</div>
+    {invalid && error && <small>{error}</small>}
+  </label>;
 }
 
 function GoogleIcon() {

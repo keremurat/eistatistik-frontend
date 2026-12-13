@@ -1203,9 +1203,24 @@ ekranlarındaki `auth-page`, `auth-card`, `auth-brand-panel`, `auth-form-area`,
   gösterilir. Ham confirmation tokenı görünür metne, log mesajına veya localStorage'a yazılmaz.
 - API isteği aynı-origin `/api/v1` yolu üzerinden gider ve önce CSRF tokenı alır.
 
+### 7.8.1 Giriş / kayıt düzeni — `/giris` (İstabot uyarlaması)
+
+Giriş ve kayıt aynı sayfadadır ama **panel kaydırma/geçiş efekti yoktur**; mod değişince form doğrudan değişir ve
+adres `history.replaceState` ile güncellenir (`/giris` ↔ `/giris?mod=kayit`, varsa `&talep=` korunur).
+- **Sol vitrin `.signin-showcase` (masaüstü %58, ≥1024px):** 24px radius lacivert panel (`#1775a9 → #132b46 → #0d2137`).
+  `AuthShowcase` eğik düzlemde dört satır ürün kartını (landing `ServiceMock` önizlemeleri, cam çerçeveli `.signin-card`)
+  zıt yönlerde yavaşça kaydırır; `.signin-fade` alt ve kenarları zemine soldurur. Sol üstte geri oku + beyaz logo
+  (`/`), sol altta başlık, açıklama ve hizmet hapları; talep akışında haplar yerine `.auth-intent-steps`.
+  Hareket azaltma tercihinde kayma durur. 1024px altında vitrin gizlenir, formun üstünde logo görünür.
+- **Sağ form `.signin-panel`:** 420px ortalı kolon; ortalı `h1` + açıklama; etiketi üstte, ikonsuz `.signin-field`
+  (44px, 12px radius, 1.5px `--line` kenar, odakta `--blue` halka; hata kırmızı kenar + alt metin); ikili alanlar
+  `.signin-row-fields`; mevcut `auth-form-options`, `auth-legal-consents`, `auth-primary-button` (lacivert, 46px),
+  `auth-divider`, demo hesaplar / Google ve `.signin-switch` mod bağlantısı.
+- Şifre sıfırlama ve e-posta doğrulama ekranları eski `auth-page` / `auth-card` kabuğunu kullanmaya devam eder.
+
 ### 7.9 Gerçek session girişi — `/giris`
 
-Giriş paneli mevcut görsel yapısını korur; demo hesap ve localStorage ile kimlik
+Giriş paneli §7.8.1 düzenini kullanır; demo modu kapalıyken demo hesap ve localStorage ile kimlik
 doğrulama yapmaz. Form aynı-origin Rails session API'sine bağlanır.
 
 - E-posta biçimi ve boş parola istemci tarafında kontrol edilir. Login ekranı parolanın kayıt
