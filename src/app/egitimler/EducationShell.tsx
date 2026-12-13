@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useSyncExternalStore } from "react";
 import { ProfileMenu } from "../components/ProfileMenu";
 import { NotificationMenu } from "../components/NotificationMenu";
+import { FavoritesMenu } from "../components/FavoritesMenu";
 import { BrandLogo } from "../components/BrandLogo";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 
@@ -52,6 +53,7 @@ export function EducationShell({ children }: { children: React.ReactNode }) {
         <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç">
           <Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} />
         </a>
+        <FavoritesMenu />
         <NotificationMenu role={isAnalyst ? "analizor" : "musteri"} />
         {isAnalyst
           ? <ProfileMenu roleLabel="Analizör hesabı" settingsHref="/analizor/ayarlar" ordersHref="/analizor/islerim" ordersLabel="İşlerim" name="Naci Yılmaz" email="analizor@eistatistik.com" initials="NY" />

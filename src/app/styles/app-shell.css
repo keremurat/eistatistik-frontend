@@ -1366,3 +1366,10 @@
 .customer-shell .fav-delete.fav-delete-confirm:hover { border-color:#a5372e; background:#a5372e; }
 .dm-confirm-danger { font-size:.8rem; font-weight:650; }
 .dm-confirm-danger:hover { background:#a5372e; }
+
+/* Özellik bayrakları (/admin/ozellikler): satırda özellik + rol başına anahtar. */
+.customer-shell .feature-list > li { padding:1rem 1.1rem; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1.25rem; }
+.customer-shell .feature-roles { display:flex; flex-wrap:wrap; gap:.4rem .9rem; }
+.customer-shell .feature-role { min-width:76px; display:grid; justify-items:center; gap:.35rem; color:#526b7e; font-size:.75rem; font-weight:650; }
+.customer-shell .feature-note { margin:0; color:#8a97a3; font-size:.8rem; line-height:1.5; }
+@media (max-width:900px) { .customer-shell .feature-list > li { grid-template-columns:1fr; } }

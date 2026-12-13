@@ -8,9 +8,9 @@ import { ProfileMenu } from "../components/ProfileMenu";
 import { CustomerNavIcon } from "../components/CustomerNavIcon";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { useAccess } from "../components/AccessProvider";
-import { FavoritesProvider, useFavorites } from "./FavoritesContext";
 import { NavCaret } from "../components/NavCaret";
 import { MenuIcon as AdminIcon, type MenuIconName as AdminIconName } from "../components/MenuIcon";
+import { FavoritesMenu } from "../components/FavoritesMenu";
 
 const DataHiddenContext = createContext(false);
 /** Admin panelinde verilerin gizli (göz kapalı) olup olmadığını okur. */
@@ -22,74 +22,6 @@ export function MaskedNum({ children }: { children: React.ReactNode }) {
   const hidden = useDataHidden();
   if (hidden) return <span className="masked-number-placeholder">• • •</span>;
   return <>{children}</>;
-}
-
-/* ── Favoriler dropdown ──────────────────────────────────────────────────── */
-function FavoritesMenu() {
-  const { favs, toggle } = useFavorites();
-  const [open, setOpen]  = useState(false);
-  const menuRef          = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onDown(e: MouseEvent) { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false); }
-    function onKey(e: KeyboardEvent) { if (e.key === "Escape") setOpen(false); }
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [open]);
-
-  return (
-    <div className="favorites-menu-wrap" ref={menuRef}>
-      <button
-        className={`icon-button${open ? " open" : ""}`}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={`Favoriler${favs.length > 0 ? `, ${favs.length} öğe` : ""}`}
-        onClick={() => setOpen(o => !o)}
-      >
-        <AdminIcon name={favs.length > 0 ? "starFilled" : "star"} size={20} />
-        {favs.length > 0 && <span className="notification-dot favorites-notification-dot">{favs.length}</span>}
-      </button>
-
-      {open && (
-        <div className="favorites-dropdown" role="menu">
-          <div className="favorites-dropdown-head">
-            <strong>Favoriler</strong>
-            {favs.length > 0 && <span>{favs.length} öğe</span>}
-          </div>
-
-          {favs.length === 0 ? (
-            <div className="favorites-empty">
-              <AdminIcon name="inbox" size={28} />
-              <p>Henüz favori eklenmedi</p>
-            </div>
-          ) : (
-            <div className="favorites-list">
-              {favs.map(fav => (
-                <div key={fav.id} className="favorites-item" role="menuitem">
-                  <Link href={fav.href} onClick={() => setOpen(false)} className="favorites-item-body">
-                    <AdminIcon name="starFilled" size={13} />
-                    <span className="favorites-item-text">
-                      <strong>{fav.label}</strong>
-                      {fav.sub && <small>{fav.sub}</small>}
-                    </span>
-                  </Link>
-                  <button
-                    className="favorites-item-remove"
-                    aria-label={`${fav.label} favorilerden çıkar`}
-                    onClick={() => toggle(fav)}
-                  >
-                    <AdminIcon name="trash" size={13} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
 }
 
 type MenuKey = "orders" | "education" | "manage";
@@ -129,6 +61,7 @@ const managementGroups: ManagementGroup[] = [
   { label: "Kullanıcılar ve Yetkiler", items: [
     { label: "Kullanıcılar", href: "/admin/kullanici-yonetimi", icon: "users", permission: "kullanici.listele" },
     { label: "Rol Yönetimi", href: "/admin/rol-yonetimi", icon: "role", permission: "diger.rol" },
+    { label: "Özellik Bayrakları", href: "/admin/ozellikler", icon: "settings", permission: "diger.rol" },
   ] },
   { label: "Satış ve Abonelik", items: [
     { label: "Abonelikler", href: "/admin/abonelikler", icon: "card", permission: "diger.dashboard" },
@@ -250,7 +183,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const activeDeskGroup = visibleGroups.find((group) => group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)))?.label ?? null;
 
   return (
-    <FavoritesProvider>
     <div className={`app-shell customer-shell${inAdminDesk ? " dash-app" : ""}`}>
       <a className="skip-link" href="#admin-main">İçeriğe geç</a>
       {inAdminDesk ? (
@@ -376,6 +308,5 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <DataHiddenContext.Provider value={dataHidden}>{children}</DataHiddenContext.Provider>
       </main>
     </div>
-    </FavoritesProvider>
   );
 }

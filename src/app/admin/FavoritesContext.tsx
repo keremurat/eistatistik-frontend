@@ -7,6 +7,7 @@ export interface Favorite {
   id: string;       // unique key (e.g. order code)
   label: string;    // display name
   sub?: string;     // secondary line (customer name, date, etc.)
+  code?: string;    // sipariş numarası (menüde çip olarak gösterilir)
   href: string;     // navigation link
 }
 

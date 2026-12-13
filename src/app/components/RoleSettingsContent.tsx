@@ -16,7 +16,8 @@ const ADMIN_SETTINGS = [
   ["Sipariş Türleri", "Sipariş türleri, teslimat ve fiyat seçenekleri", "/admin/siparis-turleri"],
   ["Mesaj Şablonları", "Sistem genelinde kullanılan hazır mesajlar", "/admin/mesaj-sablonlari"],
   ["İndirim Kodları", "Kuponlar, limitler ve geçerlilik tarihleri", "/admin/indirim-kodlari"],
-  ["Rol ve Yetki Yönetimi", "Roller ve özellik bayrakları", "/admin/rol-yonetimi"],
+  ["Rol ve Yetki Yönetimi", "Roller ve yetkiler", "/admin/rol-yonetimi"],
+  ["Özellik Bayrakları", "Favoriler, fiyat bilgisi ve diğer özellikler", "/admin/ozellikler"],
 ] as const;
 
 function subscribeRole(callback: () => void) { window.addEventListener("storage", callback); return () => window.removeEventListener("storage", callback); }

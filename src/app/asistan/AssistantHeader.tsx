@@ -10,6 +10,7 @@ import { useAccess } from "../components/AccessProvider";
 import { CustomerNavIcon } from "../components/CustomerNavIcon";
 import { NavCaret } from "../components/NavCaret";
 import { MenuIcon, type MenuIconName } from "../components/MenuIcon";
+import { FavoritesMenu } from "../components/FavoritesMenu";
 
 function NavIcon({ name }: { name: "home" | "orders" | "education" | "manage" | "calendar" }) {
   const mapped = name === "home" ? "overview" : name;
@@ -126,7 +127,7 @@ export function AssistantHeader() {
     </nav>
     <div className="top-actions">
       <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a>
-      <NotificationMenu role="asistan" />
+      <FavoritesMenu /><NotificationMenu role="asistan" />
       <ProfileMenu roleLabel="Asistan hesabı" settingsHref="/asistan/ayarlar" ordersHref="/asistan/siparisler" ordersLabel="Siparişler" name="eistatistik Asistan" email="asistan@eistatistik.com" initials="EA" />
     </div>
   </header>;

@@ -41,3 +41,21 @@
 .customer-shell :is(.education-dropdown,.admin-submenu) a svg { flex:0 0 auto; color:#8a97a3; transition:color .15s ease-out; }
 .customer-shell :is(.education-dropdown,.admin-submenu) a:hover svg { color:var(--blue); }
 .customer-shell .admin-menu .admin-menu-item-btn > svg { flex:0 0 auto; color:#8a97a3; }
+
+/* Favorilerim (§4.3): bildirim menüsünün satırı + sağda çıkar düğmesi. */
+.customer-shell .favorites-dropdown { width:min(344px,calc(var(--vw-full) - 1.5rem)); }
+.customer-shell .favorites-dropdown .favorites-row { position:relative; display:flex; align-items:center; border-radius:9px; }
+.customer-shell .favorites-dropdown .favorites-row .notification-item { flex:1; min-width:0; grid-template-columns:auto 1fr; padding-right:2.4rem; }
+.customer-shell .favorites-dropdown .favorites-icon { background:#fff8ef; color:#b66d2e; }
+.customer-shell .favorites-dropdown .favorites-remove { width:30px; height:30px; position:absolute; right:.4rem; display:grid; place-items:center; border:0; border-radius:8px; background:transparent; color:#a0aeb9; cursor:pointer; opacity:0; transition:opacity .15s ease-out,background-color .15s ease-out,color .15s ease-out; }
+.customer-shell .favorites-dropdown .favorites-row:hover .favorites-remove,.customer-shell .favorites-dropdown .favorites-remove:focus-visible { opacity:1; }
+.customer-shell .favorites-dropdown .favorites-remove:hover { background:#fff3f2; color:#c85a51; }
+.customer-shell .favorites-dropdown .favorites-empty { padding:1.6rem 1.2rem 1.4rem; display:grid; justify-items:center; gap:.4rem; text-align:center; color:#6b7280; }
+.customer-shell .favorites-dropdown .favorites-empty strong { color:var(--navy); font-size:.72rem; }
+.customer-shell .favorites-dropdown .favorites-empty p { margin:0; font-size:.6rem; line-height:1.5; }
+.customer-shell .favorites-notification-dot { background:#b66d2e; }
+.dash-side-tools .favorites-dropdown { top:auto; right:auto; bottom:0; left:calc(100% + 12px); }
+/* Satırdaki favori düğmesi (liste ekranları). */
+.customer-shell .more-action.favorite-toggle.on { color:#b66d2e; }
+.customer-shell .more-action.favorite-toggle.on:hover { background:#fff8ef; color:#9a5a22; }
+.customer-shell .analyst-work-row .order-actions { justify-content:flex-end; gap:.25rem; }

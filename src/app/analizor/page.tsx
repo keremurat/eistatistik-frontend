@@ -7,6 +7,7 @@ import { ProfileMenu } from "../components/ProfileMenu";
 import { WorkspaceNav } from "../components/WorkspaceNav";
 import { TimeGreeting } from "../components/TimeGreeting";
 import { DashAgenda, DashHead, DashIcon, DashStats, DashUpdates, DashWorkList, type DashAgendaItem, type DashStat, type DashUpdate, type DashWorkItem } from "../components/home/DashboardParts";
+import { FavoritesMenu } from "../components/FavoritesMenu";
 
 const work = (code: string, section?: string) => `/analizor/islerim/${code}${section ? `?section=${section}` : ""}`;
 
@@ -53,7 +54,7 @@ export default function AnalystDashboardPage() {
           <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer" aria-label="İstabot web sitesini yeni sekmede aç">
             <Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} />
           </a>
-          <NotificationMenu role="analizor" />
+          <FavoritesMenu /><NotificationMenu role="analizor" />
           <ProfileMenu roleLabel="Analizör hesabı" settingsHref="/analizor/ayarlar" ordersHref="/analizor/islerim" ordersLabel="İşlerim" name="Naci Yılmaz" email="analizor@eistatistik.com" initials="NY" />
         </div>
       </header>

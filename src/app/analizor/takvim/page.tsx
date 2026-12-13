@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { WorkspaceNav } from "../../components/WorkspaceNav";
 import { NotificationMenu } from "../../components/NotificationMenu";
 import { ProfileMenu } from "../../components/ProfileMenu";
+import { FavoritesMenu } from "../../components/FavoritesMenu";
 
 type ViewMode = "month" | "week" | "day";
 type EventType = "meeting" | "delivery" | "task";
@@ -70,7 +71,7 @@ export default function AnalystCalendarPage() {
       <WorkspaceNav kind="analyst" />
       <div className="top-actions">
         <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a>
-        <NotificationMenu role="analizor" />
+        <FavoritesMenu /><NotificationMenu role="analizor" />
         <ProfileMenu roleLabel="Analizör hesabı" settingsHref="/analizor/ayarlar" ordersHref="/analizor/islerim" ordersLabel="İşlerim" name="Naci Yılmaz" email="analizor@eistatistik.com" initials="NY" />
       </div>
     </header>

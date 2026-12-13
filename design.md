@@ -62,6 +62,11 @@ belgenin dışına çıkıp yeni görsel dil, yeni class sistemi veya paralel bi
    çerçeveli (`.delivery-cancel-btn`, `.fav-delete`), son onay dolu (`.dm-confirm-danger`, `.fav-delete-confirm`),
    bağlam menüsü satırı `.ctx-item.ctx-danger`. Pencereyi kapatan "Vazgeç" butonları kırmızı değildir.
 
+8. **Özellik bayrakları** (`src/lib/features.ts`, yönetim ekranı `/admin/ozellikler`, yetki `diger.rol`): bir özellik
+   rol bazında açılıp kapatılabiliyorsa bileşen `useFeature(anahtar)` ile kontrol eder ve kapalıysa hiç çizilmez.
+   Mevcut bayraklar: `favorites` (Favoriler; müşteri için kullanılmaz) ve `price_visibility` (Fiyat bilgisi;
+   varsayılan yalnız müşteri + yönetici, yönetici kilitli açık). Bayrak yetki değildir; yalnızca arayüzü gizler.
+   Şimdilik yapılandırma tarayıcıda tutulur; kalıcılık ve hassas verinin kapalı rollere gönderilmemesi backend işidir.
 ---
 
 ## 1. Tasarım token'ları
@@ -489,6 +494,16 @@ yana açılan alt menüler, müşteri `Eğitimler`) her rolde aynı tasarımı k
 - **Ok:** aşağı açılan için `NavCaret`, yana açılan alt menü satırı için `NavCaret side`.
 - Üst bar bağlantıları ve açılır menü tetikleyicileri aynı yazı boyutundadır (`.84rem/650`).
 - Bu kurallar `dropdowns.css` dosyasındadır ve en son yüklenir; menüye özel yeni yüzey/satır stili yazılmaz.
+
+### 4.3 Favorilerim — `FavoritesMenu`
+
+Müşteri dışındaki rollerin üst barında, bildirim zilinin solunda yıldız ikonu (`components/FavoritesMenu.tsx`).
+`favorites` bayrağı kapalıysa çizilmez. Açılır kutu bildirim menüsünün yüzeyini ve satırını kullanır: başlık
+"Favorilerim" + sayı; satırda amber yıldız kutusu, sipariş adı, altında sipariş numarası çipi
+(`.notification-code`) ve bağlam; satır siparişi açar, hover'da sağda beliren çöp kutusu favoriden çıkarır.
+Sayı rozeti amber `.favorites-notification-dot`. Favori listesi `FavoritesProvider` ile kök düzende tutulur
+(hesap bazında); siparişler liste satırındaki menüden/yıldızdan ya da sipariş detayındaki "Favorilere Ekle"
+butonundan eklenir.
 
 ## 5. Sipariş detay sayfası düzeni
 

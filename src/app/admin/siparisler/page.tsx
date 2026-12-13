@@ -9,6 +9,7 @@ import { AdminShell } from "../AdminShell";
 import { kisiAdi } from "../../lib/nameFormat";
 import { useFavorites } from "../FavoritesContext";
 import { cssRect, cssViewport } from "../../../lib/uiZoom";
+import { useFeature } from "@/lib/features";
 
 // ── Tipler ────────────────────────────────────────────────────────
 type IconName    = "arrow" | "file" | "plus" | "search" | "user";
@@ -365,6 +366,7 @@ function ConfirmModal({ cfg, onConfirm, onClose }: { cfg: ConfirmCfg; onConfirm:
 interface CtxMenuProps {
   detailHref: string;
   isFavorite: boolean;
+  favoritesOn: boolean;
   isMessageClosed: boolean;
   onFavoriteToggle: () => void;
   onCancelRequest: () => void;
@@ -375,7 +377,7 @@ interface CtxMenuProps {
   onShowRelated: () => void;
 }
 
-function OrderContextMenu({ detailHref, isFavorite, isMessageClosed, onFavoriteToggle, onCancelRequest, onDeleteRequest, onArchive, onCloseMessage, onShowActivity, onShowRelated }: CtxMenuProps) {
+function OrderContextMenu({ detailHref, isFavorite, favoritesOn, isMessageClosed, onFavoriteToggle, onCancelRequest, onDeleteRequest, onArchive, onCloseMessage, onShowActivity, onShowRelated }: CtxMenuProps) {
   const [open, setOpen] = useState(false);
   const [pos, setPos]   = useState({ top: 0, right: 0 });
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -437,10 +439,10 @@ function OrderContextMenu({ detailHref, isFavorite, isMessageClosed, onFavoriteT
           <Link className="ctx-item" role="menuitem" href={detailHref} onClick={close}>
             <CtxIcon name="eye" />Görüntüle
           </Link>
-          <button className={`ctx-item${isFavorite ? " favorite-active" : ""}`} role="menuitem" onClick={() => act(onFavoriteToggle)}>
+          {favoritesOn && <button className={`ctx-item${isFavorite ? " favorite-active" : ""}`} role="menuitem" onClick={() => act(onFavoriteToggle)}>
             <CtxIcon name={isFavorite ? "starFill" : "star"} />
             {isFavorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}
-          </button>
+          </button>}
 
           <div className="ctx-separator" role="separator" />
 
@@ -503,6 +505,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
   const [query,          setQuery]          = useState("");
   const [analystFilter,  setAnalystFilter]  = useState("all");
   const { isFav, toggle: toggleFav }         = useFavorites();
+  const favoritesOn = useFeature("favorites");
   const [cancelledSet,   setCancelledSet]   = useState<Set<string>>(new Set());
   const [deletedSet,     setDeletedSet]     = useState<Set<string>>(new Set());
   const [archivedSet,    setArchivedSet]    = useState<Set<string>>(new Set());
@@ -587,7 +590,8 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
   function toggleFavorite(order: Order) {
     toggleFav({
       id:    order.code,
-      label: `${PREFIX_LABELS[order.code.slice(0, 2)] ?? "Analiz Talebi"} — ${order.code}`,
+      label: PREFIX_LABELS[order.code.slice(0, 2)] ?? "Analiz Talebi",
+      code:  order.code,
       sub:   `${order.customer} · ${order.date.split(" ")[0]}`,
       href:  detailHref,
     });
@@ -682,6 +686,7 @@ export function SharedOrdersList({ basePath = "/admin/siparisler", tab }: { base
                         <OrderContextMenu
                           detailHref={detailHref}
                           isFavorite={isFav(order.code)}
+                          favoritesOn={favoritesOn}
                           isMessageClosed={msgClosedSet.has(order.code)}
                           onFavoriteToggle={() => toggleFavorite(order)}
                           onCancelRequest={() => setConfirmCfg({ type: "cancel", code: order.code })}

@@ -8,6 +8,10 @@ import { NotificationMenu } from "../../components/NotificationMenu";
 import { ProfileMenu } from "../../components/ProfileMenu";
 import { WorkspaceNav } from "../../components/WorkspaceNav";
 import { SystemDropdown } from "../../components/SystemDropdown";
+import { FavoritesMenu } from "../../components/FavoritesMenu";
+import { useFeature } from "@/lib/features";
+import { useFavorites } from "../../admin/FavoritesContext";
+import { MenuIcon } from "../../components/MenuIcon";
 
 type WorkStatus = "new" | "active" | "waiting" | "delivery" | "completed";
 type WorkFilter = "all" | WorkStatus;
@@ -55,6 +59,8 @@ const filters: { key: WorkFilter; label: string }[] = [
 export default function AnalystWorksPage({ searchParams }: { searchParams: PageSearchParams }) {
   const [filter, setFilter] = useParamState<WorkFilter>(pickParam(use(searchParams).tab, filters.map(item => item.key), "all"));
   const [query, setQuery] = useState("");
+  const favoritesOn = useFeature("favorites");
+  const { isFav, toggle } = useFavorites();
   const [sort, setSort] = useState("urgent");
 
   const counts = useMemo(() => Object.fromEntries(filters.map(item => [item.key, item.key === "all" ? works.length : works.filter(work => work.status === item.key).length])) as Record<WorkFilter, number>, []);
@@ -71,7 +77,7 @@ export default function AnalystWorksPage({ searchParams }: { searchParams: PageS
       <WorkspaceNav kind="analyst" />
       <div className="top-actions">
         <a className="istabot-link" href="https://www.istabot.com/" target="_blank" rel="noopener noreferrer"><Image src="/istabot-header.png" alt="İstabot" width={1226} height={404} /></a>
-        <NotificationMenu role="analizor" />
+        <FavoritesMenu /><NotificationMenu role="analizor" />
         <ProfileMenu roleLabel="Analizör hesabı" settingsHref="/analizor/ayarlar" ordersHref="/analizor/islerim" ordersLabel="İşlerim" name="Naci Yılmaz" email="analizor@eistatistik.com" initials="NY" />
       </div>
     </header>
@@ -101,7 +107,10 @@ export default function AnalystWorksPage({ searchParams }: { searchParams: PageS
           <div className="order-state"><span className={`state-dot analyst-${work.status}`} /><span><strong>{work.statusLabel}</strong><small>{work.detail}</small></span></div>
           <div className="delivery-cell"><Icon name="clock" size={16} /><span><strong>{work.due}</strong><small>{work.remaining}</small></span></div>
           <div className="progress-cell"><div><span style={{ width: `${work.progress}%` }} /></div><small>{work.progress}%</small></div>
-          <Link href={`/analizor/islerim/${work.code}`} className={work.status === "delivery" || work.status === "new" ? "context-action primary" : "context-action"}>{work.status === "new" ? "İşi incele" : work.status === "delivery" ? "Teslimi tamamla" : "Çalışmayı aç"}<Icon name="arrow" size={15} /></Link>
+          <div className="order-actions">
+            <Link href={`/analizor/islerim/${work.code}`} className={work.status === "delivery" || work.status === "new" ? "context-action primary" : "context-action"}>{work.status === "new" ? "İşi incele" : work.status === "delivery" ? "Teslimi tamamla" : "Çalışmayı aç"}<Icon name="arrow" size={15} /></Link>
+            {favoritesOn && <button type="button" className={`more-action favorite-toggle${isFav(work.code) ? " on" : ""}`} aria-pressed={isFav(work.code)} aria-label={isFav(work.code) ? `${work.title} favorilerden çıkar` : `${work.title} favorilere ekle`} title={isFav(work.code) ? "Favorilerden çıkar" : "Favorilere ekle"} onClick={() => toggle({ id: work.code, label: work.title, code: work.code, sub: work.customer, href: `/analizor/islerim/${work.code}` })}><MenuIcon name={isFav(work.code) ? "starFilled" : "star"} size={17} /></button>}
+          </div>
         </article>)}
         {visibleWorks.length === 0 && <div className="orders-empty"><span><Icon name="search" size={24} /></span><h2>İş bulunamadı</h2><p>Arama kelimenizi veya seçtiğiniz durum filtresini değiştirin.</p><button onClick={() => { setFilter("all"); setQuery(""); }}>Filtreleri temizle</button></div>}
       </section>

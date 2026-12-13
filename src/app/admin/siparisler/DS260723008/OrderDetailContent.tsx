@@ -15,6 +15,7 @@ import { useFavorites } from "../../FavoritesContext";
 import { saveOrderDiscount, saveOrderTask } from "../../orderActionData";
 import { cssRect } from "../../../../lib/uiZoom";
 import { NavCaret } from "../../../components/NavCaret";
+import { useFeature } from "@/lib/features";
 
 type AdminSection = "overview" | "settings" | "items" | "pricing" | "payment" | "messages" | "results" | "analyst" | "delivery" | "notes" | "appointments";
 type IconName = "arrow" | "assign" | "back" | "card" | "chart" | "check" | "chevron" | "clock" | "cloudUp" | "copy" | "download" | "eye" | "file" | "invoice" | "link" | "list" | "message" | "note" | "package" | "percent" | "plus" | "search" | "settings" | "star" | "tag" | "upload" | "user" | "video" | "x";
@@ -212,6 +213,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
   const toast = useToast();
   const { isFav, toggle: toggleFavorite } = useFavorites();
   const favorite = isFav(orderCode);
+  const favoritesOn = useFeature("favorites");
   const visibleSidebarItems = audience === "analizor" ? analystSidebarItems : audience === "admin" ? adminSidebarItems : staffSidebarItems;
   const backHref = audience === "analizor" ? "/analizor/islerim" : audience === "asistan" ? "/asistan/siparisler" : audience === "editor" ? "/editor/siparisler" : "/admin/siparisler";
 
@@ -242,7 +244,7 @@ export function SharedOrderDetail({ audience = "admin", orderCode = "PA260731006
             </div>
           </div>
           <div className="admin-hero-actions">
-            <button className={`admin-action-btn favorite-action${favorite ? " selected" : ""}`} aria-pressed={favorite} onClick={() => { toggleFavorite({ id: orderCode, label: orderTitle, sub: orderCode, href: pathname }); toast.success(favorite ? "Sipariş favorilerden çıkarıldı." : "Sipariş favorilere eklendi."); }}><Icon name="star" size={15} />{favorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}</button>
+            {favoritesOn && <button className={`admin-action-btn favorite-action${favorite ? " selected" : ""}`} aria-pressed={favorite} onClick={() => { toggleFavorite({ id: orderCode, label: orderTitle, code: orderCode, sub: audience === "analizor" ? "İşlerim" : "Sipariş", href: pathname }); toast.success(favorite ? "Sipariş favorilerden çıkarıldı." : "Sipariş favorilere eklendi."); }}><Icon name="star" size={15} />{favorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}</button>}
             <button className="admin-action-btn" onClick={() => setActionModal("discount")}><Icon name="percent" size={15} />İndirim Kodu Tanımla</button>
             <button className="admin-action-btn accent" onClick={() => setActionModal("assignment")}><Icon name="assign" size={15} />Görev Ata</button>
           </div>

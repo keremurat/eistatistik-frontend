@@ -4,6 +4,7 @@ const staffSections: [string, string][] = [
   ["/arsiv", "siparis.listele"],
   ["/egitimler", "menu.egitim"],
   ["/rol-yonetimi", "diger.rol"],
+  ["/ozellikler", "diger.rol"],
   ["/siparis-turleri", "siparis.dashboard"],
   ["/analizor-degistir", "siparis.analizor"],
   ["/mesaj-sablonlari", "diger.mesaj"],
